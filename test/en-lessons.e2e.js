@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const { context } = require('./_pin-date');
 (async () => {
   const b = await chromium.launch(); let fails = 0;
-  for (const [pin, days] of [[new Date(2026, 10, 13, 10), [9, 10, 11, 12, 13]], [new Date(2026, 10, 20, 10), [16, 17, 18, 19, 20]], [new Date(2026, 10, 27, 10), [23, 24, 25, 26, 27]]]) {
+  for (const [pin, days] of [[new Date(2026, 10, 13, 10), ['11-9', '11-10', '11-11', '11-12', '11-13']], [new Date(2026, 10, 20, 10), ['11-16', '11-17', '11-18', '11-19', '11-20']], [new Date(2026, 10, 27, 10), ['11-23', '11-24', '11-25', '11-26', '11-27']], [new Date(2026, 11, 4, 10), ['11-30', '12-1', '12-2', '12-3', '12-4']]]) {
     const ctx = await context(await b.newContext({ viewport: { width: 390, height: 844 } }), pin);
     const p = await ctx.newPage();
     await p.goto('file://' + require('path').resolve(__dirname, '../demo/devotion-app.html')); await p.waitForTimeout(500);
@@ -18,9 +18,9 @@ const { context } = require('./_pin-date');
     }
     await p.locator('nav button').nth(0).click(); await p.waitForTimeout(200);
     for (const d of days) {
-      await p.click(`.daycard[data-v="2026-11-${d}"]`); await p.waitForSelector('#qcard-0');
-      const bad = await p.evaluate(() => [...document.querySelectorAll('[id^=qcard-],#actcard,#confcard')].map(e => e.innerText.split('\n').filter(l => /[가-힣]/.test(l))).flat());
-      if (bad.length) { fails++; console.log('  ✗ 11-' + d + ' Korean in English mode:', bad.slice(0, 3)); } else console.log('  ✓ 11-' + d + ' English only');
+      await p.click(`.daycard[data-v="2026-${d}"]`); await p.waitForSelector('#qcard-0');
+      const bad = await p.evaluate(() => [...document.querySelectorAll('[id^=qcard-],#actcard,#confcard,#foundcard,#praycard')].map(e => e.innerText.split('\n').filter(l => /[가-힣]/.test(l))).flat());
+      if (bad.length) { fails++; console.log('  ✗ ' + d + ' Korean in English mode:', bad.slice(0, 3)); } else console.log('  ✓ ' + d + ' English only');
       await p.evaluate(() => document.querySelector('[data-a=go]').click()); await p.waitForSelector('.daygrid');
     }
   }
