@@ -14,7 +14,7 @@ const shot = async (p, n) => { if (OUT) await p.screenshot({ path: `${OUT}/${n}.
 const ANSWER = {
   '2026-12-7': async p => {
     await p.click('[data-a=qm][data-v="0:0"]'); await p.click('[data-a=qm][data-v="0:1"]');
-    ok(!!(await p.$('#qcard-0 img[src$="crown.webp"]')) && !!(await p.$('#qcard-0 svg')), 'Monday Q1: crown picture and robe drawing are shown');
+    ok(!!(await p.$('#qcard-0 img[src$="crown.webp"]')) && !!(await p.$('#qcard-0 img[src$="robe.webp"]')), 'Monday Q1: crown and robe pictures are shown');
     await p.click('[data-a=qs][data-v="1:0"]');
     ok((await p.isVisible('#qfb-1')) && /조금 더 생각해 보아요/.test(await text(p, '#qfb-1')), 'Monday Q2: "Think a little more!" after choosing');
     await p.click('[data-a=qm][data-v="2:0"]'); await input(p, '#qt-3', '예수님, 왜 구유에 오셨어요?');
