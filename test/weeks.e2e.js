@@ -186,16 +186,13 @@ async function draw(p) {
   await pc.waitForSelector('.daygrid'); await pc.click('.daycard >> nth=0'); await pc.waitForTimeout(400);
   ok(!!(await pc.$('#qcard-0 .qdraw.has svg path')), 'the iPad shows the Monday drawing');
 
-  console.log('\nSunday before (#31 week): preview next week');
+  console.log('\nSunday before the #32 week: the new week already opens (sermon day)');
   const ps = await page(b, SUN);
   await signup(ps);
-  ok(!(await ps.$('.wkb.nx')), 'Sunday, child account: no next-week preview');
-  await require('./_admin')(ps, ps.user); await ps.waitForSelector('.daygrid');
-  ok((await text(ps, '.wkcur')) === '10월 3주' && (await text(ps, '.wkb.nx')).includes('10월 4주'), 'Sunday, admin: #31 this week, #32 next week to preview');
-  await ps.click('.wkb.nx'); await ps.waitForTimeout(250);
-  ok((await text(ps, '.wkcur')) === '10월 4주' && (await text(ps, '.versecard')).includes('다음 주 말씀 · 빌레몬서 1:10-18'), 'preview shows #32');
+  ok((await text(ps, '.wkcur')) === '10월 4주', 'Sunday: #32 is already this week');
+  ok((await text(ps, '.versecard')).includes('빌레몬서 1:10-18'), 'Sunday: this week’s verse is #32');
   await ps.click('.daycard >> nth=0'); await ps.waitForTimeout(250);
-  ok((await text(ps, 'main')).includes('관리자 미리 보기 · 10월'), 'admin can open next week’s Monday QT (marked as preview)');
+  ok(!!(await ps.$('.locked, [data-a=lockedDay], .daylock')) || !(await ps.$('#qcard-0')), 'Sunday: Monday’s QT is still locked for a child');
   await shot(ps, 'w_preview');
 
   const errs = p.errs.concat(pc.errs, ps.errs);

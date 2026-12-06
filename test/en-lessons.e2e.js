@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const { context } = require('./_pin-date');
 (async () => {
   const b = await chromium.launch(); let fails = 0;
-  for (const [pin, days] of [[new Date(2026, 10, 13, 10), ['11-9', '11-10', '11-11', '11-12', '11-13']], [new Date(2026, 10, 20, 10), ['11-16', '11-17', '11-18', '11-19', '11-20']], [new Date(2026, 10, 27, 10), ['11-23', '11-24', '11-25', '11-26', '11-27']], [new Date(2026, 11, 4, 10), ['11-30', '12-1', '12-2', '12-3', '12-4']]]) {
+  for (const [pin, days] of [[new Date(2026, 10, 13, 10), ['11-9', '11-10', '11-11', '11-12', '11-13']], [new Date(2026, 10, 20, 10), ['11-16', '11-17', '11-18', '11-19', '11-20']], [new Date(2026, 10, 27, 10), ['11-23', '11-24', '11-25', '11-26', '11-27']], [new Date(2026, 11, 4, 10), ['11-30', '12-1', '12-2', '12-3', '12-4']], [new Date(2026, 11, 11, 10), ['12-7', '12-8', '12-9', '12-10', '12-11']]]) {
     const ctx = await context(await b.newContext({ viewport: { width: 390, height: 844 } }), pin);
     const p = await ctx.newPage();
     await p.goto('file://' + require('path').resolve(__dirname, '../demo/devotion-app.html')); await p.waitForTimeout(500);
