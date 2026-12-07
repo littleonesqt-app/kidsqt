@@ -102,7 +102,7 @@ const ANSWER = {
 
   console.log('\nMemory practice → star and sticker');
   await navTo(p, 'home'); await p.click('.memcard [data-a=memOpen]'); await p.waitForSelector('.mempage');
-  ok((await text(p, '.mempage')).includes('빌립보서 2:5'), 'practice uses Philippians 2:5');
+  ok((await text(p, '.mempage')).includes('빌립보서 2:8'), 'practice uses Philippians 2:8');
   await p.click('[data-a=memDay][data-v=wed]'); await p.waitForTimeout(150); await p.click('[data-a=memFinish][data-v=wed]'); await p.waitForTimeout(400);
   ok(await p.$$eval('.mtab[data-v=wed] svg', e => e.length) > 0, 'Wednesday star');
   await p.click('#backfix .backbtn'); await p.waitForTimeout(200);
