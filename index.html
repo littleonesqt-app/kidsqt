@@ -1645,7 +1645,7 @@ function qBodyCk(q,i,v){
    break;
   case 'text':
    if(q.figs)h+='<div class="figs">'+q.figs.map(function(f){return '<div class="fig">'+ckImg(f.img,96)+'<div><b>'+ckPick(f.t)+'</b>'+(isEn()?'':ckSub(f.t[1]))+'<div style="font-size:13px;line-height:1.5;margin-top:4px">'+ckPick(f.d)+'</div>'+(isEn()?'':ckSub(f.d[1]))+'</div></div>';}).join('')+'</div>';
-   if(q.pic)h+='<div style="margin:2px 0">'+ckImg(q.pic,260)+'</div>';
+   if(q.pic)h+='<div style="margin:2px 0">'+ckImg(q.pic,140)+'</div>';
    if(q.after)h+='<div style="font-size:15px;font-weight:700;line-height:1.5">'+ckPick(q.after)+(isEn()?'':ckSub(q.after[1]))+'</div>';
    h+=ckTA('data-qt="'+i+'"','qt-'+i,v,q.ph,q.bubble?'bubble':'')+handBox(q,i)+(q.end?'<div style="font-size:15px;font-weight:700;line-height:1.5">'+ckPick(q.end)+(isEn()?'':ckSub(q.end[1]))+'</div>':'')+ckEx(q);
    break;
