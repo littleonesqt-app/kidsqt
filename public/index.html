@@ -93,6 +93,18 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 .nstk{position:absolute;right:8px;top:-8px;display:flex;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(74,44,37,.18))}
 @keyframes stkpop{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.3) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
 .stage{position:relative;height:330px;border-radius:28px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;background:#DCE7C6}
+.stage.hasbg{height:auto;aspect-ratio:1/1;max-width:420px;width:100%;margin-left:auto;margin-right:auto;align-items:flex-end}
+.stage .stbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block}
+.stage .stpet{position:absolute;bottom:46px;left:calc(50% + 40px);height:84px;width:auto;max-width:96px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(74,44,37,.16));pointer-events:none;z-index:2}
+.stage.hasbg .stagefig{position:relative;z-index:1}
+.sggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sgtile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border:3px solid transparent;border-radius:20px;background:#F3F0EA;font:inherit;cursor:pointer}
+.sgtile.sel{border-color:#F28C3A;background:#FFF6D9}
+.sgthumb{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#FFFFFF}
+.sgthumb.bg img{width:100%!important;height:100%!important}
+.sgthumb.pet img{width:80%!important;height:80%!important}
+.sgthumb.none{font-size:28px;color:#B9AFA6}
+.sgname{font-size:14px;font-weight:700;line-height:1.3;text-align:center;color:#3A2620}
 .stagefig{position:relative;display:flex;margin-bottom:26px;animation:float 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(74,44,37,.12))}
 .wcats{display:flex;gap:6px;overflow-x:auto;margin:0 -4px;padding:0 4px}
 .wcat{position:relative;flex-shrink:0;height:36px;padding:0 14px;border:0;border-radius:18px;background:#F3F0EA;color:#75685F;font-size:13px;font-weight:700;white-space:nowrap}

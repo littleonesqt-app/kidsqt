@@ -51,6 +51,8 @@
 - #38(빌립보서 2:5-11, 암송 구절은 2:8, 12.6–12.12 대강절 2주, 월요일=12.7 시작)까지 들어가 있습니다. 새로 생긴 것: 문제 유형 `order`(그림을 순서대로 누르기, 정답은 `answer` 배열 순서), 보기 안 그림 `[[img:이름]]`과 `pickmany` 옵션의 `img:이름`/`robe` 아이콘과 설명(o[3]/o[4]), `foundCard`의 `hi`/`tail`, 부모 가이드 `tipTitle`("함께 생각해 보세요"). 그림은 `img/*.webp`와 `public/img/`에 있음(시연판은 `../img/`). **주일에 새 주가 열립니다**(`mondayOf`: 일요일 → 다음 월요일 주). 일~토 중 월~금 날짜 잠금은 그대로입니다.
 
 - #39(요한복음 1:14-18, 12.14–12.18 대강절 3주)·#40(요한계시록 1:12-18, 22:20, 암송 구절은 22:20 전체, 12.21–12.25 대강절 4주)까지 들어가 있습니다. 문제는 모두 `check:true` 흐름(고른 뒤 "답변 확인하기" → "조금 더 알아보아요!")입니다. #40에서 생긴 것: 요한계시록(`rev`)을 성경 본문 팝업 책 목록(BKN, BK_KO, BK_EN, vrefs)에 추가, 이야기책 구절의 5번째 값 `v[4]`는 다른 장(22:20 → 22장), 쓰기(`text`) 문제의 `pic`(질문 아래 그림)과 `end`(입력칸 아래 줄, 예: 아멘), 월요일 그림 6장(q40_sun 등)은 교회 PDF의 수채화를 그대로 썼고 요한 표정 4장·예수님 손 얹는 그림(q40_john_*, q40_jesus_hand)은 임시로 그린 것입니다. 영어 모드에서 이야기책 제목·구절이 한글로 나오지 않도록 새 주를 넣을 때 `EN` 사전(제목과 본문 범위)도 같이 추가합니다.
+- #41(시편 90:1-6, 12-17 "하나님과 함께하는 모든 날", 암송 구절 90:12, 12.28–1.1, **해가 바뀌는 한 주**, 월요일=2026-12-28, 라벨 "12월 5주")이 들어가 있습니다. 새로 생긴 것: 점검 흐름의 `ox` 유형(문장마다 O/X를 한 번 고르면 바로 문장별 설명, 다 고른 뒤 "답변 확인하기"에서 전체 설명; 항목 `[ko,en,'O'|'X',설명ko,설명en]`), `pray` 유형(기도문 + "기도했어요!" 버튼, `btn`), 시편(`psa`)을 성경 팝업 책 목록에 추가, 표지 `BOOK_ART.everyDay`. 날짜 키는 로컬 날짜 `YYYY-M-D`라 1월 1일은 `2027-1-1` 입니다.
+- **특별 선물(#41)**: `SGIFTS`(public/app.js, demo). 연말 선물=배경 1개(목요일 `2026-12-31` 완료), 새해 선물=반려동물 1개(금요일 `2027-1-1` 완료, 마지막 기도까지). 받을 권리는 `S.days`에서 계산합니다(나중에 보충해도 받음). 고르면 `S.unlocked`(`bg_*`, `pet_*`)와 `S.claimed[날짜]`에 추가되고, 한 선물에서는 `S.unlocked`에서 먼저 나온 것 하나만 인정합니다(두 기기에서 동시에 골라도 1개). 착용 상태는 `S.outfit.bg` / `S.outfit.pet`(서버 `outfit` 키 정규식에 `bg|pet` 추가가 서버 변경 전부). "받았어요" 화면은 `Cloud.commit()`(바로 저장하고 서버 반영 확인)이 성공한 뒤에만 나오며, 실패하면 되돌리고 선택을 그대로 둡니다. 화면: `V.sgift`, 프로필의 `sgCard()`(나의 반려동물/나의 배경), 홈 배너 `sgBanner()`, 축하 창 `sgCel()`. 그림: `img/bg_*.webp`(720px), `img/pet_*.webp`(투명, 최대 320px), 문제 그림 `img/q41_*.webp`. 테스트: `test/week41-full.e2e.js`, `test/gifts41.e2e.js`(서버 필요).
 
 ## 4. 사용자 선호와 결정 사항
 
@@ -80,6 +82,8 @@ DATA_DIR=./data node test/week32-full.e2e.js http://localhost:3000
 DATA_DIR=./data node test/mem-return.e2e.js http://localhost:3000
 DATA_DIR=./data node test/day-lock.e2e.js http://localhost:3000
 DATA_DIR=./data node test/weeks.e2e.js http://localhost:3000
+DATA_DIR=./data node test/week41-full.e2e.js http://localhost:3000   # #41 25문제
+DATA_DIR=./data node test/gifts41.e2e.js http://localhost:3000        # 연말 배경 / 새해 반려동물 선물
 DATA_DIR=./data node test/answers-persist.e2e.js http://localhost:3000   # 월~금 전 문제 저장, 손글씨 답
 DATA_DIR=./data node test/ink-devices.e2e.js http://localhost:3000       # 아이폰 크기별 터치 입력(Chromium 에뮬레이션)
 # 시연판도 같은 테스트로:  node test/week32-full.e2e.js file:///…/demo/devotion-app.html

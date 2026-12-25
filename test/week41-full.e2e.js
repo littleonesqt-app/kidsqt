@@ -135,7 +135,11 @@ const DAYS = {
     ok(broken === 0, 'no broken #41 images');
     if (!(await p.$('[data-a=celCal]'))) { if (await p.$('[data-a=finish]')) { await p.click('[data-a=finish]'); await p.waitForTimeout(150); if (await p.$('[data-a=finish][data-v=force]')) await p.click('[data-a=finish][data-v=force]'); } }
     await p.waitForTimeout(300);
-    const cel = !!(await p.$('[data-a=celCal]')); if (cel) await p.click('[data-a=celCal]'); await p.waitForTimeout(400);
+    const cel = !!(await p.$('[data-a=celCal]'));
+    { const g = await p.$$eval('[data-a=sgOpen]', e => e.map(x => x.getAttribute('data-v')));
+      const want = k === '2026-12-31' ? ['bg'] : k === '2027-1-1' ? ['pet'] : [];
+      ok(JSON.stringify(g) === JSON.stringify(want), `${k}: celebration window gift button = ${JSON.stringify(want)} (${JSON.stringify(g)})`); }
+    if (cel) await p.click('[data-a=celCal]'); await p.waitForTimeout(400);
     const cell = await p.evaluate(k => { const m = k.split('-'); const d = +m[2]; const b = [...document.querySelectorAll('.cday')].find(x => new RegExp(+m[1] + '월 ' + d + '일').test(x.getAttribute('aria-label') || '')); return b ? { lab: b.getAttribute('aria-label'), cls: b.querySelector('.c').className } : null; }, k);
     ok(cel && cell && /done/.test(cell.cls), `${k}: celebration and calendar flower (${cell && cell.lab})`);
   }
