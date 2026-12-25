@@ -64,7 +64,7 @@ const DAYS = {
     await click(p, 'kox', '2:1:O'); await click(p, 'kox', '2:2:O');
     ok(/정답은 X/.test(await text(p, '#qcard-2')) && /저녁이 되면 시들고/.test(await text(p, '#qcard-2')), 'Tue Q3: a wrong statement shows the right answer and its explanation');
     ok((await p.$$('#qcard-2 .oxb[disabled]')).length === 6, 'Tue Q3: answered statements are locked');
-    await chk(p, 2); ok(await fbVisible(p, 2) && /풀의 모습을 통해/.test(await text(p, '#qfb-2')), 'Tue Q3: overall explanation after checking');
+    ok(await fbVisible(p, 2) && /풀의 모습을 통해/.test(await text(p, '#qfb-2')), 'Tue Q3: finishes by itself after the last statement, overall explanation shown (no extra button)');
     await wrongThenRight(p, 3, async () => { await click(p, 'kl', '3:0:0'); await click(p, 'kl', '3:1:1'); await click(p, 'kl', '3:2:2'); }, async () => { await click(p, 'kl', '3:0:2'); await click(p, 'kl', '3:1:0'); await click(p, 'kl', '3:2:1'); }, 'Tue Q4 matching (wisdom→12, love→14, hands→17)');
     await wrongThenRight(p, 4, async () => click(p, 'ks', '4:0'), async () => click(p, 'ks', '4:1'), 'Tue Q5 (glory)');
     await verseOpens(p, 4, /주의 영광|glory/i, 'Tue Q5 verse');
@@ -82,7 +82,7 @@ const DAYS = {
     await fiveCards(p, 'Thursday');
     await click(p, 'kox', '0:0:X'); await click(p, 'kox', '0:1:O'); await click(p, 'kox', '0:2:X');
     ok(/잘할 때만|우리가 모든 것을 잘해야만/.test(await text(p, '#qcard-0')), 'Thu Q1: statement explanations shown');
-    await chk(p, 0); ok(await fbVisible(p, 0), 'Thu Q1: overall explanation after checking');
+    ok(await fbVisible(p, 0), 'Thu Q1: finishes by itself after the last statement, overall explanation shown');
     await wrongThenRight(p, 1, async () => click(p, 'ks', '1:0'), async () => click(p, 'ks', '1:1'), 'Thu Q2');
     await wrongThenRight(p, 2, async () => click(p, 'km', '2:0'), async () => { for (const j of [1, 2, 3]) await click(p, 'km', '2:' + j); }, 'Thu Q3 (all four)');
     await input(p, '#qt-3', '가족을 주셔서'); await chk(p, 3); ok(await fbVisible(p, 3), 'Thu Q4: thanks → reflection, nothing graded');
