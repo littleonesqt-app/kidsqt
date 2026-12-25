@@ -117,7 +117,7 @@ const DAYS = {
   }
   if (await p.$('[data-a=obNext]')) { await p.click('[data-a=obNext]'); await p.click('[data-a=start]'); await p.click('[data-a=start]'); }
   await p.waitForSelector('.daygrid');
-  ok((await text(p, 'main')).includes('12월 5주'), 'week 12월 5주 shown');
+  ok((await text(p, 'main')).includes('12월 마지막주'), 'week 12월 5주 shown');
 
   let total = 0;
   for (const [k, run] of Object.entries(DAYS)) {
