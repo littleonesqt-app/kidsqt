@@ -109,9 +109,9 @@ const nGift = (s, pre) => s.unlocked.filter(x => x.startsWith(pre)).length;
   ok(await has(p, '[data-a=sgOpen][data-v=pet]'), 'banner for the New Year pet');
   ok(!(await has(p, '[data-a=sgOpen][data-v=bg]')), 'the background banner is gone');
   await p.click('[data-a=sgOpen][data-v=pet]'); await p.waitForSelector('.sggrid');
-  ok((await p.$$('.sgtile')).length === 4 && /마음에 드는 반려동물을 골라 보세요/.test(await text(p, '#app')), 'four pets, title: choose your favorite pet');
+  ok((await p.$$('.sgtile')).length === 5 && /마음에 드는 반려동물을 골라 보세요/.test(await text(p, '#app')), 'five pets (puppy, kitten, turtle, bunny, parrot), title: choose your favorite pet');
   ok(await has(p, '.stage.hasbg .stbg'), 'pet preview sits on the background already worn');
-  for (const id of ['pet_puppy', 'pet_kitten', 'pet_turtle', 'pet_bunny']) { await p.click(`[data-a=sgSel][data-v=${id}]`); await p.waitForTimeout(80); ok(!!(await p.$(`.stage .stpet[data-pet=${id}]`)), 'preview shows ' + id); }
+  for (const id of ['pet_puppy', 'pet_kitten', 'pet_turtle', 'pet_bunny', 'pet_parrot']) { await p.click(`[data-a=sgSel][data-v=${id}]`); await p.waitForTimeout(80); ok(!!(await p.$(`.stage .stpet[data-pet=${id}]`)), 'preview shows ' + id); }
   await p.click('[data-a=sgSel][data-v=pet_puppy]');
   await p.click('[data-a=sgConfirm]'); await p.waitForSelector('[data-a=sgUseNow]', { timeout: 20000 });
   s = await S(p); ok(s.unlocked.includes('pet_puppy') && nGift(s, 'pet_') === 1 && s.claimed['2027-1-1'] === true, 'exactly one pet saved: pet_puppy');
@@ -136,8 +136,8 @@ const nGift = (s, pre) => s.unlocked.filter(x => x.startsWith(pre)).length;
   s = await S(p); ok(!s.outfit.pet && s.unlocked.includes('pet_puppy'), 'unequipping the pet keeps ownership');
   await p.click('[data-a=sgPv][data-v=pet_puppy]'); await p.click('[data-a=sgApply]'); await sleep(200);
   ok((await S(p)).outfit.pet === 'pet_puppy', 'the pet can be put back');
-  await p.click('[data-a=sgPv][data-v=pet_kitten]'); await p.click('[data-a=sgApply]'); await sleep(200);
-  s = await S(p); ok(s.outfit.pet === 'pet_kitten' && s.outfit.bg === undefined, 'after receiving, the pet can be switched to another friend');
+  await p.click('[data-a=sgPv][data-v=pet_parrot]'); await p.click('[data-a=sgApply]'); await sleep(200);
+  s = await S(p); ok(s.outfit.pet === 'pet_parrot' && s.outfit.bg === undefined, 'after receiving, the pet can be switched to another friend (parrot)');
   await p.click('[data-a=sgPv][data-v=pet_puppy]'); await p.click('[data-a=sgApply]'); await sleep(200);
   await p.click('[data-a=sgTab][data-v=bg]'); await p.click('[data-a=sgPv][data-v=bg_stars]'); await p.waitForTimeout(100);
   ok(await p.getAttribute('.stage .stbg', 'src').then(x => /bg_stars/.test(x)), 'all four backgrounds can be previewed and worn from the profile');
