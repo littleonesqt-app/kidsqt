@@ -37,7 +37,7 @@ async function draw(p) {
   const p = await page(b, TUE);
   await signup(p);
   await require('./_admin')(p, p.user); await p.waitForSelector('.daygrid');   // opens Thursday from the calendar later
-  ok((await text(p, 'main')).includes('Little ones QT · 10월 4주'), 'header says 10월 4주');
+  ok((await text(p, 'main')).includes('Littleones QT · 10월 4주'), 'header says 10월 4주');
   ok((await text(p, '.wksw')).includes('10월 3주') && (await text(p, '.wkcur')) === '10월 4주' && (await text(p, '.wkb.nx')).includes('11월 1주'), 'switcher: ‹ 10월 3주 · 10월 4주 · 11월 1주 ›');
   const vc = await text(p, '.versecard');
   ok(vc.includes('이번 주 말씀 · 빌레몬서 1:10-18') && vc.includes('사랑받는 형제') && vc.includes('A Beloved Brother') && vc.includes('10 갇힌 중에서'), 'verse card shows Philemon 1:10-18, “사랑받는 형제”, starting at verse 10');

@@ -1,32 +1,85 @@
 rules_version = '2';
-// DRAFT for alpha.2 (not deployed, tested in alpha.3 with the Firestore emulator).
-// Principle: everything is blocked unless a rule below allows it.
+// Little Ones QT v1.0 — Firestore Security Rules (alpha.3).
+// Everything is blocked unless a rule below allows it. Tested with the emulator: test/rules.test.js.
+//
+//   users/{uid}                       parent account (consent, locale)             doc id = Auth uid
+//   families/{uid}                    one family per parent (v1.0)                 doc id = Auth uid  -> ownerUid cannot differ
+//   families/{uid}/children/{childId} child profile (full name, character, look)   childId is random, never derived from the name
+//   families/{uid}/children/{childId}/{state|days|answers|notes|memory|gifts}/{doc}   records (shape tightened in alpha.4)
+//
+// Protected data needs a VERIFIED email (Google accounts are verified by Google).
+// There is no admin path from the app: nothing here reads an admin flag.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
-    // The admin flag lives only in the auth token (custom claim) and can never be written from the app.
-    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
 
-    // Parent account document: the parent may read it and may change consent + preferences only.
-    match /users/{uid} {
-      allow read: if isOwner(uid);
-      allow create: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['schema', 'email', 'createdAt', 'locale', 'consent'])
-        && request.resource.data.schema == 1;
-      allow update: if isOwner(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['locale', 'consent']);
-      allow delete: if false; // account deletion goes through the (later) deletion function
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function owner(uid) { return verified() && request.auth.uid == uid; }
+    function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+
+    function validConsent(c) {
+      return c is map
+        && c.keys().hasOnly(['privacyVersion', 'acceptedAt', 'voice'])
+        && c.keys().hasAll(['privacyVersion', 'acceptedAt'])
+        && str(c.privacyVersion, 1, 40)
+        && c.acceptedAt == request.time
+        && (!('voice' in c) || c.voice == null);
     }
 
-    // A family belongs to exactly one parent uid in v1.0. Every child document sits under it.
-    match /families/{familyId} {
-      allow read: if isOwner(resource.data.ownerUid);
-      allow create: if isOwner(request.resource.data.ownerUid) && familyId == request.auth.uid;
-      allow update, delete: if false;
+    match /users/{uid} {
+      allow get: if owner(uid);
+      allow create: if owner(uid)
+        && request.resource.data.keys().hasOnly(['schema', 'email', 'createdAt', 'locale', 'consent'])
+        && request.resource.data.keys().hasAll(['schema', 'email', 'createdAt', 'locale'])
+        && request.resource.data.schema == 1
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.locale in ['ko', 'en']
+        && (!('consent' in request.resource.data) || validConsent(request.resource.data.consent));
+      allow update: if owner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['locale', 'consent'])
+        && request.resource.data.locale in ['ko', 'en']
+        && (!('consent' in request.resource.data.diff(resource.data).affectedKeys())
+            || validConsent(request.resource.data.consent));
+      allow delete: if owner(uid);
+    }
 
-      match /{document=**} {
-        allow read, write: if isOwner(get(/databases/$(database)/documents/families/$(familyId)).data.ownerUid);
+    match /families/{familyId} {
+      allow get: if owner(familyId);
+      allow create: if owner(familyId)
+        && request.resource.data.keys().hasOnly(['schema', 'ownerUid', 'createdAt'])
+        && request.resource.data.schema == 1
+        && request.resource.data.ownerUid == familyId
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;                       // the owner can never be changed
+      allow delete: if owner(familyId);
+
+      function validChild(d, creating) {
+        return d.keys().hasOnly(['schema', 'fullName', 'characterId', 'designVersion', 'look', 'onboarded', 'createdAt', 'updatedAt'])
+          && d.keys().hasAll(['schema', 'fullName', 'characterId', 'designVersion', 'createdAt', 'updatedAt'])
+          && d.schema == 1
+          && str(d.fullName, 1, 60)
+          && str(d.characterId, 1, 30)
+          && d.designVersion is int && d.designVersion >= 1 && d.designVersion <= 1000
+          && (!('look' in d) || (d.look is map && d.look.size() <= 24))
+          && (!('onboarded' in d) || d.onboarded is bool)
+          && d.updatedAt == request.time
+          && (creating ? d.createdAt == request.time : d.createdAt == resource.data.createdAt);
+      }
+
+      match /children/{childId} {
+        allow get, list: if owner(familyId);
+        allow create: if owner(familyId) && validChild(request.resource.data, true);
+        allow update: if owner(familyId) && validChild(request.resource.data, false);
+        allow delete: if owner(familyId);
+
+        // Progress records. alpha.3 only fixes who may touch them; alpha.4 tightens the shape per collection.
+        match /{sub}/{docId} {
+          allow get, list, delete: if owner(familyId) && sub in ['state', 'days', 'answers', 'notes', 'memory', 'gifts'];
+          allow create, update: if owner(familyId) && sub in ['state', 'days', 'answers', 'notes', 'memory', 'gifts']
+            && request.resource.data.schema is int
+            && request.resource.data.keys().size() <= 100;
+        }
       }
     }
 

@@ -661,7 +661,7 @@ function starterOpts(){var o={shirt:[],bottom:[]};reward('2026-10-19').cats.forE
 function ensureStarter(){var so=starterOpts();ui.starter=ui.starter||{};['shirt','bottom'].forEach(function(k){if(so[k].indexOf(ui.starter[k])<0)ui.starter[k]=so[k][0];});}
 V.onboard=function(){
  var en=S.lang==='en';
- var T=en?{hello:'Welcome!',sub:'Little ones QT · Daily Devotion',q:'Which language do you like?',next:'Next',pick:'Pick your look',pickSub:'Choose a profile picture you like',boy:'Boy',girl:'Girl',hint:'You can change it anytime',start:"Let's go",outfit:'Pick your first outfit',outfitSub:'These are your starting clothes. You will get more as gifts!',topQ:'Pick a top',botQb:'Pick pants',botQg:'Pick pants or a skirt',outHint:'You can change clothes anytime in My Profile'}:{hello:'환영해요!',sub:'리틀원스묵상 · 매일 묵상',q:'어떤 언어로 볼까요?',next:'다음',pick:'나를 골라 주세요',pickSub:'마음에 드는 프로필 그림을 선택해요',boy:'남자아이',girl:'여자아이',hint:'나중에 언제든 바꿀 수 있어요',start:'시작하기',outfit:'처음 입을 옷을 골라요',outfitSub:'이 옷이 내 기본 옷이에요. 나머지는 선물로 받아요!',topQ:'티셔츠를 하나 골라요',botQb:'바지를 하나 골라요',botQg:'바지나 치마를 하나 골라요',outHint:'옷은 프로필에서 언제든 바꿔 입을 수 있어요'};
+ var T=en?{hello:'Welcome!',sub:'Littleones QT · Daily Devotion',q:'Which language do you like?',next:'Next',pick:'Pick your look',pickSub:'Choose a profile picture you like',boy:'Boy',girl:'Girl',hint:'You can change it anytime',start:"Let's go",outfit:'Pick your first outfit',outfitSub:'These are your starting clothes. You will get more as gifts!',topQ:'Pick a top',botQb:'Pick pants',botQg:'Pick pants or a skirt',outHint:'You can change clothes anytime in My Profile'}:{hello:'환영해요!',sub:'리틀원스 묵상 · 매일 묵상',q:'어떤 언어로 볼까요?',next:'다음',pick:'나를 골라 주세요',pickSub:'마음에 드는 프로필 그림을 선택해요',boy:'남자아이',girl:'여자아이',hint:'나중에 언제든 바꿀 수 있어요',start:'시작하기',outfit:'처음 입을 옷을 골라요',outfitSub:'이 옷이 내 기본 옷이에요. 나머지는 선물로 받아요!',topQ:'티셔츠를 하나 골라요',botQb:'바지를 하나 골라요',botQg:'바지나 치마를 하나 골라요',outHint:'옷은 프로필에서 언제든 바꿔 입을 수 있어요'};
  var tot=ui.obRe?2:3,bars='';for(var bi=1;bi<=tot;bi++)bars+='<div style="height:8px;border-radius:4px;background:'+(ui.ob>=bi?'#E0A82E':'#E4DDD3')+'"></div>';
  var h='<div class="row" style="margin-bottom:6px">'+(ui.ob>=2?backBtn('obBack','',t('뒤로'),''):'')+'<div style="flex:1;display:grid;grid-template-columns:repeat('+tot+',1fr);gap:6px">'+bars+'</div><span class="meta" style="font-weight:700">'+ui.ob+' / '+tot+'</span></div>';
  if(ui.ob===1){
@@ -707,7 +707,7 @@ V.home=function(){
  });
  var v1=verseT(0);
  return '<div class="stack" style="gap:16px">'+
- '<div class="between" style="align-items:center;padding-top:2px"><div class="meta" style="font-weight:500">'+t('Little ones QT')+' · '+wkLabel()+'</div>'+langToggle()+'</div><div class="row" style="justify-content:space-between;align-items:flex-start;margin-top:-8px"><div style="min-width:0"><h1 class="disp h1" id="greet" style="margin-top:2px">'+g.t+'</h1><div id="greetsub" style="font-size:14px;color:#5E514A;margin-top:4px">'+g.s+'</div></div><button type="button" data-a="go" data-v="profile" aria-label="'+t('내 프로필 보기')+'" style="width:54px;height:54px;flex-shrink:0;padding:0;border-radius:27px;overflow:hidden;border:3px solid #FFFFFF;box-shadow:0 4px 10px rgba(74,44,37,.12);display:flex">'+avatar(48)+'</button></div>'+
+ '<div class="between" style="align-items:center;padding-top:2px"><div class="meta" style="font-weight:500">'+t('Littleones QT')+' · '+wkLabel()+'</div>'+langToggle()+'</div><div class="row" style="justify-content:space-between;align-items:flex-start;margin-top:-8px"><div style="min-width:0"><h1 class="disp h1" id="greet" style="margin-top:2px">'+g.t+'</h1><div id="greetsub" style="font-size:14px;color:#5E514A;margin-top:4px">'+g.s+'</div></div><button type="button" data-a="go" data-v="profile" aria-label="'+t('내 프로필 보기')+'" style="width:54px;height:54px;flex-shrink:0;padding:0;border-radius:27px;overflow:hidden;border:3px solid #FFFFFF;box-shadow:0 4px 10px rgba(74,44,37,.12);display:flex">'+avatar(48)+'</button></div>'+
  wkSwitch()+'<div><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="meta" style="font-size:13px;font-weight:700">'+weekRange(W)+' · '+t('{n} / 5 완료',{n:weekDone()})+'</span><button type="button" data-a="go" data-v="calendar" class="chip" style="border:0;background:#FFFFFF;padding:7px 12px;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3A2620" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'+t('큐티 달력')+'</button></div><div class="daygrid">'+cards+'</div></div>'+
  thHomeCard()+sgBanner()+'<button type="button" data-a="go" data-v="bible" class="versecard" aria-label="'+wkTxt('go')+'"><div class="todwrap">'+['morning','afternoon','evening'].map(function(x){return '<div class="tod'+(x===p?' on':'')+'" data-tod="'+x+'">'+todArt(x)+'</div>';}).join('')+'</div>'+
  '<div style="padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;text-align:left"><span class="chip" style="align-self:flex-start;background:#FBEBB8;color:#6E5410">'+wkTxt('word')+' · '+pk('ref')+'</span><div class="disp" style="font-size:22px;line-height:1.3">'+esc(pk('title'))+'</div>'+(isEn()?'':'<div style="font-size:12px;color:#75685F">'+esc(CUR.titleEn)+'</div>')+'<div style="font-size:15px;line-height:1.7;color:#4A3730;margin-top:4px"><b style="color:#C7792E">'+VERSES[0][0]+'</b> '+v1+' …</div><span style="margin-top:6px;align-self:flex-start;display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:20px;background:#4A2C25;color:#FFFFFF;font-family:var(--display);font-size:16px">'+t('말씀 읽으러 가기')+''+arrow()+'</span></div></button>'+
@@ -2178,7 +2178,7 @@ V.profile=function(){
  // stickers
  var sl=stickerList(),ns=sl.length,prev='';sl.slice(-8).reverse().forEach(function(x){prev+='<span class="stkmini" title="'+stkName(x.kind)+'">'+stickerSvg(x.kind,40)+'</span>';});
  return '<div class="stack">'+
- '<div class="between" style="align-items:center;padding-top:2px"><div><h1 class="disp" style="font-size:26px">'+t('내 프로필')+'</h1><div class="meta">'+t('Little ones QT')+' · '+wkLabel()+'</div></div>'+langToggle()+'</div>'+
+ '<div class="between" style="align-items:center;padding-top:2px"><div><h1 class="disp" style="font-size:26px">'+t('내 프로필')+'</h1><div class="meta">'+t('Littleones QT')+' · '+wkLabel()+'</div></div>'+langToggle()+'</div>'+
  sgBanner()+(ui.giftOpen?'<div class="row" style="padding:12px 14px;border-radius:20px;background:#FFF6D9;border:3px solid #F8C548;animation:pop .5s ease-out">'+giftSvg(44,'animation:wiggle 1.4s ease-in-out 2')+'<div style="flex:1"><div class="disp" style="font-size:18px">'+t('이번 주 선물이 열렸어요!')+'</div><div style="font-size:13px;color:#5C4508">'+t('{c} 중에서 하나를 골랐어요. 옷장에서 입어 보세요',{c:rTitle(r)})+'</div></div></div>':'')+
  '<div class="stage'+(sgBgOn?' hasbg':'')+'">'+(sgBgOn?'<img class="stbg" src="'+sgImgUrl(sgBgOn)+'" alt="">':'')+'<svg width="100%" height="100%" viewBox="0 0 350 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="position:absolute;inset:0'+(sgBgOn?';display:none':'')+'"><rect width="350" height="330" fill="#DCE7C6"/><ellipse cx="62" cy="46" rx="26" ry="8" fill="#F4F8EA"/><ellipse cx="290" cy="64" rx="22" ry="7" fill="#F4F8EA"/><path d="M0 250Q90 222 180 240T350 232V330H0z" fill="#B8D48E"/><path d="M0 276Q110 256 220 272T350 266V330H0z" fill="#9CC069"/><ellipse cx="175" cy="300" rx="70" ry="10" fill="#7FA44E" opacity=".45"/></svg>'+
  (sgBgOn?'':star4(16,'#FFFFFF','position:absolute;left:16%;top:22%;animation:twinkle 2.4s ease-in-out infinite')+star4(20,'#F8C548','position:absolute;right:15%;top:16%;animation:twinkle 2s ease-in-out .5s infinite'))+
@@ -2233,7 +2233,7 @@ function normalizeS(s){
 }
 
 var Cloud=(function(){
- var user=null,version=0,base=null,pending={},touched={},inflight=null,capT=0,flushT=0,retryT=0,backoff=0,status='saved',localMode=false;
+ var user=null,version=0,base=null,pending={},touched={},inflight=null,capT=0,flushT=0,retryT=0,backoff=0,status='saved',localMode=false,onLocalSave=null;
  var SCALARS=['onboarded','lang','gender','avatar','equipped','flipSound'],MAPS=['days','claimed','stickers','memory','notes','noteMode','ink','answers','outfit','bible','bibleDone','qink'],ADD_ONLY={days:1,claimed:1,stickers:1,memory:1,bibleDone:1};
  function ck(id){return 'iamkids.u.'+(id||user.id);}
  /* what the server already has (or has been sent): handwriting is tracked by key only, it changes through touch() */
@@ -2257,7 +2257,7 @@ var Cloud=(function(){
   base=snap(S);
   return ops;
  }
- function capture(){clearTimeout(capT);capT=0;if(!user)return;if(diff().length){writeCache();if(localMode){pending={};setStatus('local');return;}setStatus('saving');scheduleFlush(700);}}
+ function capture(){clearTimeout(capT);capT=0;if(!user)return;if(diff().length){writeCache();if(localMode){pending={};setStatus('local');if(onLocalSave)onLocalSave();return;}setStatus('saving');scheduleFlush(700);}}
  function saved(){if(!user)return;clearTimeout(capT);capT=setTimeout(capture,250);}
  function scheduleFlush(ms){clearTimeout(flushT);flushT=setTimeout(flush,ms);}
  function setStatus(s){status=s;var el=document.getElementById('syncchip');if(el)el.outerHTML=syncChip();}
@@ -2347,7 +2347,7 @@ var Cloud=(function(){
  }
  function unpend(paths){paths.forEach(function(p){delete pending[p];});writeCache();}
 
- return {start:start,startLocal:startLocal,detach:detach,startOffline:startOffline,hasCache:hasCache,saved:saved,touch:touch,flush:flush,pull:pull,forget:forget,commit:commit,unpend:unpend,
+ return {start:start,startLocal:startLocal,detach:detach,onLocalSave:function(f){onLocalSave=f;},startOffline:startOffline,hasCache:hasCache,saved:saved,touch:touch,flush:flush,pull:pull,forget:forget,commit:commit,unpend:unpend,
   importLocal:function(local){return api('POST','/progress/import',{state:local}).then(function(d){if(d._status===200){adopt(d.state,d.version);return true;}if(d._status===401)expired();return false;});},
   status:function(){return status;},pendingCount:count,user:function(){return user;}};
 })();
@@ -2434,7 +2434,7 @@ V.loading=function(){return '<div class="stack" style="min-height:70vh;justify-c
 V.auth=function(){
  var a=ui.auth,m=a.mode;
  var tab=function(md,l){var on=m===md;return '<button type="button" data-a="authMode" data-v="'+md+'" aria-pressed="'+on+'" style="height:44px;border:0;border-radius:22px;font-family:var(--display);font-size:17px;background:'+(on?'#4A2C25':'transparent')+';color:'+(on?'#FFFFFF':'#5E514A')+'">'+l+'</button>';};
- var h='<div class="stack authpage"><div class="between" style="align-items:center"><span class="meta" style="font-weight:700">Little ones QT</span>'+langToggle()+'</div>';
+ var h='<div class="stack authpage"><div class="between" style="align-items:center"><span class="meta" style="font-weight:700">Littleones QT</span>'+langToggle()+'</div>';
  if(m==='recover'){
   h+='<div style="text-align:center;margin-top:6px"><span class="icon-btn" style="margin:0 auto;width:64px;height:64px;border-radius:32px;background:#FBEBB8">'+ico(IC_KEY,30,'#C7792E',2.2)+'</span><h1 class="disp" style="font-size:27px;margin-top:10px">'+t('비밀번호를 잊었어요')+'</h1><div class="meta" style="font-size:14px">'+t('부모님이 적어 두신 복구 코드로 새 비밀번호를 만들어요')+'</div></div>'+
   '<form class="stack" data-form="recover" novalidate>'+
@@ -2560,7 +2560,7 @@ var AUTH_ACTIONS={
  rcCopy:function(){var c=(ui.recovery||{}).code||'';var ok=function(){toast(t('복사했어요!'));},no=function(){var el=document.getElementById('rcode');if(el&&window.getSelection){var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);}toast(t('코드를 길게 눌러 복사해 주세요'));};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(ok,no);else no();},
  rcSave:function(){var r=ui.recovery||{},d=new Date();
-  var txt=t('리틀원스묵상 · 복구 코드')+'\n\n'+t('아이디')+': '+r.user+'\n'+t('복구 코드')+': '+r.code+'\n'+t('만든 날')+': '+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'\n\n'+t('비밀번호를 잊었을 때 로그인 화면의 "비밀번호를 잊었어요"에서 이 코드를 쓰세요. 코드는 한 번 쓰면 새 코드로 바뀌어요.')+'\n';
+  var txt=t('리틀원스 묵상 · 복구 코드')+'\n\n'+t('아이디')+': '+r.user+'\n'+t('복구 코드')+': '+r.code+'\n'+t('만든 날')+': '+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'\n\n'+t('비밀번호를 잊었을 때 로그인 화면의 "비밀번호를 잊었어요"에서 이 코드를 쓰세요. 코드는 한 번 쓰면 새 코드로 바뀌어요.')+'\n';
   try{var b=new Blob([txt],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='iamkids-recovery-'+r.user+'.txt';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);}catch(e){toast(t('코드를 길게 눌러 복사해 주세요'));}},
  rcAck:function(){if(ui.recovery){ui.recovery.ack=!ui.recovery.ack;keepRender();}},
  rcDone:function(){var r=ui.recovery;if(!r)return enterApp();if(!r.ack){toast(t('부모님과 함께 적어 둔 뒤 눌러 주세요'));return;}ui.recovery=null;if(r.next==='profile'){go('profile');toast(t('새 복구 코드를 만들었어요'));}else proceedAfterAuth();},
@@ -2582,7 +2582,7 @@ var AUTH_ACTIONS={
 (function(add){for(var k in add)if(!Object.prototype.hasOwnProperty.call(EN,k))EN[k]=add[k];})({"듣고 따라 읽기": "Listen & read along", "빈칸에 말씀 블록 넣기": "Fill in the missing word blocks", "첫 글자 힌트": "First-letter hints", "말씀 블록 순서대로": "Put the word blocks in order", "녹음해서 올리기": "Record & upload", "암송 별 {n}개": "{n} memory stars", "말씀을 듣고, 소리 내어 따라 읽어요": "Listen to the verse, then read it out loud", "한 번 더 듣기": "Listen again", "들어 보기": "Listen", "따라 읽었어요!": "I read along!", "빈칸": "Blank", "말씀 블록을 끌어서 빈칸에 넣어요": "Drag the word blocks into the blanks", "잘했어요! 빈칸을 다 채웠어요": "Great job! All the blanks are filled", "첫 글자 {c}, 눌러서 보기": "First letter {c}, tap to see", "첫 글자를 보고 말씀을 외워 말해요. 생각이 안 나면 눌러서 확인해요": "Look at the first letters and say the verse from memory. Stuck? Tap a word to see it.", "힌트 {n}개 봤어요": "{n} hints used", "다시 가리기": "Hide again", "다 외워 말했어요!": "I said it from memory!", "말씀 블록을 처음부터 순서대로 끌어다 놓아요": "Drag the word blocks into order, from the beginning", "다음 말씀을 다시 생각해 볼까요?": "What comes next? Try again!", "순서대로 다 놓았어요!": "All in order!", "암송 연습": "Memory Verse Practice", "이번 주 암송 구절": "This week's memory verse", "보너스": "Bonus", "요일": "Day", "암송 별 5개를 다 모았어요!": "You collected all 5 memory stars!", "이번 주 말씀을 마음에 담았어요. 주일에 선생님께 외워 보여 드려요!": "You've hidden this week's verse in your heart. Say it for your teacher on Sunday!", "말씀을 보지 않고 외워서 녹음해요. 다 외웠으면 올려요!": "Record yourself saying the verse without looking. Then upload it!", "말씀 가리기": "Hide the verse", "말씀 살짝 보기": "Peek at the verse", "녹음 멈추기": "Stop recording", "녹음하는 중… 다 말하면 눌러요": "Recording… tap when you’re done", "다시 녹음": "Record again", "올리는 중…": "Uploading…", "올리기": "Upload", "녹음 시작": "Start recording", "잘했어요! 녹음이 올라갔어요": "Great job! Your recording is uploaded", "눌러서 녹음 시작": "Tap to start recording", "내가 올린 녹음": "My recordings", "불러오는 중…": "Loading…", "아직 올린 녹음이 없어요": "No recordings yet", "멈추기": "Stop", "한 번 더 누르면 지워요": "Tap again to delete", "지우기": "Delete", "암송 별을 받았어요! ({n}/5)": "You got a memory star! ({n}/5)", "먼저 말씀을 들어 봐요": "Listen to the verse first", "아래 말씀 블록을 먼저 골라요": "Pick a word block below first", "이 기기에서는 녹음할 수 없어요. 마이크가 있는 다른 기기에서 해 보세요": "This device can’t record. Try a device with a microphone.", "마이크를 쓸 수 있게 허락해 주세요 (브라우저 설정)": "Please allow the microphone (browser settings)", "다시 로그인해 주세요": "Please log in again", "녹음 파일을 올릴 수 없어요. 다시 녹음해 볼까요?": "That recording couldn’t be uploaded. Try recording again?", "조금 뒤에 다시 올려 주세요": "Please upload again in a little while", "잠시 문제가 생겼어요. 조금 뒤에 다시 해 보세요": "Something went wrong. Please try again in a moment.", "인터넷 연결을 확인하고 다시 올려 주세요": "Please check the internet connection and upload again", "이 기기에서는 이 녹음을 재생할 수 없어요": "This device can’t play that recording", "녹음을 지웠어요": "Recording deleted", "인터넷 연결을 확인하고 다시 해 보세요": "Please check the internet connection and try again.", "오늘의 암송 연습": "Today's memory practice", "한 번 더 연습하기": "Practice again", "암송 연습하기": "Practice", "듣기 멈추기": "Stop listening", "이 기기에서는 소리로 읽기를 지원하지 않아요": "Read-aloud isn't available on this device", "뒤로": "Back", "시연: 녹음 없이 별 받기": "Demo: get the star without recording", "시연판에서는 녹음이 이 화면에만 잠시 남아요. 실제 앱에서는 아이 계정에 올라가요.": "In the demo, recordings stay on this screen only. In the real app they upload to the child’s account."});
 /* English for the account screens (only adds keys the main dictionary doesn't have yet) */
 (function(add){for(var k in add)if(!Object.prototype.hasOwnProperty.call(EN,k))EN[k]=add[k];})({
- '어린이 매일 묵상':'Kids Daily Devotion','리틀원스묵상 · 복구 코드':'Little ones QT · Recovery Code',
+ '어린이 매일 묵상':'Kids Daily Devotion','리틀원스 묵상 · 복구 코드':'Littleones QT · Recovery Code',
  '{n}개':'{n}','{n}벌':'{n}','{n}일':'{n} days','{n}자 이상':'At least {n} characters','감사 노트':'Thank-You Notes','개인정보 안내':'Privacy notice',
  '계정 만들기':'Create Account','계정 삭제':'Delete account','계정 삭제하기':'Delete my account',
  '계정에 이미 있는 기록은 그대로 두고, 없는 기록만 더해져요':'Anything already in the account stays as it is; only missing records are added.',
@@ -3805,7 +3805,7 @@ Object.assign(EN,{
  '선물을 하나만 골라요!':'Pick just one gift!','{c} 중에서 마음에 드는 하나를 골라요. 고르면 바꿀 수 없어요':'Pick the one you like best from the {c}. You can’t change it after you choose.','먼저 하나를 골라요':'Pick one first','이걸로 받을래요!':'I want this one!','선물 고르기':'Choose my gift','{c} 중에서 하나를 골랐어요. 옷장에서 입어 보세요':'You picked one of the {c}. Try it on in your wardrobe!',
  '손글씨 답을 저장했어요':'Your handwritten answer is saved!','내 손글씨 열어서 고치기':'Open my handwriting to change it',
  '주간 선택':'Choose a week','{w} 묵상 보기':'Open {w}','{w} 미리 보기':'Preview {w}','이번 주로 돌아가기':'Back to this week',
- '가정에서 함께하는 묵상':'Devotions to share at home','리틀원스묵상':'Little ones QT','Little ones QT':'Little ones QT','IAM Church 주일학교':'IAM Church Sunday School',
+ '가정에서 함께하는 묵상':'Devotions to share at home','리틀원스 묵상':'Littleones QT','Littleones QT':'Littleones QT','IAM Church 주일학교':'IAM Church Sunday School',
  '그림 그리기':'Draw','닫고 묵상으로 돌아가기':'Close and go back to the QT','여기에 그림을 그려 보세요':'Draw your picture here',
  '바울이 편지를 쓰는 모습을 그려 보세요':'Draw Paul writing his letter','그림을 저장했어요':'Picture saved!','그린 그림을 저장할까요?':'Save your picture?',
  '눌러서 그림을 그려 보세요':'Tap to draw your picture','손가락, 애플펜슬, 마우스로 그릴 수 있어요':'Draw with your finger, Apple Pencil or a mouse',
@@ -3831,7 +3831,7 @@ function render(){
  [].forEach.call(nav.querySelectorAll('button'),function(b){var on=b.getAttribute('data-v')===NAVV[view];b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  renderLayer();
  placeBack();
- document.documentElement.lang=isEn()?'en':'ko';document.title=t('리틀원스묵상')+' · '+wkLabel();nav.setAttribute('aria-label',t('주요 메뉴'));
+ document.documentElement.lang=isEn()?'en':'ko';document.title=t('리틀원스 묵상')+' · '+wkLabel();nav.setAttribute('aria-label',t('주요 메뉴'));
  [].forEach.call(nav.querySelectorAll('.nl'),function(n){var k=n.getAttribute('data-k');n.textContent=isEn()&&NAV_EN[k]?NAV_EN[k]:t(k);});
  if(view==='home'){var r=document.getElementById('lessonrow'),tb=r&&r.querySelector('[style*="inset 0 0 0 3px"]');if(r&&tb)r.scrollLeft=Math.max(0,tb.offsetLeft-r.offsetLeft-16);}
 }
@@ -4005,11 +4005,11 @@ document.addEventListener('input',function(e){var t=e.target;if(!t.getAttribute)
 /* a typed note earns its day's sticker when the child finishes writing (leaves the box) */
 document.addEventListener('change',function(e){var k=e.target&&e.target.getAttribute&&e.target.getAttribute('data-note');if(k){if(e.target.id==='celta')A.celThank(k);else awardSticker(k);}});
 document.addEventListener('keydown',function(e){if(ui.verse){if(e.key==='Escape'){e.preventDefault();A.verseClose();return;}if(e.key==='Tab'){var d=document.querySelector('#vpop .vdlg');if(d){var f=d.querySelectorAll('button'),first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}}if(e.key==='Escape'&&(ui.cel||ui.reward)){ui.cel=null;ui.reward=false;render();}});
-/* ===================== production v1.0 sign-in (Firebase) =====================
+/* ===================== production v1.0 sign-in + family data (Firebase) =====================
    Only active when the page is built for Firebase (window.QT_AUTH_MODE==='firebase', see firebase/).
    The demo and the Node/SQLite server pages never set it, so none of this runs there.
-   alpha.2: parent sign-in + consent + first child profile. Progress is kept on this device only
-   (Cloud local mode); cloud saving arrives in alpha.4. */
+   alpha.3: parent account, e-mail verification, consent, child profiles (full name, character) in Cloud Firestore.
+   Progress records are still kept on this device (Cloud local mode); cloud progress arrives in alpha.4. */
 var FB_EN={
  'Growing in God\'s Word Every Day':'Growing in God\'s Word Every Day','매일 말씀과 함께 자라요!':'Growing in God\'s Word Every Day!',
  'Google로 시작하기':'Continue with Google','이메일로 시작하기':'Continue with Email','이메일':'Email','비밀번호':'Password','비밀번호 (8자 이상)':'Password (8+ characters)',
@@ -4017,8 +4017,8 @@ var FB_EN={
  '가입하기':'Sign up','로그인하기':'Sign in','비밀번호를 잊었어요':'I forgot my password','비밀번호 다시 만들기':'Reset your password',
  '가입한 이메일로 비밀번호를 다시 만드는 링크를 보내 드려요':'We will email you a link to make a new password','재설정 링크 보내기':'Send reset link',
  '메일을 보냈어요':'Check your email','입력한 이메일이 가입되어 있으면 비밀번호를 다시 만드는 링크가 도착해요. 스팸함도 확인해 주세요.':'If that email has an account, a link to make a new password is on its way. Please check your spam folder too.',
- '처음으로':'Back','로그인으로 돌아가기':'Back to sign in','부모님이 해 주세요':'For parents',
- '이 앱은 어린이를 위한 앱이에요. 계정은 부모님이 만들고 관리해요. 이메일과 비밀번호 말고 다른 정보는 묻지 않아요.':'This app is for children. A parent creates and manages the account. We only ask for an email and password, nothing else.',
+ '처음으로':'Back','로그인으로 돌아가기':'Back to sign in',
+ '부모님 계정으로 시작해 주세요. 자녀마다 자신의 프로필을 만들고 매일의 묵상 기록을 저장할 수 있어요.':'Please create a parent account to get started. Each child can have their own profile and save their devotional journey.',
  '잠시만요…':'One moment…','인터넷에 연결되어 있지 않아요. 연결을 확인하고 다시 해 보세요':'You are offline. Check your connection and try again',
  '이메일 모양이 맞지 않아요':'That email doesn\'t look right','이미 가입된 이메일이에요. 로그인해 볼까요?':'This email already has an account. Try signing in?',
  '비밀번호는 8자 이상으로 만들어 주세요':'Please use at least 8 characters for the password','이메일이나 비밀번호가 맞지 않아요':'The email or password is not correct',
@@ -4027,56 +4027,85 @@ var FB_EN={
  '이 로그인 방법은 아직 켜지지 않았어요':'This sign-in method is not turned on yet','이 주소에서는 로그인을 쓸 수 없어요':'Sign-in is not allowed on this web address',
  '잠시 문제가 생겼어요. 조금 뒤에 다시 해 보세요':'Something went wrong. Please try again in a moment','다시 로그인해 주세요':'Please sign in again',
  '아직 Firebase에 연결되지 않은 빌드예요 (설정 대기 중)':'This build is not connected to Firebase yet (waiting for setup)',
- '부모님 확인':'Parent check','개인정보 안내':'Privacy notice','우리가 받는 정보는 이메일, 아이 별명, 묵상 기록뿐이에요. 광고나 추적에 쓰지 않아요.':'We only keep your email, your child\'s nickname and devotion records. Nothing is used for ads or tracking.',
- '아이의 기록은 부모님 계정 안에만 저장되고, 다른 가족은 볼 수 없어요.':'Your child\'s records stay inside your account. Other families cannot see them.',
- '음성 녹음은 따로 한 번 더 동의를 받은 뒤에만 사용해요.':'Voice recordings are used only after a separate, extra consent.',
+ '이메일을 확인해 주세요':'Please check your email','로 인증 메일을 보냈어요. 메일의 링크를 누른 뒤, 아래 버튼을 눌러 주세요.':' — we sent a verification email. Tap the link in it, then tap the button below.',
+ '인증 완료했어요':'I\'ve verified it','아직 인증이 확인되지 않았어요. 메일의 링크를 먼저 눌러 주세요.':'We can\'t see the verification yet. Please tap the link in the email first.',
+ '인증 메일 다시 보내기':'Resend verification email','초 뒤에 다시 보낼 수 있어요':' s until you can resend','인증 메일을 다시 보냈어요':'Verification email sent again','이메일 주소 바꾸기':'Change email address',
+ '스팸함도 확인해 주세요. 인증이 끝나기 전에는 아이의 기록을 저장하지 않아요.':'Please check your spam folder too. We will not save your child\'s records until your email is verified.',
+ '부모님 확인':'Parent check','개인정보 안내':'Privacy notice',
+ '받는 정보: 부모 이메일, 자녀의 성과 이름(실명), 묵상·암송 기록, 손글씨와 그림, 감사 노트, 캐릭터와 보상 정보예요.':'What we keep: your email, your child\'s full name, devotion and memory-verse records, handwriting and drawings, thank-you notes, and character and reward data.',
+ '쓰는 곳: 프로필을 알아보고 보여 주고, 기록을 보관하는 데만 써요. 광고나 추적에 쓰지 않고, 다른 가족이나 외부에 공개하지 않아요.':'How we use it: only to recognize and show the profile and to keep the records. Never for ads or tracking, and never shown to other families or the public.',
+ '암송 녹음은 이 기기에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우면 녹음이 복원되지 않을 수 있어요.':'Memory-verse recordings are saved only on this device. If you change devices or clear browser data, recordings may not come back.',
+ '지우기: 부모 관리에서 자녀 프로필이나 계정을 삭제하면 저장된 기록도 함께 삭제돼요.':'Deleting: when you delete a child profile or the account in Parent settings, the saved records are deleted too.',
  '개인정보 처리방침 보기':'Read the privacy policy','저는 부모(보호자)이고, 개인정보 안내를 읽고 동의해요':'I am a parent or guardian and I agree to the privacy notice','동의하고 계속하기':'Agree and continue',
- '동의하지 않으면 계속할 수 없어요':'You need to agree to continue','로그아웃':'Sign out','우리 아이를 만들어요':'Add your child','아이의 별명을 알려 주세요':'What is your child\'s nickname?',
- '진짜 이름 대신 별명을 써 주세요':'Please use a nickname instead of a real name','별명':'Nickname','다음':'Next','별명을 입력해 주세요':'Please enter a nickname',
- '오늘은 누가 묵상할까요?':'Who is doing QT today?','아이를 골라 주세요':'Choose a child','아이 추가하기':'Add a child','내 계정':'My account',
- '부모 계정':'Parent account','이 기기에만 저장돼요':'Saved on this device only','이 기기에 저장됨':'Saved on this device',
- '지금은 이 기기에만 기록이 저장돼요. 다른 기기에서 이어 하기는 곧 지원돼요.':'For now, records are saved on this device only. Continuing on other devices is coming soon.',
- '로그인 확인 중…':'Checking sign-in…','Google 계정으로 시작했어요':'Signed in with Google','이메일로 시작했어요':'Signed in with email'
+ '동의하지 않으면 계속할 수 없어요':'You need to agree to continue','로그아웃':'Sign out','부모 계정 로그아웃':'Sign out of parent account',
+ '우리 아이의 프로필을 만들어요':'Create Your Child\'s Profile','자녀의 성과 이름을 입력해 주세요.':'Please enter your child\'s full name.','성명':'Full Name',
+ '성과 이름을 모두 써 주세요. 이름은 프로필을 알아보는 데만 써요.':'Please enter first and last name. The name is only used to recognize the profile.','다음':'Next','이름을 입력해 주세요':'Please enter a name','이름이 너무 길어요 (60자까지)':'That name is too long (60 characters max)',
+ '오늘은 누가 묵상할까요?':'Who\'s doing QT today?','프로필을 골라 주세요':'Choose a profile','자녀 추가하기':'Add a child','부모 관리':'Parent settings',
+ '이 기기에서는 선택한 프로필로 바로 시작하기':'Always start with the profile I choose on this device','이 기기에서 바로 시작하는 프로필':'Starts automatically on this device','바로 시작 끄기':'Turn off',
+ '내 계정':'My account','부모 계정':'Parent account','이 기기에 저장됨':'Saved on this device','프로필 바꾸기':'Switch profile',
+ '지금은 묵상 기록이 이 기기에만 저장돼요. 다른 기기에서 이어 하기는 곧 지원돼요.':'For now, devotion records are saved on this device only. Continuing on other devices is coming soon.',
+ '정보를 불러오지 못했어요':'We couldn\'t load your information','연결을 확인하고 다시 시도해 주세요. 새 프로필은 만들지 않았어요.':'Check your connection and try again. Nothing new was created.','다시 시도':'Try again','접근할 수 없어요. 다시 로그인해 주세요.':'Access was denied. Please sign in again.',
+ '저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요':'Couldn\'t save. Check your connection and tap again','저장 중…':'Saving…',
+ '자녀 프로필':'Child profiles','이름 바꾸기':'Rename','캐릭터 바꾸기':'Change character','삭제하기':'Delete','저장하기':'Save','취소':'Cancel','뒤로':'Back',
+ '이 기기 기본':'Default here','이 기기 기본으로':'Make default here','계정 삭제':'Delete account',
+ '자녀 프로필을 삭제할까요?':'Delete this child profile?','계정을 삭제할까요?':'Delete your account?',
+ '저장된 묵상 기록과 이 기기의 녹음이 모두 지워지고 되돌릴 수 없어요. 다른 기기에 남은 녹음은 이 기기에서 지울 수 없어요.':'All saved records and this device\'s recordings will be erased and can\'t be restored. Recordings left on other devices can\'t be deleted from here.',
+ '모든 자녀 프로필과 기록, 계정이 지워지고 되돌릴 수 없어요. 다른 기기에 남은 녹음은 이 기기에서 지울 수 없어요.':'All child profiles, records and the account will be erased and can\'t be restored. Recordings left on other devices can\'t be deleted from here.',
+ '확인을 위해 비밀번호를 다시 입력해 주세요':'Please enter your password again to confirm','Google 계정으로 다시 확인하기':'Confirm with Google again','계속하기':'Continue','삭제했어요':'Deleted',
+ '이 계정은 이 기기에서만 남은 기록이 있어요':'This device has local records','Google 계정으로 시작했어요':'Signed in with Google','이메일로 시작했어요':'Signed in with email',
+ '로그인 확인 중…':'Checking sign-in…'
 };
 (function(){Object.keys(FB_EN).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(EN,k))EN[k]=FB_EN[k];});})();
-var FB=(window.QT_AUTH_MODE==='firebase'&&window.QTAuth)?window.QTAuth:null;
-var FB_PRIVACY_VERSION='2027-01-draft1';
-var FB_WIPE_ON_LOGOUT=false; /* turns true in alpha.4, once the cloud copy is the real one */
+var FB=(window.QT_AUTH_MODE==='firebase'&&window.QTAuth&&window.QTData)?window.QTAuth:null;
+var FD=FB?window.QTData:null;
+var FB_PRIVACY_VERSION='2027-01-draft2';
+var FB_WIPE_ON_LOGOUT=false; /* stays false until progress is confirmed in the cloud (alpha.4) */
 var IC_GOOGLE='<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.5 5.8c4.4-4.1 7-10.1 7-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.7-2.1 15.6-5.7l-7.5-5.8c-2.1 1.4-4.8 2.3-8.1 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 var IC_MAIL='<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 6 8-6"/>';
-ui.fb={mode:'in',email:'',busy:false,err:'',sent:false,nick:'',agree:false};
-var fbStore=null,fbUser=null,fbOut=false;
+ui.fb={mode:'in',email:'',busy:false,err:'',sent:false,agree:false,name:'',kidId:'',setDefault:false,resendAt:0,note:'',edit:null,re:null};
+var fbUser=null,fbAcct=null,fbCur=null,fbOut=false,fbTick=0,fbLookSent='',fbLookT=0;
 
-/* ----- what this device knows about the signed-in parent (alpha.2: local; Firestore users/{uid} + children in alpha.3) ----- */
-function fbKey(uid){return 'qt.fb.'+uid;}
-function fbLoadStore(uid){var o=null;try{o=JSON.parse(localStorage.getItem(fbKey(uid))||'null');}catch(e){}
- if(!o||typeof o!=='object')o={schema:1,consent:null,children:[]};
- if(!Array.isArray(o.children))o.children=[];return o;}
-function fbSaveStore(){if(!fbUser||!fbStore)return true;try{localStorage.setItem(fbKey(fbUser.uid),JSON.stringify(fbStore));return true;}catch(e){return false;}}
-function fbDeviceDefault(){try{return localStorage.getItem('qt.dev.default.'+fbUser.uid)||'';}catch(e){return '';}}
-function fbNewId(){var a='abcdefghjkmnpqrstuvwxyz23456789',s='c';for(var i=0;i<9;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+function fbDefKey(){return 'qt.dev.default.'+fbUser.uid;}
+function fbDefault(){try{return localStorage.getItem(fbDefKey())||'';}catch(e){return '';}}
+function fbSetDefault(id){try{if(id)localStorage.setItem(fbDefKey(),id);else localStorage.removeItem(fbDefKey());}catch(e){}}
+function fbNewId(){var a='abcdefghjkmnpqrstuvwxyz23456789',s='c',r=window.crypto&&crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(12)):null;for(var i=0;i<12;i++)s+=a[(r?r[i]:Math.floor(Math.random()*256))%a.length];return s;}
+function fbCleanName(v){return String(v||'').normalize('NFC').replace(/[\u0000-\u001F\u007F<>]/g,'').trim();}
+function fbKid(id){return fbAcct&&fbAcct.children.filter(function(c){return c.id===id;})[0]||null;}
+function fbLocalKey(id){return 'iamkids.u.'+fbUser.uid+'.'+id;}
 
 function fbErr(k){
  var M={invalid_email:t('이메일 모양이 맞지 않아요'),email_in_use:t('이미 가입된 이메일이에요. 로그인해 볼까요?'),weak_password:t('비밀번호는 8자 이상으로 만들어 주세요'),wrong_credentials:t('이메일이나 비밀번호가 맞지 않아요'),
   too_many:t('여러 번 틀렸어요. 잠시 뒤에 다시 해 보세요'),network:t('인터넷에 연결되어 있지 않아요. 연결을 확인하고 다시 해 보세요'),user_disabled:t('이 계정은 사용할 수 없어요'),popup_blocked:t('팝업이 막혔어요. 허용한 뒤 다시 눌러 주세요'),
   account_exists:t('이 이메일은 다른 방법으로 이미 가입되어 있어요'),provider_off:t('이 로그인 방법은 아직 켜지지 않았어요'),bad_domain:t('이 주소에서는 로그인을 쓸 수 없어요'),session:t('다시 로그인해 주세요'),
-  consent:t('동의하지 않으면 계속할 수 없어요'),nick:t('별명을 입력해 주세요')};
+  consent:t('동의하지 않으면 계속할 수 없어요'),name:t('이름을 입력해 주세요'),toolong:t('이름이 너무 길어요 (60자까지)'),notverified:t('아직 인증이 확인되지 않았어요. 메일의 링크를 먼저 눌러 주세요.'),
+  save:t('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요')};
  return M[k]||t('잠시 문제가 생겼어요. 조금 뒤에 다시 해 보세요');
 }
 function fbErrBox(){return ui.fb.err?'<div class="ferr" role="alert">'+ico(IC_INFO,18,'#9A4518')+'<span>'+fbErr(ui.fb.err)+'</span></div>':'';}
+function fbOk(m){return m?'<div class="pnote" role="status">'+ico(IC_MAIL,18,'#4F4290')+'<div>'+m+'</div></div>':'';}
 function fbShow(v,err){ui.fb.err=err||'';ui.fb.busy=false;view=v;window.scrollTo(0,0);render();}
-function fbHead(back){return '<div class="between" style="align-items:center">'+(back?'<button type="button" class="ghost" data-a="fbBack" style="height:44px;padding:0 4px">‹ '+t('처음으로')+'</button>':'<span class="meta" style="font-weight:700">Little Ones QT</span>')+langToggle()+'</div>';}
+function fbHead(back){return '<div class="between" style="align-items:center">'+(back?'<button type="button" class="ghost" data-a="fbBack" style="height:44px;padding:0 4px">‹ '+t('처음으로')+'</button>':'<span class="meta" style="font-weight:700">Littleones QT</span>')+langToggle()+'</div>';}
 function fbHero(h){return '<div style="border-radius:28px;background:#F8C548;overflow:hidden;height:'+h+'px;display:flex;align-items:flex-end">'+sunScene(h-22)+'</div>';}
+function fbTop(label,act){return '<div class="between" style="align-items:center"><button type="button" class="ghost" data-a="'+act+'" style="height:44px;padding:0 4px">‹ '+label+'</button>'+langToggle()+'</div>';}
+function fbOut2(){return '<button type="button" class="ghost" data-a="fbLogout" style="align-self:center">'+t('로그아웃')+'</button>';}
+
+/* The child's saved look (character + worn clothes) drawn without touching the active profile's state. */
+function fbLookSvg(c,w){
+ var L=(c&&c.look)||{},g=S.gender,a=S.avatar;
+ try{S.gender=L.g==='boy'?'boy':'girl';S.avatar=(+L.a>=1&&+L.a<=3)?+L.a:1;var o={};SLOTS.forEach(function(k){if(L[k])o[k]=L[k];});return avatarBody(w,o);}
+ catch(e){return '';}finally{S.gender=g;S.avatar=a;}
+}
+function fbLookOf(){var o=outfit(),L={g:S.gender==='boy'?'boy':'girl',a:+S.avatar||1};SLOTS.forEach(function(k){if(o[k])L[k]=String(o[k]).slice(0,40);});return L;}
 
 V.fbwelcome=function(){
  var off=!FB||!FB.configured;
  return '<div class="stack authpage">'+fbHead(false)+fbHero(176)+
- '<div style="text-align:center"><h1 class="disp" style="font-size:32px">Little Ones QT</h1><div class="meta" style="font-size:16px;margin-top:4px">Growing in God\'s Word Every Day</div><div class="meta" style="font-size:16px">매일 말씀과 함께 자라요!</div></div>'+
+ '<div style="text-align:center"><h1 class="disp" style="font-size:32px">Littleones QT</h1><div class="meta" style="font-size:16px;margin-top:4px">Growing in God\'s Word Every Day</div><div class="meta" style="font-size:16px">매일 말씀과 함께 자라요!</div></div>'+
  (off?'<div class="pnote">'+ico(IC_INFO,18,'#4F4290')+'<div>'+t('아직 Firebase에 연결되지 않은 빌드예요 (설정 대기 중)')+'</div></div>':'')+
  fbErrBox()+
  '<button type="button" class="btn" data-a="fbGoogle"'+(off||ui.fb.busy?' disabled':'')+' style="background:#FFFFFF;color:#3A2620;border:3px solid #E8E2D8;display:flex;align-items:center;justify-content:center;gap:12px">'+IC_GOOGLE+'<span>'+(ui.fb.busy?t('잠시만요…'):t('Google로 시작하기'))+'</span></button>'+
  '<button type="button" class="btn dark" data-a="fbEmailGo"'+(off||ui.fb.busy?' disabled':'')+' style="display:flex;align-items:center;justify-content:center;gap:12px">'+ico(IC_MAIL,22,'#FFFFFF')+'<span>'+t('이메일로 시작하기')+'</span></button>'+
- '<div class="pnote">'+ico(IC_INFO,18,'#4F4290')+'<div><b>'+t('부모님이 해 주세요')+'</b><br>'+t('이 앱은 어린이를 위한 앱이에요. 계정은 부모님이 만들고 관리해요. 이메일과 비밀번호 말고 다른 정보는 묻지 않아요.')+'</div></div>'+
+ '<div class="pnote">'+ico(IC_INFO,18,'#4F4290')+'<div><b>'+(isEn()?'For Parents':'부모님께')+'</b><br>'+t('부모님 계정으로 시작해 주세요. 자녀마다 자신의 프로필을 만들고 매일의 묵상 기록을 저장할 수 있어요.')+'</div></div>'+
  '<div style="text-align:center"><a href="privacy.html" class="ghost" style="font-size:13px;text-decoration:underline">'+t('개인정보 처리방침 보기')+'</a></div></div>';
 };
 V.fbemail=function(){
@@ -4095,104 +4124,267 @@ V.fbemail=function(){
  fbErrBox()+'<button class="btn dark" type="submit"'+(f.busy?' disabled':'')+'>'+(f.busy?t('잠시만요…'):(up?t('가입하기'):t('로그인하기')))+'</button></form>'+
  (up?go('in',t('이미 계정이 있어요 · 로그인')):go('up',t('처음이에요 · 가입하기'))+go('reset',t('비밀번호를 잊었어요')))+'</div>';
 };
+V.fbverify=function(){
+ var f=ui.fb,left=Math.max(0,Math.ceil((f.resendAt-Date.now())/1000));
+ return '<div class="stack authpage">'+fbHead(false)+fbHero(120)+'<div style="text-align:center"><h1 class="disp" style="font-size:27px">'+t('이메일을 확인해 주세요')+'</h1></div>'+
+ '<div class="card" style="text-align:center;line-height:1.6"><b id="fbvmail" style="overflow-wrap:anywhere">'+esc(fbUser?fbUser.email:'')+'</b>'+t('로 인증 메일을 보냈어요. 메일의 링크를 누른 뒤, 아래 버튼을 눌러 주세요.')+'</div>'+
+ '<div class="meta" style="text-align:center;font-size:13px">'+t('스팸함도 확인해 주세요. 인증이 끝나기 전에는 아이의 기록을 저장하지 않아요.')+'</div>'+
+ fbOk(f.note)+fbErrBox()+
+ '<button class="btn dark" type="button" data-a="fbCheck"'+(f.busy?' disabled':'')+'>'+(f.busy?t('잠시만요…'):t('인증 완료했어요'))+'</button>'+
+ '<button class="btn ghostbtn" type="button" data-a="fbResend"'+(left>0||f.busy?' disabled':'')+'>'+(left>0?left+t('초 뒤에 다시 보낼 수 있어요'):t('인증 메일 다시 보내기'))+'</button>'+
+ '<button type="button" class="ghost" data-a="fbChangeMail" style="align-self:center">'+t('이메일 주소 바꾸기')+'</button>'+fbOut2()+'</div>';
+};
 V.fbconsent=function(){
  var ag=ui.fb.agree,line=function(s){return '<div class="row" style="align-items:flex-start;gap:10px"><span style="margin-top:2px">'+ico('<path d="M5 12l5 5 9-10"/>',18,'#44572A',3)+'</span><span style="font-size:15px;line-height:1.5;word-break:keep-all">'+s+'</span></div>';};
  return '<div class="stack authpage">'+fbHead(false)+'<div style="text-align:center"><span class="chip" style="background:#FBEBB8;color:#6E5410">'+t('부모님 확인')+'</span><h1 class="disp" style="font-size:27px;margin-top:10px">'+t('개인정보 안내')+'</h1></div>'+
- '<div class="card stack" style="gap:12px">'+line(t('우리가 받는 정보는 이메일, 아이 별명, 묵상 기록뿐이에요. 광고나 추적에 쓰지 않아요.'))+line(t('아이의 기록은 부모님 계정 안에만 저장되고, 다른 가족은 볼 수 없어요.'))+line(t('음성 녹음은 따로 한 번 더 동의를 받은 뒤에만 사용해요.'))+'</div>'+
+ '<div class="card stack" style="gap:12px">'+line(t('받는 정보: 부모 이메일, 자녀의 성과 이름(실명), 묵상·암송 기록, 손글씨와 그림, 감사 노트, 캐릭터와 보상 정보예요.'))+line(t('쓰는 곳: 프로필을 알아보고 보여 주고, 기록을 보관하는 데만 써요. 광고나 추적에 쓰지 않고, 다른 가족이나 외부에 공개하지 않아요.'))+line(t('암송 녹음은 이 기기에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우면 녹음이 복원되지 않을 수 있어요.'))+line(t('지우기: 부모 관리에서 자녀 프로필이나 계정을 삭제하면 저장된 기록도 함께 삭제돼요.'))+'</div>'+
  '<div style="text-align:center"><a href="privacy.html" target="_blank" rel="noopener" class="ghost" style="font-size:14px;text-decoration:underline">'+t('개인정보 처리방침 보기')+'</a></div>'+
  '<button type="button" class="ack'+(ag?' on':'')+'" data-a="fbAgree" aria-pressed="'+!!ag+'"><span class="tick'+(ag?' on':'')+'">'+(ag?chk(14,3.4):'')+'</span><span>'+t('저는 부모(보호자)이고, 개인정보 안내를 읽고 동의해요')+'</span></button>'+fbErrBox()+
- '<button class="btn '+(ag?'dark':'off')+'" type="button" data-a="fbConsent"'+(ag?'':' aria-disabled="true"')+'>'+t('동의하고 계속하기')+arrow()+'</button>'+
- '<button type="button" class="ghost" data-a="fbLogout" style="align-self:center">'+t('로그아웃')+'</button></div>';
+ '<button class="btn '+(ag&&!ui.fb.busy?'dark':'off')+'" type="button" data-a="fbConsent"'+(ag?'':' aria-disabled="true"')+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('저장 중…'):t('동의하고 계속하기')+arrow())+'</button>'+fbOut2()+'</div>';
 };
 V.fbkidnew=function(){
- return '<div class="stack authpage">'+fbHead(false)+fbHero(130)+'<div style="text-align:center"><h1 class="disp" style="font-size:27px">'+t('우리 아이를 만들어요')+'</h1><div class="meta" style="font-size:14px;margin-top:4px">'+t('아이의 별명을 알려 주세요')+'</div></div>'+
- '<form class="stack" data-form="fbkid" novalidate>'+fld({name:'nick',label:t('별명'),ac:'off',max:12,value:ui.fb.nick,hint:t('진짜 이름 대신 별명을 써 주세요')})+fbErrBox()+'<button class="btn dark" type="submit">'+t('다음')+arrow()+'</button></form>'+
- '<button type="button" class="ghost" data-a="fbLogout" style="align-self:center">'+t('로그아웃')+'</button></div>';
+ var first=!fbAcct||fbAcct.children.length===0;
+ return '<div class="stack authpage">'+(first?fbHead(false):fbTop(t('뒤로'),'fbBackPick'))+fbHero(120)+'<div style="text-align:center"><h1 class="disp" style="font-size:27px">'+t('우리 아이의 프로필을 만들어요')+'</h1><div class="meta" style="font-size:15px;margin-top:4px">'+t('자녀의 성과 이름을 입력해 주세요.')+'</div></div>'+
+ '<form class="stack" data-form="fbkid" novalidate>'+fld({name:'name',label:t('성명'),ac:'off',max:60,value:ui.fb.name,hint:t('성과 이름을 모두 써 주세요. 이름은 프로필을 알아보는 데만 써요.')})+fbErrBox()+'<button class="btn dark" type="submit"'+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('저장 중…'):t('다음')+arrow())+'</button></form>'+(first?fbOut2():'')+'</div>';
+};
+V.fbrename=function(){
+ var c=fbKid(ui.fb.edit);if(!c){view='fbmanage';return V.fbmanage();}
+ return '<div class="stack authpage">'+fbTop(t('뒤로'),'fbBackManage')+'<div style="text-align:center"><div style="display:inline-block;height:170px;overflow:hidden">'+fbLookSvg(c,96)+'</div><h1 class="disp" style="font-size:25px;margin-top:6px">'+t('이름 바꾸기')+'</h1></div>'+
+ '<form class="stack" data-form="fbrename" novalidate>'+fld({name:'name',label:t('성명'),ac:'off',max:60,value:ui.fb.name})+fbErrBox()+'<button class="btn dark" type="submit"'+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('저장 중…'):t('저장하기'))+'</button></form></div>';
 };
 V.fbpick=function(){
- var cards='',st=fbStore||{children:[]};
- st.children.forEach(function(c){cards+='<button type="button" class="card" data-a="fbPick" data-v="'+esc(c.id)+'" style="display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:0"><span class="icon-btn" style="width:48px;height:48px">'+ico(IC_USER,24,'#5E514A')+'</span><span class="disp" style="font-size:22px;overflow-wrap:anywhere">'+esc(c.nickname)+'</span></button>';});
- return '<div class="stack authpage">'+fbHead(false)+'<div style="text-align:center"><h1 class="disp" style="font-size:27px">'+t('오늘은 누가 묵상할까요?')+'</h1><div class="meta" style="font-size:14px;margin-top:4px">'+t('아이를 골라 주세요')+'</div></div>'+cards+
- '<button type="button" class="btn ghostbtn" data-a="fbAddKid">'+t('아이 추가하기')+'</button><button type="button" class="ghost" data-a="fbLogout" style="align-self:center">'+t('로그아웃')+'</button></div>';
+ var kids=(fbAcct&&fbAcct.children)||[],def=fbDefault(),cards='';
+ kids.forEach(function(c){cards+='<button type="button" class="card fbkid" data-a="fbPick" data-v="'+esc(c.id)+'" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;border:0;padding:14px 10px 16px"><span style="display:block;height:178px;overflow:hidden">'+fbLookSvg(c,100)+'</span><span class="disp fbname" style="font-size:21px;line-height:1.25;text-align:center;overflow-wrap:anywhere;word-break:keep-all">'+esc(c.fullName)+'</span>'+(c.id===def?'<span class="chip" style="background:#E3EBD3;color:#44572A">'+t('이 기기 기본')+'</span>':'')+'</button>';});
+ var defKid=def&&fbKid(def);
+ return '<div class="stack authpage" style="max-width:720px;margin:0 auto">'+fbHead(false)+'<div style="text-align:center"><h1 class="disp" style="font-size:28px">'+t('오늘은 누가 묵상할까요?')+'</h1><div class="meta" style="font-size:14px;margin-top:4px">'+t('프로필을 골라 주세요')+'</div></div>'+
+ '<div class="fbgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;'+(kids.length===1?'max-width:260px;margin:0 auto;width:100%':'')+'">'+cards+'</div>'+
+ '<button type="button" class="ack'+(ui.fb.setDefault?' on':'')+'" data-a="fbDefToggle" aria-pressed="'+!!ui.fb.setDefault+'"><span class="tick'+(ui.fb.setDefault?' on':'')+'">'+(ui.fb.setDefault?chk(14,3.4):'')+'</span><span>'+t('이 기기에서는 선택한 프로필로 바로 시작하기')+'</span></button>'+
+ (defKid?'<div class="meta" style="text-align:center;font-size:13px">'+t('이 기기에서 바로 시작하는 프로필')+': <b>'+esc(defKid.fullName)+'</b> · <button type="button" class="ghost" data-a="fbDefOff" style="display:inline;height:auto;padding:0;text-decoration:underline">'+t('바로 시작 끄기')+'</button></div>':'')+
+ '<button type="button" class="btn ghostbtn" data-a="fbAddKid">'+t('자녀 추가하기')+'</button><button type="button" class="btn ghostbtn" data-a="fbManage">'+t('부모 관리')+'</button>'+fbOut2()+'</div>';
+};
+V.fbmanage=function(){
+ var kids=(fbAcct&&fbAcct.children)||[],def=fbDefault(),rows='';
+ kids.forEach(function(c){var d=c.id===def;rows+='<div class="card stack" style="gap:10px"><div class="row" style="gap:12px;align-items:center"><span style="display:block;height:96px;width:54px;overflow:hidden;flex:none">'+fbLookSvg(c,54)+'</span><div style="min-width:0"><div class="disp fbname" style="font-size:20px;overflow-wrap:anywhere">'+esc(c.fullName)+'</div>'+(d?'<span class="chip" style="background:#E3EBD3;color:#44572A">'+t('이 기기 기본')+'</span>':'')+'</div></div>'+
+  '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ghostbtn" style="height:44px;font-size:15px;flex:1 1 130px" data-a="fbRename" data-v="'+esc(c.id)+'">'+t('이름 바꾸기')+'</button><button type="button" class="btn ghostbtn" style="height:44px;font-size:15px;flex:1 1 130px" data-a="fbChar" data-v="'+esc(c.id)+'">'+t('캐릭터 바꾸기')+'</button>'+
+  '<button type="button" class="btn ghostbtn" style="height:44px;font-size:15px;flex:1 1 130px" data-a="fbDefSet" data-v="'+esc(c.id)+'">'+(d?t('바로 시작 끄기'):t('이 기기 기본으로'))+'</button><button type="button" class="btn ghostbtn" style="height:44px;font-size:15px;flex:1 1 130px;color:#9A4518" data-a="fbDelKid" data-v="'+esc(c.id)+'">'+t('삭제하기')+'</button></div></div>';});
+ return '<div class="stack authpage" style="max-width:720px;margin:0 auto">'+fbTop(t('뒤로'),'fbBackPick')+'<div style="text-align:center"><h1 class="disp" style="font-size:26px">'+t('부모 관리')+'</h1><div class="meta" style="font-size:14px">'+esc(fbUser?fbUser.email:'')+'</div></div>'+
+ '<div class="disp" style="font-size:19px">'+t('자녀 프로필')+'</div>'+rows+fbErrBox()+'<button type="button" class="btn dark" data-a="fbAddKid">'+t('자녀 추가하기')+'</button>'+
+ '<button type="button" class="btn ghostbtn" data-a="fbDelAcct" style="color:#9A4518">'+t('계정 삭제')+'</button>'+fbOut2()+'</div>';
+};
+V.fbreauth=function(){
+ var r=ui.fb.re||{},acct=r.kind==='account',pw=fbUser&&fbUser.provider==='password',c=r.id&&fbKid(r.id);
+ return '<div class="stack authpage">'+fbTop(t('취소'),'fbReCancel')+'<div style="text-align:center"><h1 class="disp" style="font-size:25px">'+(acct?t('계정을 삭제할까요?'):t('자녀 프로필을 삭제할까요?'))+'</h1>'+(c?'<div class="disp fbname" style="font-size:20px;margin-top:6px;overflow-wrap:anywhere">'+esc(c.fullName)+'</div>':'')+'</div>'+
+ '<div class="pnote" style="background:#FDE7D8">'+ico(IC_INFO,18,'#9A4518')+'<div>'+(acct?t('모든 자녀 프로필과 기록, 계정이 지워지고 되돌릴 수 없어요. 다른 기기에 남은 녹음은 이 기기에서 지울 수 없어요.'):t('저장된 묵상 기록과 이 기기의 녹음이 모두 지워지고 되돌릴 수 없어요. 다른 기기에 남은 녹음은 이 기기에서 지울 수 없어요.'))+'</div></div>'+
+ (pw?'<form class="stack" data-form="fbreauth" novalidate><div class="meta" style="text-align:center">'+t('확인을 위해 비밀번호를 다시 입력해 주세요')+'</div>'+fld({name:'password',label:t('비밀번호'),ac:'current-password',pw:1,eye:1,max:64})+fbErrBox()+'<button class="btn dark" type="submit" style="background:#9A4518"'+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('잠시만요…'):t('삭제하기'))+'</button></form>'
+  :fbErrBox()+'<button class="btn dark" type="button" data-a="fbReGoogle" style="background:#9A4518"'+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('잠시만요…'):t('Google 계정으로 다시 확인하기'))+'</button>')+'</div>';
+};
+V.fbretry=function(){
+ return '<div class="stack authpage">'+fbHead(false)+fbHero(120)+'<div style="text-align:center"><h1 class="disp" style="font-size:25px">'+t('정보를 불러오지 못했어요')+'</h1><div class="meta" style="font-size:15px;margin-top:6px">'+(ui.fb.err==='denied'?t('접근할 수 없어요. 다시 로그인해 주세요.'):t('연결을 확인하고 다시 시도해 주세요. 새 프로필은 만들지 않았어요.'))+'</div></div>'+
+ '<button class="btn dark" type="button" data-a="fbRetry">'+t('다시 시도')+'</button>'+fbOut2()+'</div>';
 };
 function fbAccountCard(){
- var u=fbUser||{email:'',provider:'password'};
+ var u=fbUser||{email:'',provider:'password'},c=fbCur;
  return '<div class="card stack" id="account" style="gap:12px"><div class="between" style="align-items:center"><div class="disp" style="font-size:19px">'+t('부모 계정')+'</div>'+syncChip()+'</div>'+
  '<div class="row" style="padding:12px 14px;border-radius:18px;background:#F3F0EA"><span class="icon-btn" style="width:40px;height:40px">'+ico(IC_USER,20,'#5E514A')+'</span><div style="min-width:0"><div class="meta">'+(u.provider==='google'?t('Google 계정으로 시작했어요'):t('이메일로 시작했어요'))+'</div><div style="font-size:17px;font-weight:700;overflow-wrap:anywhere" id="fbemail">'+esc(u.email)+'</div></div></div>'+
- '<div class="meta" style="font-size:13px">'+t('지금은 이 기기에만 기록이 저장돼요. 다른 기기에서 이어 하기는 곧 지원돼요.')+'</div>'+
- '<button type="button" class="btn ghostbtn" data-a="fbLogout" style="height:48px;font-size:16px">'+t('로그아웃')+'</button></div>';
+ (c?'<div class="meta" style="font-size:14px" id="fbwho">'+esc(c.fullName)+'</div>':'')+
+ '<div class="meta" style="font-size:13px">'+t('지금은 묵상 기록이 이 기기에만 저장돼요. 다른 기기에서 이어 하기는 곧 지원돼요.')+'</div>'+
+ '<button type="button" class="btn ghostbtn" data-a="fbSwitch" style="height:48px;font-size:16px">'+t('프로필 바꾸기')+'</button>'+
+ '<button type="button" class="btn ghostbtn" data-a="fbManage" style="height:48px;font-size:16px">'+t('부모 관리')+'</button>'+
+ '<button type="button" class="btn ghostbtn" data-a="fbLogout" style="height:48px;font-size:16px">'+t('부모 계정 로그아웃')+'</button></div>';
 }
 
 /* ----- flow ----- */
 function fbBoot(){
  view='loading';render();
  if(!FB.configured){fbShow('fbwelcome');return;}
- FB.setLang(S.lang);
  FB.ready().then(function(u){
+  FB.setLang(S.lang);
   var re=FB.takeRedirectError();
   if(u)return fbAfterAuth(u);
   fbShow('fbwelcome',re&&re!=='cancelled'?re:'');
  },function(){fbShow('fbwelcome','network');});
  FB.onChange(function(u){
-  if(!u&&fbUser&&!fbOut&&view!=='fbwelcome'&&view!=='loading'){fbUser=null;Cloud.detach();resetLocal();fbShow('fbwelcome','session');}
+  if(!u&&fbUser&&!fbOut&&view!=='fbwelcome'&&view!=='loading'){fbUser=null;fbAcct=null;fbCur=null;Cloud.detach();resetLocal();fbShow('fbwelcome','session');}
  });
+ document.addEventListener('visibilitychange',function(){
+  if(document.hidden){fbLookFlush();return;}
+  if(view==='fbverify'&&!ui.fb.busy)fbCheckVerified(true);
+ });
+ window.addEventListener('pagehide',fbLookFlush);
 }
 function fbAfterAuth(u){
  var prev=null;try{prev=localStorage.getItem('qt.fb.lastUid');}catch(e){}
  if(prev&&prev!==u.uid){Cloud.detach();resetLocal();}
  try{localStorage.setItem('qt.fb.lastUid',u.uid);}catch(e){}
- fbUser=u;fbStore=fbLoadStore(u.uid);ui.fb=Object.assign(ui.fb,{err:'',busy:false,agree:false,sent:false});
- if(!fbStore.consent)return fbShow('fbconsent');
- var n=fbStore.children.length;
- if(n===0)return fbShow('fbkidnew');
- var d=fbDeviceDefault();
- if(n===1)return fbEnter(fbStore.children[0].id);
- if(d&&fbStore.children.some(function(c){return c.id===d;}))return fbEnter(d);
- return fbShow('fbpick');
+ fbUser=u;fbAcct=null;fbCur=null;ui.fb=Object.assign(ui.fb,{err:'',busy:false,agree:false,sent:false,note:'',name:'',kidId:'',setDefault:false,edit:null,re:null});
+ if(!u.verified)return fbShowVerify();
+ fbLoad();
 }
+function fbShowVerify(){ui.fb.note='';fbShow('fbverify');clearInterval(fbTick);fbTick=setInterval(function(){if(view!=='fbverify'){clearInterval(fbTick);return;}if(ui.fb.resendAt>Date.now()||ui.fb.resendAt>Date.now()-1500)keepRender();},1000);}
+function fbCheckVerified(quiet){
+ ui.fb.busy=!quiet;ui.fb.err='';if(!quiet)keepRender();
+ FB.refresh().then(function(u){
+  if(u&&u.verified){fbUser=u;ui.fb.busy=false;clearInterval(fbTick);fbLoad();return;}
+  ui.fb.busy=false;if(!quiet)ui.fb.err='notverified';if(view==='fbverify')keepRender();
+ },function(e){ui.fb.busy=false;if(!quiet)ui.fb.err=(e&&e.key)||'unknown';if(view==='fbverify')keepRender();});
+}
+/* Reads the family from Firestore. A failed read NEVER falls through to "new user": it shows a retry screen. */
+function fbLoad(){
+ view='loading';render();
+ FD.loadAccount(fbUser.uid).then(function(acct){
+  fbAcct=acct;
+  var lc=acct.user&&acct.user.locale;if(lc&&(lc==='ko'||lc==='en')&&S.lang!==lc){S.lang=lc;ui.tr=lc;rememberLang();}
+  FB.setLang(S.lang);
+  var cs=acct.user&&acct.user.consent;
+  if(!cs||cs.privacyVersion!==FB_PRIVACY_VERSION)return fbShow('fbconsent');
+  fbRoute();
+ },function(e){fbShow('fbretry',(e&&e.key)||'unknown');});
+}
+function fbRoute(){
+ var kids=fbAcct.children,d=fbDefault();
+ if(d&&!fbKid(d)){fbSetDefault('');d='';}  /* a deleted default profile falls back to the picker */
+ if(kids.length===0)return fbShow('fbkidnew');
+ if(kids.length===1)return fbEnter(kids[0].id);
+ if(d)return fbEnter(d);
+ ui.fb.setDefault=false;fbShow('fbpick');
+}
+function fbStopMedia(){try{qStopSpeak();}catch(e){}try{stopTTS();}catch(e){}try{if(window.__qtRec&&window.__qtRec.stop)window.__qtRec.stop();}catch(e){}}
 function fbEnter(childId){
- Cloud.startLocal({id:fbUser.uid+'.'+childId,uid:fbUser.uid,childId:childId});
- rememberLang();enterApp();
+ var c=fbKid(childId);if(!c)return fbShow('fbpick');
+ fbStopMedia();fbLookFlush();
+ fbCur=c;
+ Cloud.startLocal({id:fbUser.uid+'.'+c.id,uid:fbUser.uid,childId:c.id});
+ /* A new device has no local record yet: restore the character from the cloud profile instead of asking again. */
+ if(!S.onboarded&&c.onboarded&&c.look){
+  var L=c.look;S.gender=L.g==='boy'?'boy':'girl';S.avatar=(+L.a>=1&&+L.a<=3)?+L.a:1;
+  SLOTS.forEach(function(k){if(L[k]){S.outfit[k]=L[k];if(k==='shirt')S.equipped=L[k];if(S.unlocked.indexOf(L[k])<0)S.unlocked.push(L[k]);}});
+  S.onboarded=true;
+ }
+ if(fbAcct&&fbAcct.user&&fbAcct.user.locale){S.lang=fbAcct.user.locale;ui.tr=S.lang;}
+ rememberLang();save();
+ fbLookSent=JSON.stringify(c.look||{});
+ enterApp();
+ if(view==='onboard'){ui.ob=2;render();} /* the language was already chosen on the sign-in screens */
 }
+/* Character / outfit changes are mirrored to the child profile (small write, only when the look really changed). */
+function fbLookNow(){
+ if(!fbCur||!fbUser||!S.onboarded)return;
+ var L=fbLookOf(),js=JSON.stringify(L);if(js===fbLookSent)return;
+ var id=fbCur.id;
+ FD.updateChild(fbUser.uid,id,{characterId:L.g+'-'+L.a,look:L,onboarded:true}).then(function(){fbLookSent=js;var c=fbKid(id);if(c){c.look=L;c.characterId=L.g+'-'+L.a;c.onboarded=true;}},function(){/* retried on the next change */});
+}
+function fbLookFlush(){clearTimeout(fbLookT);fbLookT=0;fbLookNow();}
+function fbOnLocalSave(){if(!fbCur)return;clearTimeout(fbLookT);fbLookT=setTimeout(fbLookNow,2500);}
+Cloud.onLocalSave(fbOnLocalSave);
+
 function fbDo(p,done){ui.fb.busy=true;ui.fb.err='';formRender();
  p.then(function(u){ui.fb.busy=false;if(u)done(u);else formRender();/* redirect in progress */},
   function(e){var k=e&&e.key||'unknown';ui.fb.busy=false;ui.fb.err=k==='cancelled'?'':k;formRender();});}
+function fbFail(k){ui.fb.err=k;ui.fb.busy=false;formRender();}
 FORMS.fbemail=function(f){var v=formVals(f),em=(v.email||'').trim();ui.fb.email=v.email||'';
  if(!em)return fbFail('invalid_email');if((v.password||'').length<(ui.fb.mode==='up'?8:1))return fbFail('weak_password');
- FB.setLang(S.lang);fbDo(ui.fb.mode==='up'?FB.signUp(em,v.password):FB.signIn(em,v.password),fbAfterAuth);};
+ FB.setLang(S.lang);
+ if(ui.fb.mode==='up')fbDo(FB.signUp(em,v.password).then(function(u){FB.sendVerification().catch(function(){});ui.fb.resendAt=Date.now()+60000;return u;}),fbAfterAuth);
+ else fbDo(FB.signIn(em,v.password),fbAfterAuth);};
 FORMS.fbreset=function(f){var v=formVals(f),em=(v.email||'').trim();ui.fb.email=v.email||'';if(!em)return fbFail('invalid_email');
  FB.setLang(S.lang);ui.fb.busy=true;ui.fb.err='';formRender();
  FB.resetPassword(em).then(function(){ui.fb.busy=false;ui.fb.sent=true;keepRender();},function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)||'unknown';formRender();});};
-FORMS.fbkid=function(f){var v=formVals(f),nk=(v.nick||'').trim().slice(0,12);ui.fb.nick=v.nick||'';if(!nk)return fbFail('nick');
- var c={id:fbNewId(),nickname:nk,createdAt:Date.now()};fbStore.children.push(c);
- if(!fbSaveStore()){fbStore.children.pop();return fbFail('unknown');}
- ui.fb.nick='';ui.obRe=false;ui.ob=1;S.onboarded=false;fbEnter(c.id);};
-function fbFail(k){ui.fb.err=k;ui.fb.busy=false;formRender();}
+/* Create a child. The id is fixed for the attempt, so tapping twice or retrying after a timeout never makes a second profile. */
+FORMS.fbkid=function(f){
+ if(ui.fb.busy)return;
+ var v=formVals(f),nm=fbCleanName(v.name);ui.fb.name=v.name||'';
+ if(!nm)return fbFail('name');if(nm.length>60)return fbFail('toolong');
+ if(!ui.fb.kidId)ui.fb.kidId=fbNewId();
+ ui.fb.busy=true;ui.fb.err='';formRender();
+ FD.createChild(fbUser.uid,ui.fb.kidId,{fullName:nm,characterId:'girl-1'}).then(function(c){
+  ui.fb.busy=false;ui.fb.kidId='';ui.fb.name='';
+  if(!fbKid(c.id))fbAcct.children.push(c);
+  fbEnter(c.id);
+ },function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)==='network'?'save':((e&&e.key)||'unknown');formRender();});
+};
+FORMS.fbrename=function(f){
+ if(ui.fb.busy)return;var v=formVals(f),nm=fbCleanName(v.name),c=fbKid(ui.fb.edit);ui.fb.name=v.name||'';
+ if(!c)return;if(!nm)return fbFail('name');if(nm.length>60)return fbFail('toolong');
+ ui.fb.busy=true;ui.fb.err='';formRender();
+ FD.updateChild(fbUser.uid,c.id,{fullName:nm}).then(function(){c.fullName=nm;if(fbCur&&fbCur.id===c.id)fbCur.fullName=nm;ui.fb.busy=false;ui.fb.name='';fbShow('fbmanage');},
+  function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)==='network'?'save':'unknown';formRender();});
+};
+FORMS.fbreauth=function(f){
+ if(ui.fb.busy)return;var v=formVals(f);if(!v.password)return fbFail('wrong_credentials');
+ ui.fb.busy=true;ui.fb.err='';formRender();
+ FB.reauthPassword(v.password).then(fbRunDelete,function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)||'unknown';formRender();});
+};
+function fbRunDelete(){
+ var r=ui.fb.re||{};ui.fb.busy=true;ui.fb.err='';keepRender();
+ if(r.kind==='child'){
+  var id=r.id;
+  FD.deleteChild(fbUser.uid,id).then(function(){
+   try{localStorage.removeItem(fbLocalKey(id));}catch(e){}
+   fbAcct.children=fbAcct.children.filter(function(c){return c.id!==id;});
+   if(fbDefault()===id)fbSetDefault('');
+   if(fbCur&&fbCur.id===id){Cloud.detach();resetLocal();fbCur=null;}
+   ui.fb.busy=false;ui.fb.re=null;fbShow('fbmanage');toast(t('삭제했어요'));
+  },function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)==='network'?'save':'unknown';keepRender();});
+  return;
+ }
+ var uid=fbUser.uid;
+ FD.deleteAccountData(uid).then(function(){return FB.deleteAuthUser();}).then(function(){
+  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('iamkids.u.'+uid+'.')===0||k==='qt.dev.default.'+uid)localStorage.removeItem(k);});localStorage.removeItem('qt.fb.lastUid');}catch(e){}
+  fbOut=true;Cloud.detach();fbUser=null;fbAcct=null;fbCur=null;resetLocal();ui.fb.busy=false;ui.fb.re=null;fbOut=false;
+  FB.signOut().catch(function(){});fbShow('fbwelcome');toast(t('삭제했어요'));
+ },function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)==='network'?'save':((e&&e.key)||'unknown');keepRender();});
+}
 var FB_ACTIONS={
  fbGoogle:function(){FB.setLang(S.lang);fbDo(FB.google(),fbAfterAuth);},
  fbEmailGo:function(){ui.fb.mode='in';ui.fb.err='';ui.fb.sent=false;fbShow('fbemail');},
  fbMode:function(v){var e=document.getElementById('f-email');if(e)ui.fb.email=e.value;ui.fb.mode=v;ui.fb.err='';ui.fb.sent=false;ui.auth.show=false;window.scrollTo(0,0);render();},
  fbBack:function(){ui.fb.err='';ui.fb.sent=false;fbShow('fbwelcome');},
  fbAgree:function(){ui.fb.agree=!ui.fb.agree;ui.fb.err='';keepRender();},
- fbConsent:function(){if(!ui.fb.agree){ui.fb.err='consent';keepRender();return;}
-  fbStore.consent={privacyVersion:FB_PRIVACY_VERSION,acceptedAt:Date.now(),voice:null};
-  if(!fbSaveStore()){fbStore.consent=null;ui.fb.err='unknown';keepRender();return;}
-  fbAfterAuth(fbUser);},
- fbPick:function(v){fbEnter(v);},
- fbAddKid:function(){ui.fb.nick='';fbShow('fbkidnew');},
+ fbConsent:function(){
+  if(ui.fb.busy)return;if(!ui.fb.agree){ui.fb.err='consent';keepRender();return;}
+  ui.fb.busy=true;ui.fb.err='';keepRender();
+  FD.acceptConsent(fbUser.uid,fbUser.email,S.lang,FB_PRIVACY_VERSION).then(function(){
+   ui.fb.busy=false;fbAcct=fbAcct||{user:null,children:[]};fbAcct.user=Object.assign(fbAcct.user||{email:fbUser.email,locale:S.lang},{locale:S.lang,consent:{privacyVersion:FB_PRIVACY_VERSION,acceptedAt:Date.now(),voice:null}});fbRoute();
+  },function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)==='network'?'save':'unknown';keepRender();});},
+ fbCheck:function(){fbCheckVerified(false);},
+ fbResend:function(){
+  if(ui.fb.busy||ui.fb.resendAt>Date.now())return;ui.fb.busy=true;ui.fb.err='';keepRender();
+  FB.sendVerification().then(function(){ui.fb.busy=false;ui.fb.resendAt=Date.now()+60000;ui.fb.note=t('인증 메일을 다시 보냈어요');keepRender();},function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)||'unknown';keepRender();});},
+ fbChangeMail:function(){
+  FB.discardUnverified().then(function(){var em=fbUser?fbUser.email:'';fbUser=null;ui.fb.mode='up';ui.fb.email='';ui.fb.err='';clearInterval(fbTick);view='fbemail';render();},function(e){ui.fb.err=(e&&e.key)||'unknown';keepRender();});},
+ fbPick:function(v){
+  if(ui.fb.setDefault)fbSetDefault(v);
+  fbEnter(v);},
+ fbDefToggle:function(){ui.fb.setDefault=!ui.fb.setDefault;keepRender();},
+ fbDefOff:function(){fbSetDefault('');keepRender();},
+ fbDefSet:function(v){fbSetDefault(fbDefault()===v?'':v);keepRender();},
+ fbAddKid:function(){ui.fb.name='';ui.fb.kidId='';ui.fb.err='';fbShow('fbkidnew');},
+ fbBackPick:function(){ui.fb.err='';if(fbCur&&fbAcct&&fbAcct.children.length&&S.onboarded&&view==='fbmanage'&&ui.fb.fromApp){go('profile');return;}if(fbAcct&&fbAcct.children.length)fbShow('fbpick');else fbShow('fbkidnew');},
+ fbBackManage:function(){ui.fb.err='';fbShow('fbmanage');},
+ fbManage:function(){ui.fb.fromApp=(view!=='fbpick'&&view!=='fbmanage');ui.fb.err='';fbShow('fbmanage');},
+ fbRename:function(v){ui.fb.edit=v;ui.fb.name=(fbKid(v)||{}).fullName||'';ui.fb.err='';fbShow('fbrename');},
+ fbChar:function(v){fbEnter(v);if(S.onboarded){ui.ob=2;ui.obRe=true;go('onboard');}},
+ fbDelKid:function(v){ui.fb.re={kind:'child',id:v};ui.fb.err='';fbShow('fbreauth');},
+ fbDelAcct:function(){ui.fb.re={kind:'account'};ui.fb.err='';fbShow('fbreauth');},
+ fbReCancel:function(){ui.fb.re=null;ui.fb.err='';fbShow('fbmanage');},
+ fbReGoogle:function(){ui.fb.busy=true;ui.fb.err='';keepRender();FB.reauthGoogle().then(fbRunDelete,function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)==='cancelled'?'':((e&&e.key)||'unknown');keepRender();});},
+ fbSwitch:function(){fbStopMedia();fbLookFlush();Cloud.detach();resetLocal();fbCur=null;ui.fb.setDefault=false;fbShow('fbpick');},
+ fbRetry:function(){fbLoad();},
  fbLogout:function(){fbLogout();}
 };
+function fbLocale(v){if(!FB||!fbUser||!fbAcct||!fbAcct.user||fbAcct.user.locale===v)return;FD.setLocale(fbUser.uid,v).then(function(){fbAcct.user.locale=v;},function(){});}
 function fbLogout(){
- fbOut=true;
+ fbOut=true;fbStopMedia();fbLookFlush();
  var done=function(){fbOut=false;
   var uid=fbUser&&fbUser.uid;
   if(FB_WIPE_ON_LOGOUT)Cloud.forget();else Cloud.detach();
-  if(FB_WIPE_ON_LOGOUT&&uid){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('iamkids.u.'+uid)===0||k===fbKey(uid)||k==='qt.dev.default.'+uid)localStorage.removeItem(k);});}catch(e){}}
+  if(FB_WIPE_ON_LOGOUT&&uid){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('iamkids.u.'+uid)===0)localStorage.removeItem(k);});}catch(e){}}
   try{localStorage.removeItem('qt.fb.lastUid');}catch(e){}
-  fbUser=null;fbStore=null;resetLocal();ui.fb=Object.assign(ui.fb,{mode:'in',email:'',err:'',sent:false,agree:false});
+  clearInterval(fbTick);fbUser=null;fbAcct=null;fbCur=null;resetLocal();ui.fb=Object.assign(ui.fb,{mode:'in',email:'',err:'',sent:false,agree:false,name:'',kidId:'',re:null,edit:null});
   view='fbwelcome';window.scrollTo(0,0);render();};
  Cloud.commit().then(function(){return FB.signOut();}).then(done,done);
 }
 Object.assign(A,FB_ACTIONS);
+(function(){var a=A.setLang,b=A.lang;A.setLang=function(v){a(v);fbLocale(v);};if(b)A.lang=function(v){b(v);fbLocale(v);};})();
 if(FB)fbBoot();else boot();
 })();

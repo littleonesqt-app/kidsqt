@@ -18,7 +18,7 @@ fs.mkdirSync(out, { recursive: true });
 fs.cpSync(pub, out, { recursive: true });
 
 await build({
-  entryPoints: [path.join(root, 'src', 'auth-service.js')],
+  entryPoints: [path.join(root, 'src', 'entry.js')],
   bundle: true, minify: true, format: 'iife', target: ['es2019'], platform: 'browser',
   outfile: path.join(out, 'qt-auth.js'), legalComments: 'none',
   define: { 'process.env.NODE_ENV': '"production"' }

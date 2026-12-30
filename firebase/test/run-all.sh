@@ -1,0 +1,13 @@
+#!/bin/bash
+# Builds the emulator client, starts Auth + Firestore emulators and a static server, then runs
+#   1) Security Rules tests   2) browser tests (Playwright)
+# Needs Java 21+ on PATH for the Firestore emulator. Usage: bash test/run-all.sh [screenshotDir]
+cd "$(dirname "$0")/.."
+export NODE_PATH=${NODE_PATH:-/opt/npm-tools/node_modules}
+node scripts/build.mjs emulator || exit 1
+node test/static.js 5055 & WEB=$!
+FIREBASE_TOOLS_DISABLE_UPDATE_CHECK=true npx firebase emulators:exec --only auth,firestore --project demo-littleones-qt \
+  "node --test test/rules.test.js 2>&1 | grep -E '^# (tests|pass|fail)|^not ok' ; node test/family.e2e.js $1"
+RC=$?
+kill $WEB 2>/dev/null
+exit $RC
