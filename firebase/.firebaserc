@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "littleones-qt-staging",
+    "staging": "littleones-qt-staging",
+    "production": "littleones-qt",
+    "emulator": "demo-littleones-qt"
+  }
+}

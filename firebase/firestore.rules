@@ -1,0 +1,35 @@
+rules_version = '2';
+// DRAFT for alpha.2 (not deployed, tested in alpha.3 with the Firestore emulator).
+// Principle: everything is blocked unless a rule below allows it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    // The admin flag lives only in the auth token (custom claim) and can never be written from the app.
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+
+    // Parent account document: the parent may read it and may change consent + preferences only.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['schema', 'email', 'createdAt', 'locale', 'consent'])
+        && request.resource.data.schema == 1;
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['locale', 'consent']);
+      allow delete: if false; // account deletion goes through the (later) deletion function
+    }
+
+    // A family belongs to exactly one parent uid in v1.0. Every child document sits under it.
+    match /families/{familyId} {
+      allow read: if isOwner(resource.data.ownerUid);
+      allow create: if isOwner(request.resource.data.ownerUid) && familyId == request.auth.uid;
+      allow update, delete: if false;
+
+      match /{document=**} {
+        allow read, write: if isOwner(get(/databases/$(database)/documents/families/$(familyId)).data.ownerUid);
+      }
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
