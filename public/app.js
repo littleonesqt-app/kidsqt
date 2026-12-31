@@ -900,12 +900,13 @@ function bkChrome(){
 /* first time on this device: a short "swipe or tap the arrows" hint at the bottom of the page (over the flower strip, not the verse) */
 var BK_HINT_KEY='iamkids.bookHint';
 function bkHintSeen(){try{return localStorage.getItem(BK_HINT_KEY)==='1';}catch(e){return false;}}
+function bkHandArt(){return '<svg width="30" height="30" viewBox="0 0 24 24" fill="#FFF6E8" stroke="#4A2C25" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 9.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16.2V11"/></svg>';}
 function bkHintShow(){
  if(bkHintSeen()||view!=='bible'||!ui.bk||!ui.bk.open)return;
  var book=document.getElementById('bkbook');if(!book||document.getElementById('bkhint'))return;
  try{localStorage.setItem(BK_HINT_KEY,'1');}catch(e){}
  var el=document.createElement('div');el.id='bkhint';el.className='bk-hint';el.setAttribute('role','status');
- el.innerHTML='<span class="bk-hand" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="#FFF6E8" stroke="#4A2C25" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 9.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16.2V11"/></svg></span><span>'+t('손가락으로 좌우로 밀거나 화살표를 눌러 책장을 넘겨보세요!')+'</span>';
+ el.innerHTML='<span class="bk-hand" aria-hidden="true">'+bkHandArt()+'</span><span>'+t('손가락으로 좌우로 밀거나 화살표를 눌러 책장을 넘겨보세요!')+'</span>';
  book.appendChild(el);
  ui.bkHintT=setTimeout(bkHintHide,5200);
 }
@@ -4700,6 +4701,7 @@ function dsInstall(){
  var o_pg=pgArt;pgArt=function(k,n){if(k!=='week')return o_pg(k,n);return W(F('N02_parent-week-cross.webp','','width:'+n+'px;height:'+n+'px;object-fit:contain;display:block'),o_pg(k,n),'','width:'+n+'px;height:'+n+'px');};
  var o_pb=pgBg;pgBg=function(art,rich){if(!rich)return o_pb(art,rich);var h=o_pb(art,rich);
   return h.replace(/<svg width="100%" height="100%" viewBox="0 0 900 300"/,function(m){return '<span class="dsa" style="position:absolute;inset:0">'+F('N01_parent-guide-scene.webp','','position:absolute;left:0;right:0;bottom:0;width:100%;height:200px;object-fit:cover;object-position:68% 100%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px);mask-image:linear-gradient(to bottom,transparent 0,#000 26px)')+'<span class="dsf">'+m;}).replace(/<\/svg>(?![\s\S]*<\/svg>)/,'</svg></span></span>');};
+ var o_hd=bkHandArt;bkHandArt=function(){return W(F('E08_book-swipe-hand.webp','','width:30px;height:30px;object-fit:contain;display:block'),o_hd(),'','width:30px;height:30px');};
  var o_sp=memSprout;memSprout=function(){return W(F('C04_memory-card-sprout.webp','','width:64px;height:37px;object-fit:contain;display:block'),o_sp(),'','position:absolute;right:16px;top:-18px;width:64px;height:37px');};
  var o_ms=memStarsRow;memStarsRow=function(n,size){var s=size||16,h='';for(var i=0;i<5;i++)h+=F(i<n?'H01_memory-star-on.webp':'H02_memory-star-off.webp','','width:'+s+'px;height:'+s+'px;display:block');
   return '<span class="mstars" role="img" aria-label="'+t('암송 별 {n}개',{n:n})+'" style="display:inline-flex;gap:2px">'+h+'</span>';};
