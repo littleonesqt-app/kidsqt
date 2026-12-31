@@ -1,0 +1,67 @@
+[
+  {
+    "layers": [
+      "character/shadow.png",
+      "character/body_peach.png",
+      "character/shoe_base_shoe_02.png",
+      "character/bottom_base_bottom_02.png",
+      "character/shirt_base_shirt_02.png",
+      "character/head_pigtails.png"
+    ],
+    "pet": "pets/pet_puppy.png"
+  },
+  {
+    "layers": [
+      "character/shadow.png",
+      "character/body_peach.png",
+      "character/bottom_base_bottom_05.png",
+      "character/shoe_base_shoe_05.png",
+      "character/shirt_base_shirt_05.png",
+      "character/head_bob.png"
+    ],
+    "pet": "pets/pet_kitten.png"
+  },
+  {
+    "layers": [
+      "character/shadow.png",
+      "character/body_peach.png",
+      "character/shoe_base_shoe_03.png",
+      "character/bottom_base_bottom_03.png",
+      "character/shirt_base_shirt_03.png",
+      "character/head_buns.png"
+    ],
+    "pet": "pets/pet_parrot.png"
+  },
+  {
+    "layers": [
+      "character/shadow.png",
+      "character/body_peach.png",
+      "character/feet_cleats.png",
+      "character/pants_cargo.png",
+      "character/top_sailor.png",
+      "character/head_waves.png"
+    ],
+    "pet": "pets/pet_turtle.png"
+  },
+  {
+    "layers": [
+      "character/shadow.png",
+      "character/body_peach.png",
+      "character/pants_denim.png",
+      "character/top_dino.png",
+      "character/feet_court.png",
+      "character/head_curls.png"
+    ],
+    "pet": "pets/pet_bunny.png"
+  },
+  {
+    "layers": [
+      "character/shadow.png",
+      "character/body_peach.png",
+      "character/feet_checks.png",
+      "character/set_overalls.png",
+      "character/head_part.png"
+    ],
+    "pet": null
+  }
+]

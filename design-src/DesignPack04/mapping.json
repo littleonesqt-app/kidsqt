@@ -1,0 +1,871 @@
+{
+  "baseline": "be7aa9a",
+  "note": "Review only. Preserve repository catalog and lock.",
+  "mapped": [
+    {
+      "id": "base_skin_01",
+      "ko": "피치",
+      "en": "Peach",
+      "slots": [
+        "skin"
+      ],
+      "previewBody": "body_peach.png",
+      "status": "preview-only"
+    },
+    {
+      "id": "base_skin_02",
+      "ko": "허니",
+      "en": "Honey",
+      "slots": [
+        "skin"
+      ],
+      "previewBody": null,
+      "status": "preview-only"
+    },
+    {
+      "id": "base_skin_03",
+      "ko": "브라운",
+      "en": "Brown",
+      "slots": [
+        "skin"
+      ],
+      "previewBody": null,
+      "status": "preview-only"
+    },
+    {
+      "id": "base_hair_01",
+      "ko": "양갈래",
+      "en": "Pigtails",
+      "slots": [
+        "hair"
+      ],
+      "previewHead": "head_pigtails.png",
+      "status": "composite-only"
+    },
+    {
+      "id": "base_hair_02",
+      "ko": "단발",
+      "en": "Bob",
+      "slots": [
+        "hair"
+      ],
+      "previewHead": "head_bob.png",
+      "status": "composite-only"
+    },
+    {
+      "id": "base_hair_03",
+      "ko": "두 갈래 번",
+      "en": "Twin buns",
+      "slots": [
+        "hair"
+      ],
+      "previewHead": "head_buns.png",
+      "status": "composite-only"
+    },
+    {
+      "id": "base_hair_04",
+      "ko": "웨이브",
+      "en": "Waves",
+      "slots": [
+        "hair"
+      ],
+      "previewHead": "head_waves.png",
+      "status": "composite-only"
+    },
+    {
+      "id": "base_hair_05",
+      "ko": "곱슬",
+      "en": "Curls",
+      "slots": [
+        "hair"
+      ],
+      "previewHead": "head_curls.png",
+      "status": "composite-only"
+    },
+    {
+      "id": "base_hair_06",
+      "ko": "가르마",
+      "en": "Side part",
+      "slots": [
+        "hair"
+      ],
+      "previewHead": "head_part.png",
+      "status": "composite-only"
+    },
+    {
+      "id": "base_hairColor_01",
+      "ko": "검정",
+      "en": "Black",
+      "slots": [
+        "hairColor"
+      ],
+      "hex": "#27232a",
+      "status": "pending"
+    },
+    {
+      "id": "base_hairColor_02",
+      "ko": "진한 갈색",
+      "en": "Espresso",
+      "slots": [
+        "hairColor"
+      ],
+      "hex": "#52342d",
+      "status": "pending"
+    },
+    {
+      "id": "base_hairColor_03",
+      "ko": "밤색",
+      "en": "Chestnut",
+      "slots": [
+        "hairColor"
+      ],
+      "hex": "#98502d",
+      "status": "pending"
+    },
+    {
+      "id": "base_hairColor_04",
+      "ko": "꿀빛",
+      "en": "Honey gold",
+      "slots": [
+        "hairColor"
+      ],
+      "hex": "#dba358",
+      "status": "pending"
+    },
+    {
+      "id": "base_shirt_01",
+      "ko": "하늘",
+      "en": "Sky",
+      "slots": [
+        "shirt"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shirt",
+            "file": "shirt_base_shirt_01.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_shirt_02",
+      "ko": "복숭아",
+      "en": "Peach",
+      "slots": [
+        "shirt"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shirt",
+            "file": "shirt_base_shirt_02.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_shirt_03",
+      "ko": "민트",
+      "en": "Mint",
+      "slots": [
+        "shirt"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shirt",
+            "file": "shirt_base_shirt_03.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_shirt_04",
+      "ko": "노랑",
+      "en": "Butter",
+      "slots": [
+        "shirt"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shirt",
+            "file": "shirt_base_shirt_04.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_shirt_05",
+      "ko": "라벤더",
+      "en": "Lavender",
+      "slots": [
+        "shirt"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shirt",
+            "file": "shirt_base_shirt_05.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_shirt_06",
+      "ko": "아이보리",
+      "en": "Ivory",
+      "slots": [
+        "shirt"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shirt",
+            "file": "shirt_base_shirt_06.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_bottom_01",
+      "ko": "청반바지",
+      "en": "Denim shorts",
+      "slots": [
+        "bottom"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "bottom",
+            "file": "bottom_base_bottom_01.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_bottom_02",
+      "ko": "주름치마",
+      "en": "Pleated skirt",
+      "slots": [
+        "bottom"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "bottom",
+            "file": "bottom_base_bottom_02.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_bottom_03",
+      "ko": "민트 조거",
+      "en": "Mint joggers",
+      "slots": [
+        "bottom"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "bottom",
+            "file": "bottom_base_bottom_03.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_bottom_04",
+      "ko": "버터 반바지",
+      "en": "Butter shorts",
+      "slots": [
+        "bottom"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "bottom",
+            "file": "bottom_base_bottom_04.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_bottom_05",
+      "ko": "꽃치마",
+      "en": "Daisy skirt",
+      "slots": [
+        "bottom"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "bottom",
+            "file": "bottom_base_bottom_05.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_bottom_06",
+      "ko": "긴 청바지",
+      "en": "Jeans",
+      "slots": [
+        "bottom"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "bottom",
+            "file": "bottom_base_bottom_06.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_shoe_01",
+      "ko": "하늘 운동화",
+      "en": "Sky sneakers",
+      "slots": [
+        "shoe"
+      ],
+      "drawOver": "none",
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shoe",
+            "file": "shoe_base_shoe_01.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_shoe_02",
+      "ko": "리본 구두",
+      "en": "Mary Janes",
+      "slots": [
+        "shoe"
+      ],
+      "drawOver": "none",
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shoe",
+            "file": "shoe_base_shoe_02.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_shoe_03",
+      "ko": "민트 운동화",
+      "en": "Mint sneakers",
+      "slots": [
+        "shoe"
+      ],
+      "drawOver": "none",
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shoe",
+            "file": "shoe_base_shoe_03.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_shoe_04",
+      "ko": "햇살 슬립온",
+      "en": "Sun slip-ons",
+      "slots": [
+        "shoe"
+      ],
+      "drawOver": "none",
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shoe",
+            "file": "shoe_base_shoe_04.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_shoe_05",
+      "ko": "별 하이탑",
+      "en": "Star high-tops",
+      "slots": [
+        "shoe"
+      ],
+      "drawOver": "bottom",
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shoe",
+            "file": "shoe_base_shoe_05.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base_shoe_06",
+      "ko": "밤색 로퍼",
+      "en": "Loafers",
+      "slots": [
+        "shoe"
+      ],
+      "drawOver": "none",
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shoe",
+            "file": "shoe_base_shoe_06.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pet_puppy",
+      "ko": "강아지",
+      "en": "Puppy",
+      "slots": [
+        "pet"
+      ],
+      "pet": "pets/pet_puppy.png"
+    },
+    {
+      "id": "pet_kitten",
+      "ko": "고양이",
+      "en": "Kitten",
+      "slots": [
+        "pet"
+      ],
+      "pet": "pets/pet_kitten.png"
+    },
+    {
+      "id": "pet_turtle",
+      "ko": "거북이",
+      "en": "Turtle",
+      "slots": [
+        "pet"
+      ],
+      "pet": "pets/pet_turtle.png"
+    },
+    {
+      "id": "pet_bunny",
+      "ko": "토끼",
+      "en": "Bunny",
+      "slots": [
+        "pet"
+      ],
+      "pet": "pets/pet_bunny.png"
+    },
+    {
+      "id": "pet_parrot",
+      "ko": "앵무새",
+      "en": "Parrot",
+      "slots": [
+        "pet"
+      ],
+      "pet": "pets/pet_parrot.png"
+    },
+    {
+      "id": "winter27_42_01",
+      "ko": "토끼 털모자",
+      "en": "Bunny hat",
+      "slots": [
+        "hat"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "hat",
+            "file": "hat_winter27_42_01.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter27_42_02",
+      "ko": "곰돌이 털모자",
+      "en": "Bear hat",
+      "slots": [
+        "hat"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "hat",
+            "file": "hat_winter27_42_02.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter27_42_03",
+      "ko": "방울 비니",
+      "en": "Pom beanie",
+      "slots": [
+        "hat"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "hat",
+            "file": "hat_winter27_42_03.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter27_43_01",
+      "ko": "눈꽃 니트",
+      "en": "Snowflake knit",
+      "slots": [
+        "shirt"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shirt",
+            "file": "shirt_winter27_43_01.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter27_43_02",
+      "ko": "곰돌이 후드티",
+      "en": "Bear hoodie",
+      "slots": [
+        "shirt"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shirt",
+            "file": "shirt_winter27_43_02.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter27_43_03",
+      "ko": "니트 원피스",
+      "en": "Knit dress",
+      "slots": [
+        "shirt",
+        "bottom"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shirt",
+            "file": "shirt_winter27_43_03.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter27_44_01",
+      "ko": "줄무늬 목도리",
+      "en": "Striped scarf",
+      "slots": [
+        "accessory"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "accessory",
+            "file": "acc_winter27_44_01.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter27_44_02",
+      "ko": "양털 귀마개",
+      "en": "Earmuffs",
+      "slots": [
+        "accessory"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "accessory",
+            "file": "acc_winter27_44_02.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter27_44_03",
+      "ko": "구름 털가방",
+      "en": "Cloud bag",
+      "slots": [
+        "accessory"
+      ],
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "accessory",
+            "file": "acc_winter27_44_03.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter27_45_01",
+      "ko": "겨울 부츠",
+      "en": "Winter boots",
+      "slots": [
+        "shoe"
+      ],
+      "drawOver": "bottom",
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shoe",
+            "file": "shoe_winter27_45_01.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter27_45_02",
+      "ko": "눈꽃 장화",
+      "en": "Snow boots",
+      "slots": [
+        "shoe"
+      ],
+      "drawOver": "bottom",
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shoe",
+            "file": "shoe_winter27_45_02.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter27_45_03",
+      "ko": "리본 운동화",
+      "en": "Bow sneakers",
+      "slots": [
+        "shoe"
+      ],
+      "drawOver": "none",
+      "wearable": {
+        "status": "ready",
+        "layers": [
+          {
+            "layer": "shoe",
+            "file": "shoe_winter27_45_03.png"
+          }
+        ]
+      }
+    }
+  ],
+  "ext": [
+    {
+      "proposedId": "bag_pack",
+      "files": [
+        "bag_pack.png"
+      ]
+    },
+    {
+      "proposedId": "bag_sling",
+      "files": [
+        "bag_sling.png"
+      ]
+    },
+    {
+      "proposedId": "feet_checks",
+      "files": [
+        "feet_checks.png"
+      ]
+    },
+    {
+      "proposedId": "feet_cleats",
+      "files": [
+        "feet_cleats.png"
+      ]
+    },
+    {
+      "proposedId": "feet_court",
+      "files": [
+        "feet_court.png"
+      ]
+    },
+    {
+      "proposedId": "feet_hiker",
+      "files": [
+        "feet_hiker.png"
+      ]
+    },
+    {
+      "proposedId": "glove_mitten_01",
+      "files": [
+        "glove_mitten_01.png"
+      ]
+    },
+    {
+      "proposedId": "glove_mitten_02",
+      "files": [
+        "glove_mitten_02.png"
+      ]
+    },
+    {
+      "proposedId": "glove_mitten_03",
+      "files": [
+        "glove_mitten_03.png"
+      ]
+    },
+    {
+      "proposedId": "glove_navy",
+      "files": [
+        "glove_navy.png"
+      ]
+    },
+    {
+      "proposedId": "hat_ball",
+      "files": [
+        "hat_ball.png"
+      ]
+    },
+    {
+      "proposedId": "hat_bucket",
+      "files": [
+        "hat_bucket.png"
+      ]
+    },
+    {
+      "proposedId": "hat_polar",
+      "files": [
+        "hat_polar.png"
+      ]
+    },
+    {
+      "proposedId": "hat_reverse",
+      "files": [
+        "hat_reverse.png"
+      ]
+    },
+    {
+      "proposedId": "pants_cargo",
+      "files": [
+        "pants_cargo.png"
+      ]
+    },
+    {
+      "proposedId": "pants_denim",
+      "files": [
+        "pants_denim.png"
+      ]
+    },
+    {
+      "proposedId": "pants_khaki",
+      "files": [
+        "pants_khaki.png"
+      ]
+    },
+    {
+      "proposedId": "pants_track",
+      "files": [
+        "pants_track.png"
+      ]
+    },
+    {
+      "proposedId": "scarf_check",
+      "files": [
+        "scarf_check.png"
+      ]
+    },
+    {
+      "proposedId": "set_overalls",
+      "files": [
+        "set_overalls.png"
+      ]
+    },
+    {
+      "proposedId": "top_baseball",
+      "files": [
+        "top_baseball.png"
+      ]
+    },
+    {
+      "proposedId": "top_dino",
+      "files": [
+        "top_dino.png"
+      ]
+    },
+    {
+      "proposedId": "top_dinohood",
+      "files": [
+        "top_dinohood.png"
+      ]
+    },
+    {
+      "proposedId": "top_hoodie",
+      "files": [
+        "top_hoodie.png"
+      ]
+    },
+    {
+      "proposedId": "top_polo",
+      "files": [
+        "top_polo.png"
+      ]
+    },
+    {
+      "proposedId": "top_sailor",
+      "files": [
+        "top_sailor.png"
+      ]
+    },
+    {
+      "proposedId": "top_vest",
+      "files": [
+        "top_vest.png"
+      ]
+    },
+    {
+      "proposedId": "watch_sky",
+      "files": [
+        "watch_sky.png"
+      ]
+    }
+  ]
+}
