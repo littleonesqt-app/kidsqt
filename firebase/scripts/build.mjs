@@ -33,10 +33,20 @@ await build({
 fs.copyFileSync(path.join(root, 'config', env + '.js'), path.join(out, 'qt-config.js'));
 fs.writeFileSync(path.join(out, 'qt-env.js'), `window.QT_AUTH_MODE='firebase';window.QT_BUILD=${JSON.stringify({ env, version: pkg.version, commit })};\n`);
 
+/* official font: Pretendard Variable, self-hosted (no font CDN) */
+fs.cpSync(path.join(root, 'web', 'fonts'), path.join(out, 'fonts'), { recursive: true });
+const faces = fs.readFileSync(path.join(root, 'web', 'fonts', 'pretendard', 'faces.css'), 'utf8');
+fs.writeFileSync(path.join(out, 'qt-font.css'), fs.readFileSync(path.join(root, 'web', 'qt-font.css.tpl'), 'utf8').replace('/*FACES*/', faces));
+fs.rmSync(path.join(out, 'fonts', 'pretendard', 'faces.css'), { force: true });
+
 let html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+html = html.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>\n?/, '');
+if (!html.includes('</head>')) throw new Error('index.html: </head> not found');
+html = html.replace('</head>', '<link rel="stylesheet" href="qt-font.css">\n</head>');
 const tags = '<script src="qt-env.js"></script>\n<script src="qt-config.js"></script>\n<script src="qt-auth.js" defer></script>\n';
 if (!html.includes('<script src="app.js" defer></script>')) throw new Error('index.html: app.js tag not found');
 html = html.replace('<script src="app.js" defer></script>', tags + '<script src="app.js" defer></script>');
+if (/fonts\.(googleapis|gstatic)\.com/.test(html)) throw new Error('a font CDN reference is still in index.html');
 fs.writeFileSync(path.join(out, 'index.html'), html);
 
 // The server-only files must not ship to Hosting.
