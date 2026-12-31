@@ -23,7 +23,20 @@
     0,
     365,
     390
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     0,
+     0,
+     365,
+     390
+    ]
+   }
   },
   {
    "id": "winter27_42_02",
@@ -40,7 +53,20 @@
     0,
     353,
     390
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     365,
+     0,
+     353,
+     390
+    ]
+   }
   },
   {
    "id": "winter27_42_03",
@@ -57,7 +83,20 @@
     0,
     368,
     390
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     718,
+     0,
+     368,
+     390
+    ]
+   }
   },
   {
    "id": "winter27_43_01",
@@ -74,7 +113,20 @@
     390,
     365,
     360
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     0,
+     390,
+     365,
+     360
+    ]
+   }
   },
   {
    "id": "winter27_43_02",
@@ -91,7 +143,20 @@
     390,
     353,
     360
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     365,
+     390,
+     353,
+     360
+    ]
+   }
   },
   {
    "id": "winter27_43_03",
@@ -109,7 +174,20 @@
     390,
     368,
     360
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     718,
+     390,
+     368,
+     360
+    ]
+   }
   },
   {
    "id": "winter27_44_01",
@@ -126,7 +204,20 @@
     750,
     365,
     360
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     0,
+     750,
+     365,
+     360
+    ]
+   }
   },
   {
    "id": "winter27_44_02",
@@ -143,7 +234,20 @@
     750,
     353,
     360
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     365,
+     750,
+     353,
+     360
+    ]
+   }
   },
   {
    "id": "winter27_44_03",
@@ -160,7 +264,20 @@
     750,
     368,
     360
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     718,
+     750,
+     368,
+     360
+    ]
+   }
   },
   {
    "id": "winter27_45_01",
@@ -177,7 +294,20 @@
     1110,
     365,
     338
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     0,
+     1110,
+     365,
+     338
+    ]
+   }
   },
   {
    "id": "winter27_45_02",
@@ -194,7 +324,20 @@
     1110,
     353,
     338
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     365,
+     1110,
+     353,
+     338
+    ]
+   }
   },
   {
    "id": "winter27_45_03",
@@ -211,7 +354,20 @@
     1110,
     368,
     338
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "winter.png",
+    "xywh": [
+     718,
+     1110,
+     368,
+     338
+    ]
+   }
   }
  ]
 }

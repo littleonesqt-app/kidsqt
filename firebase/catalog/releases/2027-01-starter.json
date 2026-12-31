@@ -42,7 +42,20 @@
     0,
     512,
     1024
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "tones.png",
+    "xywh": [
+     0,
+     0,
+     512,
+     1024
+    ]
+   }
   },
   {
    "id": "base_skin_02",
@@ -58,7 +71,20 @@
     0,
     512,
     1024
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "tones.png",
+    "xywh": [
+     512,
+     0,
+     512,
+     1024
+    ]
+   }
   },
   {
    "id": "base_skin_03",
@@ -74,7 +100,20 @@
     0,
     512,
     1024
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "tones.png",
+    "xywh": [
+     1024,
+     0,
+     512,
+     1024
+    ]
+   }
   },
   {
    "id": "base_hair_01",
@@ -90,7 +129,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "hair.png",
+    "xywh": [
+     0,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_hair_02",
@@ -106,7 +158,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "hair.png",
+    "xywh": [
+     512,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_hair_03",
@@ -122,7 +187,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "hair.png",
+    "xywh": [
+     1024,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_hair_04",
@@ -138,7 +216,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "hair.png",
+    "xywh": [
+     0,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_hair_05",
@@ -154,7 +245,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "hair.png",
+    "xywh": [
+     512,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_hair_06",
@@ -170,7 +274,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "hair.png",
+    "xywh": [
+     1024,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_hairColor_01",
@@ -226,7 +343,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shirt.png",
+    "xywh": [
+     0,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_shirt_02",
@@ -242,7 +372,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shirt.png",
+    "xywh": [
+     512,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_shirt_03",
@@ -258,7 +401,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shirt.png",
+    "xywh": [
+     1024,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_shirt_04",
@@ -274,7 +430,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shirt.png",
+    "xywh": [
+     0,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_shirt_05",
@@ -290,7 +459,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shirt.png",
+    "xywh": [
+     512,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_shirt_06",
@@ -306,7 +488,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shirt.png",
+    "xywh": [
+     1024,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_bottom_01",
@@ -322,7 +517,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "bottom.png",
+    "xywh": [
+     0,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_bottom_02",
@@ -338,7 +546,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "bottom.png",
+    "xywh": [
+     512,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_bottom_03",
@@ -354,7 +575,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "bottom.png",
+    "xywh": [
+     1024,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_bottom_04",
@@ -370,7 +604,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "bottom.png",
+    "xywh": [
+     0,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_bottom_05",
@@ -386,7 +633,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "bottom.png",
+    "xywh": [
+     512,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_bottom_06",
@@ -402,7 +662,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "bottom.png",
+    "xywh": [
+     1024,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_shoe_01",
@@ -418,7 +691,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shoe.png",
+    "xywh": [
+     0,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_shoe_02",
@@ -434,7 +720,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shoe.png",
+    "xywh": [
+     512,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_shoe_03",
@@ -450,7 +749,20 @@
     0,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shoe.png",
+    "xywh": [
+     1024,
+     0,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_shoe_04",
@@ -466,7 +778,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shoe.png",
+    "xywh": [
+     0,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_shoe_05",
@@ -482,7 +807,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shoe.png",
+    "xywh": [
+     512,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "base_shoe_06",
@@ -498,7 +836,20 @@
     512,
     512,
     512
-   ]
+   ],
+   "wearable": {
+    "status": "pending",
+    "layers": []
+   },
+   "thumbnail": {
+    "sheet": "shoe.png",
+    "xywh": [
+     1024,
+     512,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "pet_puppy",
@@ -514,7 +865,16 @@
     0,
     488,
     488
-   ]
+   ],
+   "thumbnail": {
+    "sheet": "pet.png",
+    "xywh": [
+     62,
+     0,
+     488,
+     488
+    ]
+   }
   },
   {
    "id": "pet_kitten",
@@ -530,7 +890,16 @@
     0,
     488,
     488
-   ]
+   ],
+   "thumbnail": {
+    "sheet": "pet.png",
+    "xywh": [
+     534,
+     0,
+     488,
+     488
+    ]
+   }
   },
   {
    "id": "pet_turtle",
@@ -546,7 +915,16 @@
     0,
     488,
     488
-   ]
+   ],
+   "thumbnail": {
+    "sheet": "pet.png",
+    "xywh": [
+     990,
+     0,
+     488,
+     488
+    ]
+   }
   },
   {
    "id": "pet_bunny",
@@ -562,7 +940,16 @@
     488,
     512,
     512
-   ]
+   ],
+   "thumbnail": {
+    "sheet": "pet.png",
+    "xywh": [
+     250,
+     488,
+     512,
+     512
+    ]
+   }
   },
   {
    "id": "pet_parrot",
@@ -578,7 +965,16 @@
     488,
     512,
     512
-   ]
+   ],
+   "thumbnail": {
+    "sheet": "pet.png",
+    "xywh": [
+     750,
+     488,
+     512,
+     512
+    ]
+   }
   }
  ]
 }
