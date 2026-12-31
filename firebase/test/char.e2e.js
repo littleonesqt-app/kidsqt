@@ -29,9 +29,9 @@ const FRI = new Date(2027, 0, 8, 10, 0, 0);
   const chars = reqs.filter(u => /\/character\//.test(u)); const layers = chars.filter(u => /\/w\//.test(u)), thumbs = chars.filter(u => /\/t\//.test(u)), pets = chars.filter(u => /\/pets\//.test(u));
   console.log('requests on opening:', layers.length, 'layers,', thumbs.length, 'thumbs,', pets.length, 'pets');
   if (!process.env.BLOCK_LAYERS) {
-    ok(layers.length >= 5 && layers.length <= 30, 'only worn layers of the 6 selection tiles + main figure are requested, not the whole wardrobe (' + layers.length + ' of 70)');
-    ok(thumbs.length === 0, 'no wardrobe thumbnails requested on the character tab'); ok(pets.length <= 1, 'only the worn pet image is requested');
-    await act(p, 'cpTab', 'shirt'); await sleep(1200); const t2 = reqs.filter(u => /\/t\//.test(u)).length; ok(t2 > 0 && t2 <= 20, 'opening the tops tab requests just that tab\'s thumbnails (' + t2 + ')');
+    ok(layers.length >= 5 && layers.length <= 45, 'only worn layers of the 6 selection tiles + main figure are requested, not the whole wardrobe (' + layers.length + ' of ~110)');
+    ok(thumbs.length <= 8, 'only the 6 hairstyle buttons ask for thumbnails on the character tab (' + thumbs.length + ')'); ok(pets.length <= 1, 'only the worn pet image is requested');
+    await act(p, 'cpTab', 'shirt'); await sleep(1200); const t2 = reqs.filter(u => /\/t\//.test(u)).length; ok(t2 > 0 && t2 <= 30, 'opening the tops tab requests just that tab\'s thumbnails (' + t2 + ')');
     const sizes = await p.evaluate(() => [...document.querySelectorAll('#cpstage .cpl')].map(i => [i.naturalWidth, i.naturalHeight].join('x')));
     ok(sizes.length > 4 && sizes.every(s => s === '640x1280'), 'all layers share the same size/origin: ' + [...new Set(sizes)].join(','));
     await act(p, 'cpWear', 'base_shirt_03'); await sleep(500); ok(await p.evaluate(() => !!document.querySelector('#cpstage img[src*="shirt_base_shirt_03"]')), 'choosing an item changes the character at once');
@@ -41,7 +41,15 @@ const FRI = new Date(2027, 0, 8, 10, 0, 0);
     ok(await p.evaluate(() => !document.querySelector('#cpstage img[src*="hat_ball"]') && !!document.querySelector('#cpstage img[src*="44_02"]')), 'earmuffs replace the hat');
     await act(p, 'cpTab', 'bag'); await act(p, 'cpWear', 'glove_navy'); await act(p, 'cpWear', 'watch_sky'); await sleep(300);
     ok(await p.evaluate(() => !document.querySelector('#cpstage img[src*="glove_navy"]') && !!document.querySelector('#cpstage img[src*="watch_sky"]')), 'a watch replaces the gloves');
-    ok(!!(await p.$('#cpstatus .cpnote.warn')), 'the status line warns that the composite head is preview-only');
+    ok(!!(await p.$('#cpstatus .cpnote.ok')), 'a normal look says "looks fine" (no preview-only warning any more)');
+    await act(p, 'cpTab', 'char'); await sleep(300); const one = () => p.evaluate(() => ({ body: [...document.querySelectorAll('#cpstage .cpl-body')].map(i => i.src.split('/').pop()), head: document.querySelectorAll('#cpstage .cpl-head').length }));
+    await act(p, 'cpWear', 'base_skin_03'); await sleep(400); let o1 = await one(); ok(o1.body.length === 1 && /skin_03/.test(o1.body[0]) && o1.head === 0, 'brown skin: exactly one body, no second face (' + o1.body + ')');
+    for (const h of ['base_hair_02', 'base_hair_05']) { await act(p, 'cpWear', h); await sleep(300); o1 = await one(); ok(o1.body.length === 1 && o1.head === 0, h + ': one body, no face-including head'); }
+    await act(p, 'cpWear', 'base_hairColor_04'); await p.waitForFunction(() => !document.querySelector('#cpstage .cptw'), null, { timeout: 6000 });
+    ok(await p.evaluate(() => { const h = [...document.querySelectorAll('#cpstage .cpl-hairFront,#cpstage .cpl-hairBack')]; const b = document.querySelector('#cpstage .cpl-body'); return h.length >= 1 && h.every(i => /^blob:/.test(i.src)) && /^character\/w\//.test(b.getAttribute('src')); }), 'hair colour tints only the hair layers (blob), the body stays the original file');
+    await act(p, 'cpWear', 'base_hairColor_04'); await sleep(300); ok(await p.evaluate(() => [...document.querySelectorAll('#cpstage .cpl-hairFront')].every(i => /^character\/w\//.test(i.getAttribute('src')))), 'tapping the colour again returns to the original hair art');
+    await act(p, 'cpTab', 'hat'); await act(p, 'cpWear', 'hat_ball'); await sleep(300); ok(await p.evaluate(() => [...document.querySelectorAll('#cpstage .cpl-hairFront')].every(i => /hair_underhat_/.test(i.getAttribute('src')))), 'with a hat the under-hat front hair replaces the normal front hair');
+    await act(p, 'cpWear', 'winter27_44_02'); await sleep(300); ok(await p.evaluate(() => [...document.querySelectorAll('#cpstage .cpl-hairFront')].every(i => /hair_front_/.test(i.getAttribute('src'))) && !document.querySelector('#cpstage img[src*=hat_ball]')), 'earmuffs use the normal front hair and the hat is gone');
   } else {
     await sleep(800);
     ok(await p.evaluate(() => !!document.querySelector('#cpstage .cpfig.cperr')), 'layer load failure -> the old avatar is kept (cperr)');

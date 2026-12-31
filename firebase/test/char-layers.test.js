@@ -81,16 +81,68 @@ const real = new Map(); for (const sub of ['releases', 'candidates']) for (const
 const wf = f => fs.existsSync(path.join(root, 'web/character/w', f.replace(/\.png$/, '.webp')));
 const HEADS = ['base_hair_01', 'base_hair_02', 'base_hair_03', 'base_hair_04', 'base_hair_05', 'base_hair_06'];
 const wearables = [...real.values()].filter(it => it.wearable && it.wearable.status === 'ready');
-test('real catalog: 58 wearable items (30 released + 28 candidates), none granted', () => {
-  assert.equal(wearables.length, 58); assert.equal([...real.values()].filter(i => i.candidate).length, 28);
-  for (const it of real.values()) if (it.candidate) assert.equal(it.grant, 'unset');
+const clothes = wearables.filter(i => !['skin', 'hair'].includes(i.slots[0]));
+const CUFFS = JSON.parse(fs.readFileSync(path.join(root, '../design-src/DesignPack05/cuffs.json'), 'utf8'));
+const O = (o) => Object.assign({ skin: 'base_skin_01', hair: 'base_hair_01' }, o);
+test('real catalog: 58 earlier wearable items + 12 February, all candidates ungranted, 48 locked ids untouched', () => {
+  const rel = [...real.values()].filter(i => !i.candidate), cand = [...real.values()].filter(i => i.candidate);
+  assert.equal(rel.length, 48); assert.equal(cand.length, 40); assert.equal(cand.filter(i => i.month === '2027-02').length, 12);
+  assert.equal(clothes.filter(i => !i.candidate).length, 30); assert.equal(clothes.filter(i => i.candidate && i.month !== '2027-02').length, 28); assert.equal(clothes.filter(i => i.month === '2027-02').length, 12);
+  for (const it of cand) assert.equal(it.grant, 'unset');
+  const lock = JSON.parse(fs.readFileSync(path.join(root, 'catalog/ids.lock.json'), 'utf8')).ids; assert.equal(lock.length, 48);
+  for (const it of cand) assert.ok(!lock.includes(it.id), it.id);
+  const sk = [...real.values()].filter(i => i.slots[0] === 'skin'), hr = [...real.values()].filter(i => i.slots[0] === 'hair');
+  assert.equal(sk.length, 3); assert.equal(hr.length, 6); for (const it of [...sk, ...hr]) assert.equal(it.wearable.status, 'ready'); /* no composite head is left */
+  assert.equal([...real.values()].filter(i => i.wearable && i.wearable.status === 'composite').length, 0);
+});
+test('February: 3 items on each proposed Friday, separate ids, nothing granted, a new bag replaces the old one', () => {
+  const feb = [...real.values()].filter(i => i.month === '2027-02'), by = {}; feb.forEach(i => (by[i.proposedFriday] = by[i.proposedFriday] || []).push(i.id));
+  assert.deepEqual(Object.keys(by).sort(), ['2027-02-05', '2027-02-12', '2027-02-19', '2027-02-26']); Object.values(by).forEach(v => assert.equal(v.length, 3));
+  assert.deepEqual(wear({ bag: 'bag_sling' }, 'feb27_03_02', real), { bag: 'feb27_03_02' });
+  assert.deepEqual(wear({ bag: 'bag_pack' }, 'feb27_03_01', real), { bag: 'feb27_03_01' });
+  const p = plan(O({ shirt: 'feb27_01_03', bottom: 'feb27_02_01', shoe: 'feb27_04_01', bag: 'feb27_03_03' }), real, { preview: true });
+  assert.equal(p.ok, true); assert.deepEqual(p.layers.map(l => l.file).filter(f => /feb27/.test(f)).sort(), ['acc_feb27_03_03.png', 'bottom_feb27_02_01.png', 'shirt_feb27_01_03.png', 'shoe_feb27_04_01.png']);
 });
 test('PATH check (not a look check): every file of every ready item and every variant exists, and all inputs resolve', () => {
   for (const it of wearables) { for (const l of it.wearable.layers) assert.ok(wf(l.file), it.id + ' ' + l.file); for (const v of it.wearable.variants || []) assert.ok(wf(v.file), v.file); }
-  let n = 0; const tops = wearables.filter(i => keyOf(i) === 'shirt'), bots = wearables.filter(i => keyOf(i) === 'bottom'), shoes = wearables.filter(i => keyOf(i) === 'shoe');
-  for (const h of HEADS) for (const t of tops) for (const b of bots) for (const s of shoes) { const p = plan({ skin: 'base_skin_01', hair: h, shirt: t.id, bottom: b.id, shoe: s.id }, real, { preview: true }); n++;
-    for (const l of p.layers) assert.ok(l.file === 'shadow.png' || wf(l.file), l.file); assert.equal(p.missing.length, 0); assert.equal(p.layers.filter(l => l.layer === 'head').length, 1); }
-  assert.ok(n > 2000);
+  let n = 0; const tops = clothes.filter(i => keyOf(i) === 'shirt'), bots = clothes.filter(i => keyOf(i) === 'bottom'), shoes = clothes.filter(i => keyOf(i) === 'shoe');
+  for (const h of HEADS) for (const t of tops) for (const b of bots) for (const s of shoes) { const p = plan(O({ hair: h, shirt: t.id, bottom: b.id, shoe: s.id }), real, { preview: true }); n++;
+    for (const l of p.layers) assert.ok(l.file === 'shadow.png' || wf(l.file), l.file); assert.equal(p.missing.length, 0); assert.equal(p.layers.filter(l => l.layer === 'head').length, 0); assert.equal(p.layers.filter(l => l.layer === 'body').length, 1); assert.equal(p.layers.filter(l => l.layer === 'bottom').length, 1); }
+  assert.ok(n > 4000);
+});
+test('appearance: 3 skins x 6 hairstyles x (original + 4 colours): one body, no face-including head, tint only on hair', () => {
+  let n = 0;
+  for (const sk of ['base_skin_01', 'base_skin_02', 'base_skin_03']) for (const h of HEADS) for (const c of [undefined, 'base_hairColor_01', 'base_hairColor_02', 'base_hairColor_03', 'base_hairColor_04']) {
+    const p = plan({ skin: sk, hair: h, hairColor: c, shirt: 'base_shirt_01', bottom: 'base_bottom_01', shoe: 'base_shoe_01' }, real); n++;
+    assert.equal(p.ok, true, sk + h + c); assert.equal(p.layers.filter(l => l.layer === 'body').length, 1); assert.equal(p.layers.filter(l => l.layer === 'head').length, 0);
+    assert.equal(p.layers.find(l => l.layer === 'body').file, 'body_' + sk + '.png');
+    for (const l of p.layers) { const hairL = ['hairBack', 'hairFront'].includes(l.layer);
+      if (!hairL) assert.ok(!l.tint, l.layer + ' must not be tinted');
+      else if (c) assert.deepEqual(l.tint, { i: +c.slice(-1) - 1, s: +h.slice(-1) }); else assert.equal(l.tint, null); }
+    assert.ok(idx(p, 'hairBack') < 0 || idx(p, 'hairBack') < idx(p, 'body')); assert.ok(idx(p, 'hairFront') > idx(p, 'shirt')); }
+  assert.equal(n, 90);
+});
+test('hats: every hairstyle x every hat uses the under-hat front hair (never the normal front); earmuffs and no hat use the normal front; a hat is exclusive with earmuffs', () => {
+  const hats = clothes.filter(i => keyOf(i) === 'hat'), ear = clothes.filter(i => keyOf(i) === 'earmuffs'); assert.ok(hats.length >= 7); assert.ok(ear.length >= 1);
+  for (const h of HEADS) { const n = h.slice(-2);
+    for (const hat of hats) { const p = plan(O({ hair: h, hat: hat.id }), real, { preview: true }); assert.equal(p.ok, true, h + hat.id); assert.equal(p.blocked.length, 0);
+      assert.ok(files(p).includes('hair_underhat_' + h + '.png')); assert.ok(!files(p).includes('hair_front_' + h + '.png')); assert.ok(idx(p, 'hairFront') < idx(p, 'hat')); }
+    for (const e of ear) { const p = plan(O({ hair: h, earmuffs: e.id }), real, { preview: true }); assert.ok(files(p).includes('hair_front_' + h + '.png')); assert.ok(!files(p).includes('hair_underhat_' + h + '.png')); assert.ok(idx(p, 'hairFront') < idx(p, 'earmuffs')); }
+    const q = plan(O({ hair: h }), real); assert.ok(files(q).includes('hair_front_' + h + '.png')); assert.ok(!files(q).includes('hair_underhat_' + h + '.png')); }
+  /* switching hat -> earmuffs -> hat through wear() keeps exactly one of them */
+  let o = O({}); for (const id of ['hat_ball', 'winter27_44_02', 'hat_bucket', 'winter27_44_02']) { o = wear(o, id, real); assert.equal([o.hat, o.earmuffs].filter(Boolean).length, 1); }
+});
+test('15 cuff combinations (3 long pants x 5 tall shoes) use the variant from cuffs.json, draw ONE pair of pants, shoes over them, and give no warning', () => {
+  let n = 0;
+  for (const pants of Object.keys(CUFFS.map)) for (const [k, mode] of Object.entries(CUFFS.shoes)) {
+    const shoe = real.has(k) ? k : k.replace(/^shoe_/, ''); assert.ok(real.has(shoe), 'cuffs.json shoe is not in the catalog: ' + k); n++;
+    const p = plan(O({ shirt: 'base_shirt_01', bottom: pants, shoe }), real, { preview: true }), want = CUFFS.map[pants][mode];
+    assert.deepEqual(p.layers.filter(l => l.layer === 'bottom').map(l => l.file), [want], pants + shoe); assert.ok(!files(p).includes(pants + '.png'), 'plain pants must not be drawn too');
+    assert.deepEqual(p.warnings, [], pants + shoe); assert.equal(p.ok, true); assert.ok(idx(p, 'bottom') < idx(p, 'shoeOver') && idx(p, 'body') < idx(p, 'bottom')); }
+  assert.equal(n, 15);
+  /* every other shoe keeps the plain pants */
+  for (const pants of Object.keys(CUFFS.map)) for (const shoe of clothes.filter(i => keyOf(i) === 'shoe' && !(i.id in CUFFS.shoes) && !('shoe_' + i.id in CUFFS.shoes))) {
+    const p = plan(O({ bottom: pants, shoe: shoe.id }), real, { preview: true }); assert.deepEqual(p.layers.filter(l => l.layer === 'bottom').map(l => l.file), [pants + '.png']); assert.deepEqual(p.warnings, [], pants + shoe.id); }
 });
 test('real catalog: every long-pants + boots/high-top pair picks the right variant', () => {
   const f = (b, s) => files(plan({ skin: 'base_skin_01', hair: 'base_hair_01', bottom: b, shoe: s }, real, { preview: true }));
@@ -108,15 +160,13 @@ test('real catalog: winter dress and overalls set hide shirt and bottom; mittens
   assert.deepEqual(wear({ glove: 'glove_navy' }, 'watch_sky', real), { watch: 'watch_sky' });
   assert.deepEqual(wear({ hat: 'hat_ball' }, 'winter27_44_02', real), { earmuffs: 'winter27_44_02' });
 });
-test('real catalog: production mode (no composite heads) is never ok, so the old avatar stays the default', () => {
-  const p = plan({ skin: 'base_skin_01', hair: 'base_hair_01', shirt: 'base_shirt_01' }, real); assert.equal(p.ok, false); assert.deepEqual(p.blocked, ['composite-head:base_hair_01']);
+test('real catalog: production mode still renders (separate layers, no composite head)', () => {
+  const p = plan(O({ shirt: 'base_shirt_01' }), real); assert.equal(p.ok, true); assert.equal(p.previewOnly, false);
 });
-test('real catalog: tall extra shoes use the boot/high variants; long extra pants with tall shoes are reported (cuff peeks out)', () => {
-  const f = (b, s) => plan({ skin: 'base_skin_01', hair: 'base_hair_01', bottom: b, shoe: s }, real, { preview: true });
+test('real catalog: old tall shoes with the two existing long pants keep their variants; nothing reports a cuff warning any more', () => {
+  const f = (b, s) => plan(O({ bottom: b, shoe: s }), real, { preview: true });
   assert.ok(files(f('base_bottom_06', 'feet_court')).includes('bottom_base_bottom_06_high.png'));
   assert.ok(files(f('base_bottom_06', 'feet_hiker')).includes('bottom_base_bottom_06_boot.png'));
   assert.ok(files(f('base_bottom_03', 'feet_court')).includes('bottom_base_bottom_03_boot.png'));
-  assert.deepEqual(f('pants_denim', 'feet_hiker').warnings, ['cuff-peek:pants_denim+feet_hiker']);
-  assert.deepEqual(f('pants_denim', 'feet_cleats').warnings, []); assert.deepEqual(f('pants_cargo', 'feet_court').warnings, []);
-  assert.deepEqual(f('base_bottom_06', 'base_shoe_01').warnings, []);
+  for (const b of clothes.filter(i => keyOf(i) === 'bottom')) for (const s of clothes.filter(i => keyOf(i) === 'shoe')) assert.deepEqual(f(b.id, s.id).warnings, [], b.id + s.id);
 });

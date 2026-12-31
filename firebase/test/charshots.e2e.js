@@ -9,7 +9,7 @@ const act = (p, a, v) => p.evaluate(([a, v]) => { const b = document.createEleme
 const FRI = new Date(2027, 0, 8, 10, 0, 0);
 (async () => {
   await fetch(`${AUTH}/emulator/v1/projects/${PID}/accounts`, { method: 'DELETE' }); await fetch(`${FS}/emulator/v1/projects/${PID}/databases/(default)/documents`, { method: 'DELETE' });
-  const b = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] }), c = await require('../../test/_pin-date').context(await b.newContext({ viewport: { width: 390, height: 844 }, permissions: ['microphone'] }), FRI), p = await c.newPage();
+  const b = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] }), c = await require('../../test/_pin-date').context(await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: +process.env.DSF || 1, permissions: ['microphone'] }), FRI), p = await c.newPage();
   const S = async n => { await sleep(500); await p.screenshot({ path: `${OUT}/${PRE}-${n}.png`, fullPage: true }); };
   await p.goto(BASE + '/'); await sleep(800); await S('01-start');
   await p.click('[data-a=fbEmailGo]'); await sleep(300); await S('02-login'); await p.click('[data-a=fbMode][data-v=up]'); await sleep(300); await S('03-signup');
@@ -25,21 +25,22 @@ const FRI = new Date(2027, 0, 8, 10, 0, 0);
   await act(p, 'go', 'profile'); await sleep(500);
   const hasLink = await p.$('[data-a=cpOpen]'); if (!hasLink) { console.log('NO preview link'); process.exit(1); }
   await p.click('[data-a=cpOpen]'); await p.waitForSelector('#cpstage .cpfig', { timeout: 8000 });
-  const ready = async () => { await p.evaluate(() => Promise.all([...document.querySelectorAll('#cpstage img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })))); await sleep(120); };
+  const ready = async () => { await p.waitForFunction(() => !document.querySelector('#cpstage .cptw'), null, { timeout: 8000 }).catch(() => {}); await p.evaluate(() => Promise.all([...document.querySelectorAll('#cpstage img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })))); await sleep(120); };
   const R = []; // result rows
   const shot = async (name, o = {}) => {
     await act(p, 'cpChar', String(o.char ?? 0)); if (!o.keep) await act(p, 'cpBare'); await ready();
     for (const id of (o.wear || [])) await act(p, 'cpWear', id);
     if (o.pet !== undefined) await act(p, 'cpPet', o.pet);
     await act(p, 'cpBg', o.bg || ''); await ready();
-    const el = await p.$('#cpstage'); await el.screenshot({ path: `${OUT}/${PRE}-${name}.png` });
+    if (o.clip) { const bb = await (await p.$('#cpstage .cpbox')).boundingBox(), [fx, fy, fw, fh] = o.clip; await p.screenshot({ path: `${OUT}/${PRE}-${name}.png`, clip: { x: bb.x + bb.width * fx, y: bb.y + bb.height * fy, width: bb.width * fw, height: bb.height * fh } }); }
+    else { const el = await p.$('#cpstage'); await el.screenshot({ path: `${OUT}/${PRE}-${name}.png` }); }
     const st = await p.evaluate(() => ({ err: !!document.querySelector('#cpstage .cpfig.cperr'), notes: [...document.querySelectorAll('#cpstatus .cpnote')].map(n => n.className.replace('cpnote ', '').trim() || 'plain'), imgs: [...document.querySelectorAll('#cpstage .cpl')].map(i => i.naturalWidth > 0) }));
     R.push([name, st.err, st.notes.join(','), st.imgs.length, st.imgs.every(Boolean)]);
   };
   const SC = JSON.parse(fs.readFileSync(process.env.CP_SCENES, 'utf8'));
-  await p.click('[data-a=cpTab][data-v=char]'); await sleep(300); await p.screenshot({ path: `${OUT}/${PRE}-tab-char.png`, fullPage: true });
+  await p.click('[data-a=cpTab][data-v=char]'); await sleep(3500); await p.screenshot({ path: `${OUT}/${PRE}-tab-char.png`, fullPage: true });
   for (const sc of SC) await shot(sc.name, sc);
-  for (const tab of ['shirt', 'bottom', 'shoe', 'hat', 'scarf', 'bag', 'pet', 'bg', 'done']) { await act(p, 'cpTab', tab); await sleep(700); await p.screenshot({ path: `${OUT}/${PRE}-tab-${tab}.png`, fullPage: true }); }
+  for (const tab of ['shirt', 'bottom', 'shoe', 'hat', 'scarf', 'bag', 'feb', 'pet', 'bg', 'done']) { await act(p, 'cpTab', tab); await sleep(700); await p.screenshot({ path: `${OUT}/${PRE}-tab-${tab}.png`, fullPage: true }); }
   await act(p, 'cpTab', 'shirt'); await act(p, 'cpOld'); await sleep(300); await p.screenshot({ path: `${OUT}/${PRE}-old-compare.png`, fullPage: true });
   fs.writeFileSync(`${OUT}/${PRE}-results.json`, JSON.stringify({ R, fails }, null, 1));
   console.log('char shots', R.length, 'errors', fails.length, 'layer-load-failures', R.filter(r => !r[4]).length);
