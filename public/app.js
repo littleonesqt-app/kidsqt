@@ -482,6 +482,7 @@ function giftConfirm(){
  var r=reward(wk),p=wk.split('-'),mon=new Date(+p[0],+p[1]-1,+p[2]);
  if(giftState(mon)!=='ready'||!r.cats.length||!r.cats.every(function(c){return gs[c.slot]&&c.items.indexOf(gs[c.slot])>=0;}))return;
  S.claimed[wk]=true;r.cats.forEach(function(c){if(S.unlocked.indexOf(gs[c.slot])<0)S.unlocked.push(gs[c.slot]);});
+ if(typeof Cloud!=='undefined'&&Cloud.gift)Cloud.gift(wk,r.cats.map(function(c){return gs[c.slot];}));
  save();
  ui.giftPick=null;ui.giftOpen=true;ui.cat=r.cats[0].slot;ui.preview=gs[r.cats[0].slot];ui.gsel={};
  keepRender();
@@ -558,6 +559,7 @@ function sgConfirm(){
  if(!g.all&&sgIds(g).indexOf(s.sel)<0)return;
  var add=g.all?sgIds(g):[s.sel],id=g.all?(s.sel||g.items[0][0]):s.sel,hadClaim=S.claimed[g.key],prev=S.unlocked.slice();
  S.claimed[g.key]=true;add.forEach(function(x){if(S.unlocked.indexOf(x)<0)S.unlocked.push(x);});
+ if(typeof Cloud!=='undefined'&&Cloud.gift)Cloud.gift(g.key,add);
  s.saving=true;s.err=false;keepRender();
  sgCommit().then(function(ok){
   if(ok){s.saving=false;s.done=id;keepRender();return;}
@@ -2233,16 +2235,17 @@ function normalizeS(s){
 }
 
 var Cloud=(function(){
- var user=null,version=0,base=null,pending={},touched={},inflight=null,capT=0,flushT=0,retryT=0,backoff=0,status='saved',localMode=false,onLocalSave=null;
+ var user=null,version=0,base=null,pending={},touched={},inflight=null,capT=0,flushT=0,retryT=0,backoff=0,status='saved',localMode=false,onLocalSave=null,tp=null,fsOK=false,cursor=null,giftReg={},tOverride=0,skipped=false,tooBig=false,lastPull=0,fsSeq=0;
+ var FS_SKIP={onboarded:1,lang:1,gender:1,avatar:1,equipped:1}; /* the child profile document owns these (character, outfit, language) */
  var SCALARS=['onboarded','lang','gender','avatar','equipped','flipSound'],MAPS=['days','claimed','stickers','memory','notes','noteMode','ink','answers','outfit','bible','bibleDone','qink'],ADD_ONLY={days:1,claimed:1,stickers:1,memory:1,bibleDone:1};
  function ck(id){return 'iamkids.u.'+(id||user.id);}
  /* what the server already has (or has been sent): handwriting is tracked by key only, it changes through touch() */
  function snap(s){var b={};Object.keys(s).forEach(function(f){if(f==='ink'){b.ink={};Object.keys(s.ink||{}).forEach(function(k){b.ink[k]=1;});}else b[f]=s[f]===undefined?undefined:JSON.parse(JSON.stringify(s[f]));});return b;}
- function writeCache(){if(!user)return;var c={S:S,pending:pending,version:version,user:user};try{localStorage.setItem(ck(),JSON.stringify(c));}catch(e){try{c.S=Object.assign({},S,{ink:{}});c.partial=true;localStorage.setItem(ck(),JSON.stringify(c));}catch(e2){}}}
+ function writeCache(){if(!user)return;var c={S:S,pending:pending,version:version,user:user,fs:fsOK?1:0,cur:cursor};try{localStorage.setItem(ck(),JSON.stringify(c));}catch(e){try{c.S=Object.assign({},S,{ink:{}});c.partial=true;localStorage.setItem(ck(),JSON.stringify(c));}catch(e2){}}}
  function readCache(id){try{var c=JSON.parse(localStorage.getItem(ck(id))||'null');return c&&c.S?c:null;}catch(e){return null;}}
  function count(){return Object.keys(pending).length;}
  function diff(){
-  var ops=[],now=Date.now();if(!base||!user)return ops;
+  var ops=[],now=tOverride||Date.now();skipped=false;if(!base||!user)return ops;
   SCALARS.forEach(function(f){if(S[f]!==base[f])ops.push({p:f,v:S[f]});});
   if(JSON.stringify(S.unlocked)!==JSON.stringify(base.unlocked))ops.push({p:'unlocked',v:S.unlocked.slice()});
   MAPS.forEach(function(f){var a=base[f]||{},b=S[f]||{};
@@ -2253,11 +2256,21 @@ var Cloud=(function(){
    if(!ADD_ONLY[f])Object.keys(a).forEach(function(k){if(!(k in b))ops.push({p:f+'.'+k,v:null});});
   });
   touched={};
+  if(tp){
+   var before=ops.length;
+   ops=ops.filter(function(o){return !(FS_SKIP[o.p]||o.p.indexOf('outfit.')===0);});
+   if(ops.length!==before)skipped=true;
+   /* a claimed gift travels with its own item(s); they are not also sent as free unlocks */
+   var added=S.unlocked.filter(function(x){return base.unlocked.indexOf(x)<0;}),used={};
+   ops.forEach(function(o){if(o.p.indexOf('claimed.')===0){var key=o.p.slice(8);o.items=(giftReg[key]||added).slice(0,30);o.items.forEach(function(x){used[x]=1;});delete giftReg[key];}});
+   ops.forEach(function(o){if(o.p==='unlocked')o.v=o.v.filter(function(x){return !used[x];});});
+   ops=ops.filter(function(o){return !(o.p==='unlocked'&&!o.v.length);});
+  }
   ops.forEach(function(o){o.t=now;pending[o.p]=o;});
   base=snap(S);
   return ops;
  }
- function capture(){clearTimeout(capT);capT=0;if(!user)return;if(diff().length){writeCache();if(localMode){pending={};setStatus('local');if(onLocalSave)onLocalSave();return;}setStatus('saving');scheduleFlush(700);}}
+ function capture(){clearTimeout(capT);capT=0;if(!user)return;var nops=diff().length;if(nops||skipped){writeCache();if(tp&&skipped&&onLocalSave)onLocalSave();if(!nops){return;}if(localMode){pending={};setStatus('local');if(onLocalSave)onLocalSave();return;}setStatus('saving');scheduleFlush(tp?2500:700);}}
  function saved(){if(!user)return;clearTimeout(capT);capT=setTimeout(capture,250);}
  function scheduleFlush(ms){clearTimeout(flushT);flushT=setTimeout(flush,ms);}
  function setStatus(s){status=s;var el=document.getElementById('syncchip');if(el)el.outerHTML=syncChip();}
@@ -2274,6 +2287,37 @@ var Cloud=(function(){
   S=ns;base=snap(S);version=ver;writeCache();
   if(JSON.stringify(S)!==before)remoteChanged();
  }
+ /* ---- Firestore build (alpha.4): server changes arrive as {p,v} lists, never as a whole replacement ---- */
+ function applyChanges(st,ch,drop){
+  ch.forEach(function(c){
+   var p=c.p,i=p.indexOf('.'),f=i<0?p:p.slice(0,i),k=i<0?null:p.slice(i+1);
+   if(f==='giftItems'){(c.v||[]).forEach(function(id){if(st.unlocked.indexOf(id)<0)st.unlocked.push(id);});return;}
+   if(k===null){if(f==='unlocked')(c.v||[]).forEach(function(id){if(st.unlocked.indexOf(id)<0)st.unlocked.push(id);});else st[f]=c.v;return;}
+   if(!st[f]||typeof st[f]!=='object')st[f]={};
+   if(f==='stickers'||f==='days'||f==='claimed'||f==='memory'||f==='bibleDone'){if(!st[f][k])st[f][k]=c.v;return;}
+   if(c.v===null||c.v===undefined){delete st[f][k];return;}
+   if((f==='ink'||f==='qink')&&!(c.v&&c.v.length)){delete st[f][k];return;}
+   st[f][k]=c.v;
+  });
+  if(drop&&drop.length){
+   st.unlocked=st.unlocked.filter(function(x){return x==='starter'||drop.indexOf(x)<0;});
+   Object.keys(st.outfit||{}).forEach(function(sl){if(drop.indexOf(st.outfit[sl])>=0)delete st.outfit[sl];});
+   if(drop.indexOf(st.equipped)>=0)st.equipped=(st.outfit&&st.outfit.shirt)||'starter';
+  }
+ }
+ function adoptFs(changes,drop,cur){
+  diff();
+  var before=JSON.stringify(S),ns=normalizeS(JSON.parse(JSON.stringify(S)));
+  applyChanges(ns,changes||[],drop);
+  applyLocal(ns,Object.keys(pending).map(function(p){return pending[p];}));  /* what this device has not sent yet stays on top */
+  S=ns;base=snap(S);if(cur)cursor=cur;writeCache();
+  if(JSON.stringify(S)!==before)remoteChanged();
+ }
+ function devId(){try{var d=localStorage.getItem('qt.dev.id');if(!d){d='d'+Math.random().toString(36).slice(2,12)+Date.now().toString(36).slice(-4);localStorage.setItem('qt.dev.id',d);}return d;}catch(e){return 'dx';}}
+ function fsPush(batch){
+  return tp.push(user.uid,user.childId,batch,devId()).then(function(r){return {_status:200,rejected:r.rejected,auth:r.auth,drop:r.drop};},
+   function(e){try{console.warn('QT sync push failed:',e&&e.key,String(e&&e.message||'').slice(0,160));}catch(x){}return {_status:e&&e.key==='denied'?403:(e&&e.key==='network'?0:500),_err:e};});
+ }
  function flush(keepalive){
   clearTimeout(flushT);flushT=0;
   if(!user||inflight||localMode)return Promise.resolve();
@@ -2284,11 +2328,13 @@ var Cloud=(function(){
   for(var i=0;i<all.length;i++){var sz=JSON.stringify(all[i]).length;if(batch.length&&size+sz>2500000)break;batch.push(all[i]);size+=sz;}
   inflight=batch;setStatus('saving');
   var mine=user.id;
-  return api('POST','/progress/patch',{ops:batch},{keepalive:keepalive&&size<60000}).then(function(d){
+  return (tp?fsPush(batch):api('POST','/progress/patch',{ops:batch},{keepalive:keepalive&&size<60000})).then(function(d){
    inflight=null;
    if(!user||user.id!==mine)return;
    var done=function(){batch.forEach(function(o){if(pending[o.p]&&pending[o.p].t===o.t)delete pending[o.p];});};
-   if(d._status===200){done();(d.rejected||[]).forEach(function(p){delete pending[p];});backoff=0;adopt(d.state,d.version);if(count())scheduleFlush(300);else setStatus('saved');}
+   if(tp&&d._status===0){retry();return;}
+   if(tp&&(d._status===403||d._status===500)){setStatus(d._status===403?'local':'error');clearTimeout(retryT);retryT=setTimeout(function(){flush();},60000);return;}
+   if(d._status===200){done();(d.rejected||[]).forEach(function(p){delete pending[p];tooBig=true;});backoff=0;if(tp)adoptFs(d.auth,d.drop);else adopt(d.state,d.version);if(count())scheduleFlush(300);else setStatus(tooBig?'error':'saved');}
    else if(d._status===401)expired();
    else if(d._status===429)retry((d.retryAfter||5)*1000);
    else if(d._status>=400&&d._status<500){done();writeCache();setStatus('error');}
@@ -2298,13 +2344,22 @@ var Cloud=(function(){
  function retry(ms){if(!user)return;setStatus('offline');backoff=Math.min(backoff?backoff*2:2000,60000);clearTimeout(retryT);retryT=setTimeout(function(){flush();},ms||backoff);}
  function pull(){
   if(!user||inflight||localMode||document.hidden)return Promise.resolve();
+  if(tp){
+   if(Date.now()-lastPull<120000)return Promise.resolve(); /* at most one catch-up read round every 2 minutes (keeps the free quota) */
+   lastPull=Date.now();
+   return tp.pull(user.uid,user.childId,cursor).then(function(r){
+    if(!user)return;
+    adoptFs(r.changes,null,r.cursor);
+    if(status==='offline'||status==='local'){backoff=0;if(count())flush();else setStatus('saved');}
+   },function(e){if(count()||status==='saved')setStatus(count()?'offline':status);});
+  }
   return api('GET','/progress?v='+version).then(function(d){
    if(!user)return;
    if(d._status===200){if(!d.unchanged)adopt(d.state,d.version);if(status==='offline'){backoff=0;if(count())flush();else setStatus('saved');}}
    else if(d._status===401)expired();
   },function(){if(count())setStatus('offline');});
  }
- function load(u){var c=readCache(u.id);user=u;S=normalizeS(c?c.S:{lang:S.lang});pending=c&&c.pending||{};version=c&&c.version||0;base=snap(S);touched={};backoff=0;return c;}
+ function load(u){var c=readCache(u.id);user=u;S=normalizeS(c?c.S:{lang:S.lang});pending=c&&c.pending||{};version=c&&c.version||0;cursor=c&&c.cur||null;fsOK=!!(c&&c.fs&&!c.partial);tp=null;base=snap(S);touched={};backoff=0;return c;}
  /* signed in: show this device's copy right away, then bring it up to date from the server */
  function start(u){
   var c=load(u);setStatus(count()?'saving':'saved');
@@ -2314,6 +2369,44 @@ var Cloud=(function(){
    if(c){retry();return 'offline';}
    user=null;throw new Error('server');
   },function(){if(c){retry();return 'offline';}user=null;throw new Error('offline');});
+ }
+ /* Firestore build (alpha.4). Resolves 'ok' once this child's records are in step with the cloud, 'offline' when working from the
+    device copy (changes are kept and sent later). Rejects {key} when a NEW device cannot reach the cloud: it never starts from an empty copy. */
+ function startFs(u,tpObj){
+  var seq=++fsSeq,c=load(u);tp=tpObj;localMode=false;lastPull=Date.now();
+  setStatus('saving');
+  var first=!fsOK;
+  return tp.pull(u.uid,u.childId,first?null:cursor).then(function(r){
+   if(seq!==fsSeq||!user)return 'ok';
+   if(first){
+    /* first sync of this child on this device: the cloud copy and any copy already on the device are combined,
+       the cloud wins where both have the same item, nothing the device holds is lost (it is uploaded with the oldest possible time) */
+    var srv=normalizeS({stickers:{}});applyChanges(srv,r.changes);
+    var ns=normalizeS(JSON.parse(JSON.stringify(S)));applyChanges(ns,r.changes);
+    S=ns;base=snap(srv);tOverride=1;diff();tOverride=0;base=snap(S);
+    fsOK=true;cursor=r.cursor;writeCache();
+   }else adoptFs(r.changes,null,r.cursor);
+   if(count())flush();else setStatus('saved');
+   return 'ok';
+  },function(e){
+   if(seq!==fsSeq)return 'ok';
+   if(!first){setStatus('offline');retry(2500);return 'offline';}
+   tp=null;user=null;throw e;
+  });
+ }
+ /* push what another child's device copy still holds (left while saving, logged out, offline) without opening that child */
+ function sweep(uid,cid,tpObj){
+  var key='iamkids.u.'+uid+'.'+cid,raw;
+  if(user&&user.uid===uid&&user.childId===cid)return Promise.resolve();
+  try{raw=JSON.parse(localStorage.getItem(key)||'null');}catch(e){return Promise.resolve();}
+  if(!raw||!raw.fs||!raw.pending||!Object.keys(raw.pending).length)return Promise.resolve();
+  var ops=Object.keys(raw.pending).map(function(p){return raw.pending[p];});
+  return tpObj.push(uid,cid,ops,devId()).then(function(r){
+   try{var r2=JSON.parse(localStorage.getItem(key)||'null');if(!r2)return;
+    ops.forEach(function(o){if(r2.pending&&r2.pending[o.p]&&r2.pending[o.p].t===o.t)delete r2.pending[o.p];});
+    if(r.drop&&r.drop.length&&r2.S)applyChanges(r2.S,[],r.drop);
+    localStorage.setItem(key,JSON.stringify(r2));}catch(e){}
+  },function(){});
  }
  function startOffline(u){load(u);setStatus(count()?'offline':'saved');retry(1500);}
  /* Firebase build, alpha.2: progress lives on this device only (no server yet). Honest status 'local'. */
@@ -2326,9 +2419,9 @@ var Cloud=(function(){
  function forget(){stopTimers();localMode=false;if(user){try{localStorage.removeItem(ck());}catch(e){}}try{localStorage.removeItem('iamkids.lastUser');}catch(e){}user=null;pending={};base=null;version=0;inflight=null;status='saved';}
  function touch(p){touched[p]=1;}
  /* leave this child without deleting the device copy (Firebase build, alpha.2: the device copy is the only copy) */
- function detach(){if(user){capture();writeCache();}stopTimers();localMode=false;user=null;pending={};base=null;version=0;inflight=null;status='saved';}
+ function detach(){if(user){capture();writeCache();}stopTimers();localMode=false;tp=null;fsSeq++;user=null;pending={};base=null;version=0;inflight=null;status='saved';}
 
- setInterval(function(){if(user&&!document.hidden)pull();},45000);
+ setInterval(function(){if(user&&!document.hidden&&!tp)pull();},45000);
  document.addEventListener('visibilitychange',function(){if(!user)return;if(document.hidden){capture();flush(true);}else pull();});
  window.addEventListener('online',function(){if(user){backoff=0;flush();pull();}});
  window.addEventListener('offline',function(){if(user&&count())setStatus('offline');});
@@ -2340,7 +2433,7 @@ var Cloud=(function(){
   capture();if(localMode)return Promise.resolve(true);var tries=0;
   function step(){return flush().then(function(){
    if(!count()&&!inflight&&status==='saved')return true;
-   if(status==='offline'||status==='error'||++tries>14)return false;
+   if(status==='offline'||status==='error'||status==='local'||++tries>14)return false;
    return new Promise(function(r){setTimeout(r,350);}).then(step);
   });}
   return step();
@@ -2349,6 +2442,9 @@ var Cloud=(function(){
 
  return {start:start,startLocal:startLocal,detach:detach,onLocalSave:function(f){onLocalSave=f;},startOffline:startOffline,hasCache:hasCache,saved:saved,touch:touch,flush:flush,pull:pull,forget:forget,commit:commit,unpend:unpend,
   importLocal:function(local){return api('POST','/progress/import',{state:local}).then(function(d){if(d._status===200){adopt(d.state,d.version);return true;}if(d._status===401)expired();return false;});},
+  startFs:startFs,sweep:sweep,leave:function(){return commit().then(function(){detach();});},
+  gift:function(key,items){giftReg[key]=items.slice();},
+  retryNow:function(){backoff=0;lastPull=0;clearTimeout(retryT);if(status==='error'||status==='local')setStatus(count()?'saving':'saved');return flush().then(function(){return pull();});},
   status:function(){return status;},pendingCount:count,user:function(){return user;}};
 })();
 function save(){Cloud.saved();}
@@ -2500,8 +2596,10 @@ V.acct=function(){
 };
 
 function syncChip(){
- var s=Cloud.status(),M={saved:[t('저장됨'),'#DCE7C6','#44572A'],saving:[t('저장하는 중…'),'#FBEBB8','#6E5410'],offline:[t('오프라인 · 연결되면 저장돼요'),'#FBE3D2','#8A4A22'],error:[t('저장하지 못한 기록이 있어요'),'#FDE7D8','#9A4518'],local:[t('이 기기에 저장됨'),'#E8E2D8','#5E514A']},m=M[s]||M.saved;
- return '<span class="chip" id="syncchip" role="status" style="background:'+m[1]+';color:'+m[2]+'">'+ico(IC_CLOUD,14,m[2],2.4)+m[0]+'</span>';
+ var s=Cloud.status(),M={saved:[t('저장됨'),'#DCE7C6','#44572A'],saving:[t('저장하는 중…'),'#FBEBB8','#6E5410'],offline:[t('오프라인 · 연결되면 저장돼요'),'#FBE3D2','#8A4A22'],error:[t('저장하지 못한 기록이 있어요'),'#FDE7D8','#9A4518'],local:[t('이 기기에 저장됨'),'#E8E2D8','#5E514A']};
+ if(window.QT_AUTH_MODE==='firebase'){M.saved[0]=t('저장 완료');M.saving[0]=t('저장 중');M.offline[0]=t('연결 대기 중');M.error[0]=t('다시 시도');}
+ var m=M[s]||M.saved,retry=window.QT_AUTH_MODE==='firebase'&&(s==='error'||s==='local');
+ return '<'+(retry?'button type="button" data-a="syncRetry"':'span')+' class="chip" id="syncchip" role="status" style="background:'+m[1]+';color:'+m[2]+(retry?';border:0;cursor:pointer':'')+'">'+ico(IC_CLOUD,14,m[2],2.4)+m[0]+(retry?'</button>':'</span>');
 }
 function accountCard(){
  if(FB)return fbAccountCard();
@@ -2626,7 +2724,7 @@ var MEM={id:'col-1-15',vi:2,
  en:['He is the image','of the invisible God,','the firstborn','of all creation.']};
 var MEM_DAYS=['mon','tue','wed','thu','fri'];
 /* the claude.ai demo has no server: there recordings stay on the screen only */
-var MEM_DEMO=typeof Cloud==='undefined';
+var MEM_FB=window.QT_AUTH_MODE==='firebase',MEM_DEMO=typeof Cloud==='undefined'||MEM_FB; /* the Firebase build never calls /api/recordings; audio stays on the device (alpha.5) */
 var MEM_INFO='<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>';
 var MEM_ACT={mon:'듣고 따라 읽기',tue:'빈칸에 말씀 블록 넣기',wed:'첫 글자 힌트',thu:'말씀 블록 순서대로',fri:'녹음해서 올리기'};
 function memPhrases(){return isEn()?MEM.en:MEM.ko;}
@@ -2704,7 +2802,7 @@ function memRecBody(st){
  if(s==='recording')h+='<div class="mrecwrap"><button type="button" class="mrec on" data-a="memRecStop" aria-label="'+t('녹음 멈추기')+'"><span class="msq"></span></button><div class="disp mtime" id="memtime">0:00</div><div class="meta">'+t('녹음하는 중… 다 말하면 눌러요')+'</div></div>';
  else if(s==='ready'||s==='uploading')h+='<div class="mrecwrap"><audio controls src="'+MemRec.url+'" style="width:100%"></audio><div class="row" style="gap:8px;width:100%"><button type="button" class="btn ghostbtn" data-a="memRecStart" style="height:50px;font-size:17px"'+(s==='uploading'?' disabled':'')+'>'+t('다시 녹음')+'</button><button type="button" class="btn orange" data-a="memUpload" style="height:50px;font-size:17px"'+(s==='uploading'?' disabled':'')+'>'+(s==='uploading'?t('올리는 중…'):t('올리기'))+'</button></div></div>';
  else h+='<div class="mrecwrap"><button type="button" class="mrec" data-a="memRecStart" aria-label="'+t('녹음 시작')+'">'+ico('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/>',40,'#FFFFFF',2.4)+'</button><div class="disp" style="font-size:19px">'+(s==='done'?t('잘했어요! 녹음이 올라갔어요'):t('눌러서 녹음 시작'))+'</div></div>';
- if(MEM_DEMO)h+='<div class="meta" style="text-align:center">'+t('시연판에서는 녹음이 이 화면에만 잠시 남아요. 실제 앱에서는 아이 계정에 올라가요.')+'</div>';
+ if(MEM_DEMO)h+='<div class="meta" style="text-align:center">'+(MEM_FB?t('녹음은 지금 이 화면에만 잠시 남아요. 기기에 저장되는 기능은 다음 업데이트에서 제공돼요.'):t('시연판에서는 녹음이 이 화면에만 잠시 남아요. 실제 앱에서는 아이 계정에 올라가요.'))+'</div>';
  h+='<div class="mlist"><div style="font-size:13px;font-weight:700;color:#4F4290">'+t('내가 올린 녹음')+'</div>';
  if(list===null)h+='<div class="meta">'+t('불러오는 중…')+'</div>';
  else if(!list.length)h+='<div class="meta">'+t('아직 올린 녹음이 없어요')+'</div>';
@@ -4055,10 +4153,29 @@ var FB_EN={
  '이 계정은 이 기기에서만 남은 기록이 있어요':'This device has local records','Google 계정으로 시작했어요':'Signed in with Google','이메일로 시작했어요':'Signed in with email',
  '로그인 확인 중…':'Checking sign-in…'
 };
+Object.assign(FB_EN,{
+ '저장 완료':'Saved','저장 중':'Saving…','연결 대기 중':'Waiting for connection','다시 시도':'Retry','이 기기에 저장됨':'Saved on this device',
+ '받는 정보: 부모 이메일(또는 Google 계정), 자녀의 성과 이름(실명), 묵상·암송 기록, 손글씨와 그림, 감사 노트, 캐릭터와 보상 정보예요.':'What we collect: the parent\'s e-mail (or Google account), the child\'s full name, devotion and memory-verse records, handwriting and drawings, thank-you notes, and character and reward information.',
+ '쓰는 곳: 프로필을 알아보고 보여 주고, 기록을 보관하고 다른 기기에서 이어 하는 데만 써요. 광고나 추적에 쓰지 않고, 다른 가족이나 외부에 공개하지 않아요.':'How it is used: only to recognize and show the profile, keep the records and continue on other devices. No ads, no tracking, and nothing is shown to other families or outsiders.',
+ '암송 녹음은 이 기기에만 저장되고 서버로 보내지 않아요. 기기를 바꾸거나 브라우저 데이터를 지우면 녹음은 복원되지 않아요. (녹음 저장 기능은 다음 업데이트에서 제공돼요.)':'Memory-verse recordings stay only on this device and are never sent to a server. If you change devices or clear browser data, recordings cannot be restored. (Saving recordings arrives in the next update.)',
+ '지우기: 부모 관리에서 자녀 프로필이나 계정을 삭제하면 저장된 기록도 함께 삭제돼요. 문의: littleonesqt@gmail.com':'Deleting: if you delete a child profile or the account in Parent management, the saved records are deleted with it. Questions: littleonesqt@gmail.com',
+ '묵상 기록은 부모 계정에 저장돼요. 다른 기기에서도 이어서 할 수 있어요.':'Devotion records are saved to the parent account, so you can continue on other devices.',
+ '저장된 묵상 기록이 모두 지워지고 되돌릴 수 없어요. 녹음은 이 기기에만 있어요. 다른 기기에 남은 녹음은 이 기기에서 지울 수 없어요.':'All saved devotion records will be erased and this cannot be undone. Recordings exist only on a device; recordings on other devices cannot be erased from here.',
+ '모든 자녀 프로필과 기록, 계정이 지워지고 되돌릴 수 없어요. 녹음은 각 기기에만 있어서, 다른 기기의 녹음은 그 기기에서 지워야 해요.':'All child profiles, records and the account will be erased and this cannot be undone. Recordings exist only on each device, so recordings on other devices must be erased on those devices.',
+ '부모님 확인이 필요해요':'Parent check needed','부모 관리는 부모님만 열 수 있어요. 확인을 위해 비밀번호를 다시 입력해 주세요.':'Only a parent can open Parent management. Please enter your password again to confirm.','확인하기':'Confirm','Google 계정으로 확인하기':'Confirm with Google',
+ '기록 내보내기':'Export records','기록을 파일로 저장해요':'Save the records as a file','파일 받기':'Download file','파일을 받았어요':'File downloaded','다시 받기':'Download again',
+ '이 파일에는 자녀의 이름과 묵상 기록이 들어 있어요. 안전한 곳에 보관하고 다른 사람에게 보내지 마세요.':'This file contains your child\'s name and devotion records. Keep it somewhere safe and do not share it.',
+ '기기에만 있는 녹음 파일은 들어 있지 않아요.':'Recordings that exist only on devices are not included.',
+ '이 파일은 내가 직접 보관하는 사본이에요. 서버가 자동으로 해 주는 정기 백업이 아니에요.':'This file is a copy you keep yourself. It is not a regular server backup.',
+ '내보내지 못했어요. 연결을 확인하고 다시 해 보세요.':'Could not export. Check your connection and try again.',
+ '삭제를 마무리해야 해요':'A deletion needs to be finished','이전에 삭제하던 프로필이 남아 있어요. 마무리하면 기록까지 모두 지워져요.':'A profile that was being deleted is still there. Finishing erases its records too.','삭제 마무리하기':'Finish deleting',
+ '계정 삭제를 마무리해요':'Finishing account deletion','이전에 시작한 계정 삭제가 끝나지 않았어요. 비밀번호를 확인하면 마무리할게요.':'An account deletion that was started did not finish. Confirm your password and we will finish it.',
+ '테스트판':'Test version','녹음은 지금 이 화면에만 잠시 남아요. 기기에 저장되는 기능은 다음 업데이트에서 제공돼요.':'For now, recordings only stay on this screen for a moment. Saving them on this device arrives in the next update.'
+});
 (function(){Object.keys(FB_EN).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(EN,k))EN[k]=FB_EN[k];});})();
 var FB=(window.QT_AUTH_MODE==='firebase'&&window.QTAuth&&window.QTData)?window.QTAuth:null;
 var FD=FB?window.QTData:null;
-var FB_PRIVACY_VERSION='2027-01-draft2';
+var FB_PRIVACY_VERSION='2027-01-draft3';
 var FB_WIPE_ON_LOGOUT=false; /* stays false until progress is confirmed in the cloud (alpha.4) */
 var IC_GOOGLE='<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.5 5.8c4.4-4.1 7-10.1 7-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.7-2.1 15.6-5.7l-7.5-5.8c-2.1 1.4-4.8 2.3-8.1 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 var IC_MAIL='<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 6 8-6"/>';
@@ -4137,7 +4254,7 @@ V.fbverify=function(){
 V.fbconsent=function(){
  var ag=ui.fb.agree,line=function(s){return '<div class="row" style="align-items:flex-start;gap:10px"><span style="margin-top:2px">'+ico('<path d="M5 12l5 5 9-10"/>',18,'#44572A',3)+'</span><span style="font-size:15px;line-height:1.5;word-break:keep-all">'+s+'</span></div>';};
  return '<div class="stack authpage">'+fbHead(false)+'<div style="text-align:center"><span class="chip" style="background:#FBEBB8;color:#6E5410">'+t('부모님 확인')+'</span><h1 class="disp" style="font-size:27px;margin-top:10px">'+t('개인정보 안내')+'</h1></div>'+
- '<div class="card stack" style="gap:12px">'+line(t('받는 정보: 부모 이메일, 자녀의 성과 이름(실명), 묵상·암송 기록, 손글씨와 그림, 감사 노트, 캐릭터와 보상 정보예요.'))+line(t('쓰는 곳: 프로필을 알아보고 보여 주고, 기록을 보관하는 데만 써요. 광고나 추적에 쓰지 않고, 다른 가족이나 외부에 공개하지 않아요.'))+line(t('암송 녹음은 이 기기에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우면 녹음이 복원되지 않을 수 있어요.'))+line(t('지우기: 부모 관리에서 자녀 프로필이나 계정을 삭제하면 저장된 기록도 함께 삭제돼요.'))+'</div>'+
+ '<div class="card stack" style="gap:12px">'+line(t('받는 정보: 부모 이메일(또는 Google 계정), 자녀의 성과 이름(실명), 묵상·암송 기록, 손글씨와 그림, 감사 노트, 캐릭터와 보상 정보예요.'))+line(t('쓰는 곳: 프로필을 알아보고 보여 주고, 기록을 보관하고 다른 기기에서 이어 하는 데만 써요. 광고나 추적에 쓰지 않고, 다른 가족이나 외부에 공개하지 않아요.'))+line(t('암송 녹음은 이 기기에만 저장되고 서버로 보내지 않아요. 기기를 바꾸거나 브라우저 데이터를 지우면 녹음은 복원되지 않아요. (녹음 저장 기능은 다음 업데이트에서 제공돼요.)'))+line(t('지우기: 부모 관리에서 자녀 프로필이나 계정을 삭제하면 저장된 기록도 함께 삭제돼요. 문의: littleonesqt@gmail.com'))+'</div>'+
  '<div style="text-align:center"><a href="privacy.html" target="_blank" rel="noopener" class="ghost" style="font-size:14px;text-decoration:underline">'+t('개인정보 처리방침 보기')+'</a></div>'+
  '<button type="button" class="ack'+(ag?' on':'')+'" data-a="fbAgree" aria-pressed="'+!!ag+'"><span class="tick'+(ag?' on':'')+'">'+(ag?chk(14,3.4):'')+'</span><span>'+t('저는 부모(보호자)이고, 개인정보 안내를 읽고 동의해요')+'</span></button>'+fbErrBox()+
  '<button class="btn '+(ag&&!ui.fb.busy?'dark':'off')+'" type="button" data-a="fbConsent"'+(ag?'':' aria-disabled="true"')+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('저장 중…'):t('동의하고 계속하기')+arrow())+'</button>'+fbOut2()+'</div>';
@@ -4160,23 +4277,38 @@ V.fbpick=function(){
  '<div class="fbgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;'+(kids.length===1?'max-width:260px;margin:0 auto;width:100%':'')+'">'+cards+'</div>'+
  '<button type="button" class="ack'+(ui.fb.setDefault?' on':'')+'" data-a="fbDefToggle" aria-pressed="'+!!ui.fb.setDefault+'"><span class="tick'+(ui.fb.setDefault?' on':'')+'">'+(ui.fb.setDefault?chk(14,3.4):'')+'</span><span>'+t('이 기기에서는 선택한 프로필로 바로 시작하기')+'</span></button>'+
  (defKid?'<div class="meta" style="text-align:center;font-size:13px">'+t('이 기기에서 바로 시작하는 프로필')+': <b>'+esc(defKid.fullName)+'</b> · <button type="button" class="ghost" data-a="fbDefOff" style="display:inline;height:auto;padding:0;text-decoration:underline">'+t('바로 시작 끄기')+'</button></div>':'')+
- '<button type="button" class="btn ghostbtn" data-a="fbAddKid">'+t('자녀 추가하기')+'</button><button type="button" class="btn ghostbtn" data-a="fbManage">'+t('부모 관리')+'</button>'+fbOut2()+'</div>';
+ '<button type="button" class="btn ghostbtn" data-a="fbManage">'+t('부모 관리')+'</button>'+fbOut2()+'</div>';
 };
 V.fbmanage=function(){
  var kids=(fbAcct&&fbAcct.children)||[],def=fbDefault(),rows='';
  kids.forEach(function(c){var d=c.id===def;rows+='<div class="card stack" style="gap:10px"><div class="row" style="gap:12px;align-items:center"><span style="display:block;height:96px;width:54px;overflow:hidden;flex:none">'+fbLookSvg(c,54)+'</span><div style="min-width:0"><div class="disp fbname" style="font-size:20px;overflow-wrap:anywhere">'+esc(c.fullName)+'</div>'+(d?'<span class="chip" style="background:#E3EBD3;color:#44572A">'+t('이 기기 기본')+'</span>':'')+'</div></div>'+
   '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ghostbtn" style="height:44px;font-size:15px;flex:1 1 130px" data-a="fbRename" data-v="'+esc(c.id)+'">'+t('이름 바꾸기')+'</button><button type="button" class="btn ghostbtn" style="height:44px;font-size:15px;flex:1 1 130px" data-a="fbChar" data-v="'+esc(c.id)+'">'+t('캐릭터 바꾸기')+'</button>'+
-  '<button type="button" class="btn ghostbtn" style="height:44px;font-size:15px;flex:1 1 130px" data-a="fbDefSet" data-v="'+esc(c.id)+'">'+(d?t('바로 시작 끄기'):t('이 기기 기본으로'))+'</button><button type="button" class="btn ghostbtn" style="height:44px;font-size:15px;flex:1 1 130px;color:#9A4518" data-a="fbDelKid" data-v="'+esc(c.id)+'">'+t('삭제하기')+'</button></div></div>';});
+  '<button type="button" class="btn ghostbtn" style="height:44px;font-size:15px;flex:1 1 130px" data-a="fbDefSet" data-v="'+esc(c.id)+'">'+(d?t('바로 시작 끄기'):t('이 기기 기본으로'))+'</button><button type="button" class="btn ghostbtn" style="height:44px;font-size:15px;flex:1 1 130px" data-a="fbExport" data-v="'+esc(c.id)+'">'+t('기록 내보내기')+'</button><button type="button" class="btn ghostbtn" style="height:44px;font-size:15px;flex:1 1 130px;color:#9A4518" data-a="fbDelKid" data-v="'+esc(c.id)+'">'+t('삭제하기')+'</button></div></div>';});
  return '<div class="stack authpage" style="max-width:720px;margin:0 auto">'+fbTop(t('뒤로'),'fbBackPick')+'<div style="text-align:center"><h1 class="disp" style="font-size:26px">'+t('부모 관리')+'</h1><div class="meta" style="font-size:14px">'+esc(fbUser?fbUser.email:'')+'</div></div>'+
+ (fbAcct&&fbAcct.pendingDelete&&fbAcct.pendingDelete.length?'<div class="pnote" style="background:#FDE7D8">'+ico(IC_INFO,18,'#9A4518')+'<div><b>'+t('삭제를 마무리해야 해요')+'</b><br>'+t('이전에 삭제하던 프로필이 남아 있어요. 마무리하면 기록까지 모두 지워져요.')+'<br><button type="button" class="btn ghostbtn" style="height:40px;font-size:14px;margin-top:8px;color:#9A4518" data-a="fbResumeDel">'+t('삭제 마무리하기')+'</button></div></div>':'')+
  '<div class="disp" style="font-size:19px">'+t('자녀 프로필')+'</div>'+rows+fbErrBox()+'<button type="button" class="btn dark" data-a="fbAddKid">'+t('자녀 추가하기')+'</button>'+
- '<button type="button" class="btn ghostbtn" data-a="fbDelAcct" style="color:#9A4518">'+t('계정 삭제')+'</button>'+fbOut2()+'</div>';
+ '<button type="button" class="btn ghostbtn" data-a="fbDelAcct" style="color:#9A4518">'+t('계정 삭제')+'</button>'+fbOut2()+fbVer()+'</div>';
 };
+function fbVer(){var b=window.QT_BUILD||{},env=b.env==='staging'?' · '+t('테스트판')+' (Staging)':(b.env==='emulator'?' · Emulator':'');return '<div class="meta" id="fbver" style="text-align:center;font-size:12px;opacity:.75">Littleones QT v'+esc(b.version||'?')+env+(b.commit?' · '+esc(b.commit):'')+'</div>';}
 V.fbreauth=function(){
  var r=ui.fb.re||{},acct=r.kind==='account',pw=fbUser&&fbUser.provider==='password',c=r.id&&fbKid(r.id);
+ if(r.kind==='gate')return '<div class="stack authpage">'+fbTop(t('취소'),'fbReCancel')+'<div style="text-align:center"><h1 class="disp" style="font-size:25px">'+t('부모님 확인이 필요해요')+'</h1></div>'+
+  (pw?'<form class="stack" data-form="fbreauth" novalidate><div class="meta" style="text-align:center">'+t('부모 관리는 부모님만 열 수 있어요. 확인을 위해 비밀번호를 다시 입력해 주세요.')+'</div>'+fld({name:'password',label:t('비밀번호'),ac:'current-password',pw:1,eye:1,max:64})+fbErrBox()+'<button class="btn dark" type="submit"'+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('잠시만요…'):t('확인하기'))+'</button></form>'
+   :'<div class="meta" style="text-align:center">'+t('부모 관리는 부모님만 열 수 있어요. 확인을 위해 비밀번호를 다시 입력해 주세요.')+'</div>'+fbErrBox()+'<button class="btn dark" type="button" data-a="fbReGoogle"'+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('잠시만요…'):t('Google 계정으로 확인하기'))+'</button>')+'</div>';
+ if(r.resume&&acct)return '<div class="stack authpage">'+fbHead(false)+fbHero(100)+'<div style="text-align:center"><h1 class="disp" style="font-size:25px">'+t('계정 삭제를 마무리해요')+'</h1><div class="meta" style="margin-top:6px">'+t('이전에 시작한 계정 삭제가 끝나지 않았어요. 비밀번호를 확인하면 마무리할게요.')+'</div></div>'+
+  (pw?'<form class="stack" data-form="fbreauth" novalidate>'+fld({name:'password',label:t('비밀번호'),ac:'current-password',pw:1,eye:1,max:64})+fbErrBox()+'<button class="btn dark" type="submit" style="background:#9A4518"'+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('잠시만요…'):t('삭제 마무리하기'))+'</button></form>'
+   :fbErrBox()+'<button class="btn dark" type="button" data-a="fbReGoogle" style="background:#9A4518">'+t('Google 계정으로 다시 확인하기')+'</button>')+fbOut2()+'</div>';
  return '<div class="stack authpage">'+fbTop(t('취소'),'fbReCancel')+'<div style="text-align:center"><h1 class="disp" style="font-size:25px">'+(acct?t('계정을 삭제할까요?'):t('자녀 프로필을 삭제할까요?'))+'</h1>'+(c?'<div class="disp fbname" style="font-size:20px;margin-top:6px;overflow-wrap:anywhere">'+esc(c.fullName)+'</div>':'')+'</div>'+
- '<div class="pnote" style="background:#FDE7D8">'+ico(IC_INFO,18,'#9A4518')+'<div>'+(acct?t('모든 자녀 프로필과 기록, 계정이 지워지고 되돌릴 수 없어요. 다른 기기에 남은 녹음은 이 기기에서 지울 수 없어요.'):t('저장된 묵상 기록과 이 기기의 녹음이 모두 지워지고 되돌릴 수 없어요. 다른 기기에 남은 녹음은 이 기기에서 지울 수 없어요.'))+'</div></div>'+
+ '<div class="pnote" style="background:#FDE7D8">'+ico(IC_INFO,18,'#9A4518')+'<div>'+(acct?t('모든 자녀 프로필과 기록, 계정이 지워지고 되돌릴 수 없어요. 녹음은 각 기기에만 있어서, 다른 기기의 녹음은 그 기기에서 지워야 해요.'):t('저장된 묵상 기록이 모두 지워지고 되돌릴 수 없어요. 녹음은 이 기기에만 있어요. 다른 기기에 남은 녹음은 이 기기에서 지울 수 없어요.'))+'</div></div>'+
  (pw?'<form class="stack" data-form="fbreauth" novalidate><div class="meta" style="text-align:center">'+t('확인을 위해 비밀번호를 다시 입력해 주세요')+'</div>'+fld({name:'password',label:t('비밀번호'),ac:'current-password',pw:1,eye:1,max:64})+fbErrBox()+'<button class="btn dark" type="submit" style="background:#9A4518"'+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('잠시만요…'):t('삭제하기'))+'</button></form>'
   :fbErrBox()+'<button class="btn dark" type="button" data-a="fbReGoogle" style="background:#9A4518"'+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('잠시만요…'):t('Google 계정으로 다시 확인하기'))+'</button>')+'</div>';
+};
+V.fbexport=function(){
+ var e=ui.fb.exp||{},c=fbKid(e.id);if(!c){view='fbmanage';return V.fbmanage();}
+ return '<div class="stack authpage">'+fbTop(t('뒤로'),'fbBackManage')+'<div style="text-align:center"><div style="display:inline-block;height:150px;overflow:hidden">'+fbLookSvg(c,84)+'</div><h1 class="disp" style="font-size:24px;margin-top:6px">'+t('기록을 파일로 저장해요')+'</h1><div class="disp fbname" style="font-size:18px;overflow-wrap:anywhere">'+esc(c.fullName)+'</div></div>'+
+  '<div class="pnote">'+ico(IC_INFO,18,'#4F4290')+'<div>'+t('이 파일에는 자녀의 이름과 묵상 기록이 들어 있어요. 안전한 곳에 보관하고 다른 사람에게 보내지 마세요.')+'<br>'+t('기기에만 있는 녹음 파일은 들어 있지 않아요.')+'<br>'+t('이 파일은 내가 직접 보관하는 사본이에요. 서버가 자동으로 해 주는 정기 백업이 아니에요.')+'</div></div>'+
+  (e.err?'<div class="ferr" role="alert">'+ico(IC_INFO,18,'#9A4518')+'<span>'+t('내보내지 못했어요. 연결을 확인하고 다시 해 보세요.')+'</span></div>':'')+
+  '<button class="btn dark" type="button" data-a="fbExportGo"'+(e.state==='busy'?' disabled':'')+'>'+(e.state==='busy'?t('잠시만요…'):(e.state==='done'?t('다시 받기'):t('파일 받기')))+'</button>'+(e.state==='done'?'<div class="meta" style="text-align:center" role="status">'+t('파일을 받았어요')+'</div>':'')+'</div>';
 };
 V.fbretry=function(){
  return '<div class="stack authpage">'+fbHead(false)+fbHero(120)+'<div style="text-align:center"><h1 class="disp" style="font-size:25px">'+t('정보를 불러오지 못했어요')+'</h1><div class="meta" style="font-size:15px;margin-top:6px">'+(ui.fb.err==='denied'?t('접근할 수 없어요. 다시 로그인해 주세요.'):t('연결을 확인하고 다시 시도해 주세요. 새 프로필은 만들지 않았어요.'))+'</div></div>'+
@@ -4187,10 +4319,10 @@ function fbAccountCard(){
  return '<div class="card stack" id="account" style="gap:12px"><div class="between" style="align-items:center"><div class="disp" style="font-size:19px">'+t('부모 계정')+'</div>'+syncChip()+'</div>'+
  '<div class="row" style="padding:12px 14px;border-radius:18px;background:#F3F0EA"><span class="icon-btn" style="width:40px;height:40px">'+ico(IC_USER,20,'#5E514A')+'</span><div style="min-width:0"><div class="meta">'+(u.provider==='google'?t('Google 계정으로 시작했어요'):t('이메일로 시작했어요'))+'</div><div style="font-size:17px;font-weight:700;overflow-wrap:anywhere" id="fbemail">'+esc(u.email)+'</div></div></div>'+
  (c?'<div class="meta" style="font-size:14px" id="fbwho">'+esc(c.fullName)+'</div>':'')+
- '<div class="meta" style="font-size:13px">'+t('지금은 묵상 기록이 이 기기에만 저장돼요. 다른 기기에서 이어 하기는 곧 지원돼요.')+'</div>'+
+ '<div class="meta" style="font-size:13px">'+t('묵상 기록은 부모 계정에 저장돼요. 다른 기기에서도 이어서 할 수 있어요.')+'</div>'+
  '<button type="button" class="btn ghostbtn" data-a="fbSwitch" style="height:48px;font-size:16px">'+t('프로필 바꾸기')+'</button>'+
  '<button type="button" class="btn ghostbtn" data-a="fbManage" style="height:48px;font-size:16px">'+t('부모 관리')+'</button>'+
- '<button type="button" class="btn ghostbtn" data-a="fbLogout" style="height:48px;font-size:16px">'+t('부모 계정 로그아웃')+'</button></div>';
+ '<button type="button" class="btn ghostbtn" data-a="fbLogout" style="height:48px;font-size:16px">'+t('부모 계정 로그아웃')+'</button>'+fbVer()+'</div>';
 }
 
 /* ----- flow ----- */
@@ -4232,11 +4364,16 @@ function fbCheckVerified(quiet){
 function fbLoad(){
  view='loading';render();
  FD.loadAccount(fbUser.uid).then(function(acct){
+  acct.pendingDelete=acct.children.filter(function(c){return c.deleting;}).map(function(c){return c.id;});
+  acct.children=acct.children.filter(function(c){return !c.deleting;});
   fbAcct=acct;
+  if(acct.familyDeleting){ui.fb.re={kind:'account',resume:true};return fbShow('fbreauth');}
   var lc=acct.user&&acct.user.locale;if(lc&&(lc==='ko'||lc==='en')&&S.lang!==lc){S.lang=lc;ui.tr=lc;rememberLang();}
   FB.setLang(S.lang);
   var cs=acct.user&&acct.user.consent;
   if(!cs||cs.privacyVersion!==FB_PRIVACY_VERSION)return fbShow('fbconsent');
+  if(acct.listFromServer)fbPurge();
+  fbSweepAll();
   fbRoute();
  },function(e){fbShow('fbretry',(e&&e.key)||'unknown');});
 }
@@ -4248,23 +4385,38 @@ function fbRoute(){
  if(d)return fbEnter(d);
  ui.fb.setDefault=false;fbShow('fbpick');
 }
+/* device copies of profiles that no longer exist (deleted on another device) are removed; only when the list really came from the server */
+function fbPurge(){try{var keep={};fbAcct.children.forEach(function(c){keep[c.id]=1;});var pre='iamkids.u.'+fbUser.uid+'.';Object.keys(localStorage).forEach(function(k){if(k.indexOf(pre)===0&&!keep[k.slice(pre.length)])localStorage.removeItem(k);});}catch(e){}}
+/* changes a device still holds for profiles that are not open (left while saving, signed out, offline) are sent in the background */
+function fbSweepAll(){if(!fbUser||!fbAcct||!window.QTSync)return;var uid=fbUser.uid,ids=fbAcct.children.map(function(c){return c.id;});ids.reduce(function(p,id){return p.then(function(){return Cloud.sweep(uid,id,window.QTSync);});},Promise.resolve());}
+window.addEventListener('online',function(){if(FB&&fbUser&&fbAcct)fbSweepAll();});
 function fbStopMedia(){try{qStopSpeak();}catch(e){}try{stopTTS();}catch(e){}try{if(window.__qtRec&&window.__qtRec.stop)window.__qtRec.stop();}catch(e){}}
+var fbEnterSeq=0;
 function fbEnter(childId){
  var c=fbKid(childId);if(!c)return fbShow('fbpick');
  fbStopMedia();fbLookFlush();
- fbCur=c;
- Cloud.startLocal({id:fbUser.uid+'.'+c.id,uid:fbUser.uid,childId:c.id});
- /* A new device has no local record yet: restore the character from the cloud profile instead of asking again. */
- if(!S.onboarded&&c.onboarded&&c.look){
-  var L=c.look;S.gender=L.g==='boy'?'boy':'girl';S.avatar=(+L.a>=1&&+L.a<=3)?+L.a:1;
-  SLOTS.forEach(function(k){if(L[k]){S.outfit[k]=L[k];if(k==='shirt')S.equipped=L[k];if(S.unlocked.indexOf(L[k])<0)S.unlocked.push(L[k]);}});
-  S.onboarded=true;
- }
- if(fbAcct&&fbAcct.user&&fbAcct.user.locale){S.lang=fbAcct.user.locale;ui.tr=S.lang;}
- rememberLang();save();
- fbLookSent=JSON.stringify(c.look||{});
- enterApp();
- if(view==='onboard'){ui.ob=2;render();} /* the language was already chosen on the sign-in screens */
+ var seq=++fbEnterSeq;
+ view='loading';render();
+ var prev=Cloud.user()?Cloud.leave():Promise.resolve();
+ prev.then(function(){
+  if(seq!==fbEnterSeq)return;
+  resetLocal();
+  fbCur=c;
+  return Cloud.startFs({id:fbUser.uid+'.'+c.id,uid:fbUser.uid,childId:c.id},window.QTSync).then(function(){
+   if(seq!==fbEnterSeq)return;
+   /* A new device has no local record yet: restore the character from the cloud profile instead of asking again. */
+   if(!S.onboarded&&c.onboarded&&c.look){
+    var L=c.look;S.gender=L.g==='boy'?'boy':'girl';S.avatar=(+L.a>=1&&+L.a<=3)?+L.a:1;
+    SLOTS.forEach(function(k){if(L[k]){S.outfit[k]=L[k];if(k==='shirt')S.equipped=L[k];if(S.unlocked.indexOf(L[k])<0)S.unlocked.push(L[k]);}});
+    S.onboarded=true;
+   }
+   if(fbAcct&&fbAcct.user&&fbAcct.user.locale){S.lang=fbAcct.user.locale;ui.tr=S.lang;}
+   rememberLang();save();
+   fbLookSent=JSON.stringify(c.look||{});
+   enterApp();
+   if(view==='onboard'){ui.ob=2;render();} /* the language was already chosen on the sign-in screens */
+  });
+ }).catch(function(e){if(seq!==fbEnterSeq)return;fbCur=null;fbShow('fbretry',(e&&e.key)||'unknown');});
 }
 /* Character / outfit changes are mirrored to the child profile (small write, only when the look really changed). */
 function fbLookNow(){
@@ -4312,10 +4464,18 @@ FORMS.fbrename=function(f){
 FORMS.fbreauth=function(f){
  if(ui.fb.busy)return;var v=formVals(f);if(!v.password)return fbFail('wrong_credentials');
  ui.fb.busy=true;ui.fb.err='';formRender();
- FB.reauthPassword(v.password).then(fbRunDelete,function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)||'unknown';formRender();});
+ FB.reauthPassword(v.password).then(fbAfterRe,function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)||'unknown';formRender();});
 };
+function fbAfterRe(){var r=ui.fb.re||{};if(r.kind==='gate'){ui.fb.busy=false;ui.fb.re=null;ui.fb.err='';fbShow('fbmanage');return;}fbRunDelete();}
 function fbRunDelete(){
  var r=ui.fb.re||{};ui.fb.busy=true;ui.fb.err='';keepRender();
+ if(r.kind==='resume'){
+  var ids=(fbAcct&&fbAcct.pendingDelete||[]).slice();
+  ids.reduce(function(p,id){return p.then(function(){return FD.deleteChild(fbUser.uid,id).then(function(){try{localStorage.removeItem(fbLocalKey(id));}catch(e){}});});},Promise.resolve()).then(function(){
+   fbAcct.pendingDelete=[];ui.fb.busy=false;ui.fb.re=null;fbShow('fbmanage');toast(t('삭제했어요'));
+  },function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)==='network'?'save':'unknown';keepRender();});
+  return;
+ }
  if(r.kind==='child'){
   var id=r.id;
   FD.deleteChild(fbUser.uid,id).then(function(){
@@ -4361,14 +4521,25 @@ var FB_ACTIONS={
  fbAddKid:function(){ui.fb.name='';ui.fb.kidId='';ui.fb.err='';fbShow('fbkidnew');},
  fbBackPick:function(){ui.fb.err='';if(fbCur&&fbAcct&&fbAcct.children.length&&S.onboarded&&view==='fbmanage'&&ui.fb.fromApp){go('profile');return;}if(fbAcct&&fbAcct.children.length)fbShow('fbpick');else fbShow('fbkidnew');},
  fbBackManage:function(){ui.fb.err='';fbShow('fbmanage');},
- fbManage:function(){ui.fb.fromApp=(view!=='fbpick'&&view!=='fbmanage');ui.fb.err='';fbShow('fbmanage');},
+ fbManage:function(){ui.fb.fromApp=(view!=='fbpick'&&view!=='fbmanage');ui.fb.err='';if(FB.recent(300000)){fbShow('fbmanage');return;}ui.fb.re={kind:'gate'};fbShow('fbreauth');},
  fbRename:function(v){ui.fb.edit=v;ui.fb.name=(fbKid(v)||{}).fullName||'';ui.fb.err='';fbShow('fbrename');},
  fbChar:function(v){fbEnter(v);if(S.onboarded){ui.ob=2;ui.obRe=true;go('onboard');}},
  fbDelKid:function(v){ui.fb.re={kind:'child',id:v};ui.fb.err='';fbShow('fbreauth');},
  fbDelAcct:function(){ui.fb.re={kind:'account'};ui.fb.err='';fbShow('fbreauth');},
- fbReCancel:function(){ui.fb.re=null;ui.fb.err='';fbShow('fbmanage');},
- fbReGoogle:function(){ui.fb.busy=true;ui.fb.err='';keepRender();FB.reauthGoogle().then(fbRunDelete,function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)==='cancelled'?'':((e&&e.key)||'unknown');keepRender();});},
- fbSwitch:function(){fbStopMedia();fbLookFlush();Cloud.detach();resetLocal();fbCur=null;ui.fb.setDefault=false;fbShow('fbpick');},
+ fbReCancel:function(){var g=ui.fb.re&&ui.fb.re.kind==='gate';ui.fb.re=null;ui.fb.err='';if(g){if(ui.fb.fromApp&&fbCur)go('profile');else fbShow('fbpick');}else fbShow('fbmanage');},
+ fbResumeDel:function(){ui.fb.re={kind:'resume'};ui.fb.err='';fbShow('fbreauth');},
+ syncRetry:function(){Cloud.retryNow();},
+ fbExport:function(v){ui.fb.exp={id:v,state:'ask',err:false};fbShow('fbexport');},
+ fbExportGo:function(){
+  var e=ui.fb.exp;if(!e||e.state==='busy')return;e.state='busy';e.err=false;keepRender();
+  var go2=function(){return FD.exportChild(fbUser.uid,e.id,window.QT_BUILD||{}).then(function(o){
+   var d=new Date(),ymd=d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2),blob=new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),a=document.createElement('a');
+   a.href=URL.createObjectURL(blob);a.download='littleones-qt-export-'+ymd+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+   e.state='done';keepRender();});};
+  (fbCur&&fbCur.id===e.id?Cloud.commit():Promise.resolve(true)).then(go2).catch(function(){e.state='ask';e.err=true;keepRender();});
+ },
+ fbReGoogle:function(){ui.fb.busy=true;ui.fb.err='';keepRender();FB.reauthGoogle().then(fbAfterRe,function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)==='cancelled'?'':((e&&e.key)||'unknown');keepRender();});},
+ fbSwitch:function(){fbStopMedia();fbLookFlush();view='loading';render();Cloud.leave().then(function(){resetLocal();fbCur=null;ui.fb.setDefault=false;fbShow('fbpick');});},
  fbRetry:function(){fbLoad();},
  fbLogout:function(){fbLogout();}
 };
@@ -4386,5 +4557,7 @@ function fbLogout(){
 }
 Object.assign(A,FB_ACTIONS);
 (function(){var a=A.setLang,b=A.lang;A.setLang=function(v){a(v);fbLocale(v);};if(b)A.lang=function(v){b(v);fbLocale(v);};})();
+/* test hook: only the emulator build (never staging or production) */
+if(window.QT_BUILD&&window.QT_BUILD.env==='emulator')window.__qtTest={S:function(){return S;},save:save,Cloud:Cloud,ui:ui};
 if(FB)fbBoot();else boot();
 })();

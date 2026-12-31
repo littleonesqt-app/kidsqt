@@ -1,5 +1,6 @@
 {
   "name": "littleones-qt-firebase",
+  "version": "1.0.0-alpha.4",
   "private": true,
   "description": "Little Ones QT v1.0 production client tooling (Firebase). Not used by the demo or the Node/SQLite server.",
   "scripts": {
@@ -10,10 +11,10 @@
     "test:auth": "bash test/run-auth-test.sh"
   },
   "dependencies": {
-    "firebase": "^12.19.0"
+    "firebase": "^13.5.1"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^5.0.2",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "esbuild": "^0.25.0",
     "firebase-tools": "^16.0.1"
   }

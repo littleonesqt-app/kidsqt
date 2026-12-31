@@ -7,7 +7,7 @@ import {
 } from 'firebase/firestore';
 import { configured, getDb } from './core.js';
 
-const SUBS = ['state', 'days', 'answers', 'notes', 'memory', 'gifts']; /* keep in step with firestore.rules */
+const SUBS = ['state', 'days', 'answers', 'notes', 'ink', 'memory', 'gifts']; /* keep in step with firestore.rules */
 const TIMEOUT = 15000;
 
 function fail(e) {
@@ -18,15 +18,16 @@ function fail(e) {
   throw err;
 }
 /* A write is only reported as done when the server confirmed it. Offline, it fails after TIMEOUT instead of pretending. */
-function confirmed(p) {
-  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ key: 'network', message: 'timeout' }), TIMEOUT))]).catch(fail);
+function confirmed(p, ms) {
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ key: 'network', message: 'timeout' }), ms || TIMEOUT))]).catch(fail);
 }
 async function srvDoc(ref) { try { return await getDocFromServer(ref); } catch (e) { if (e && (e.code === 'unavailable')) return await getDoc(ref); throw e; } }
-async function srvDocs(ref) { try { return await getDocsFromServer(ref); } catch (e) { if (e && (e.code === 'unavailable')) return await getDocs(ref); throw e; } }
+let fromCache = false; /* true when the last list could only be read from this device's cache */
+async function srvDocs(ref) { try { const r = await getDocsFromServer(ref); fromCache = false; return r; } catch (e) { if (e && (e.code === 'unavailable')) { fromCache = true; return await getDocs(ref); } throw e; } }
 const ms = (t) => (t && typeof t.toMillis === 'function') ? t.toMillis() : (typeof t === 'number' ? t : Date.now());
 function child(s) {
   const d = s.data();
-  return { id: s.id, fullName: d.fullName || '', characterId: d.characterId || '', designVersion: d.designVersion || 1, look: d.look || null, onboarded: !!d.onboarded, createdAt: ms(d.createdAt) };
+  return { id: s.id, fullName: d.fullName || '', characterId: d.characterId || '', designVersion: d.designVersion || 1, look: d.look || null, onboarded: !!d.onboarded, deleting: !!d.deleting, createdAt: ms(d.createdAt) };
 }
 
 const QTData = {
@@ -41,9 +42,10 @@ const QTData = {
       const us = await srvDoc(doc(db, 'users', uid));
       if (!us.exists()) return { user: null, children: [] };
       const ud = us.data();
+      const fs = await srvDoc(doc(db, 'families', uid));
       const qs = await srvDocs(collection(db, 'families', uid, 'children'));
       const kids = qs.docs.map(child).sort((a, b) => a.createdAt - b.createdAt);
-      return { user: { email: ud.email, locale: ud.locale, consent: ud.consent ? { privacyVersion: ud.consent.privacyVersion, acceptedAt: ms(ud.consent.acceptedAt), voice: ud.consent.voice || null } : null }, children: kids };
+      return { listFromServer: !fromCache, familyDeleting: !!(fs.exists() && fs.data().deleting), user: { email: ud.email, locale: ud.locale, consent: ud.consent ? { privacyVersion: ud.consent.privacyVersion, acceptedAt: ms(ud.consent.acceptedAt), voice: ud.consent.voice || null } : null }, children: kids };
     } catch (e) { fail(e); }
   },
 
@@ -78,23 +80,65 @@ const QTData = {
     return confirmed(updateDoc(doc(getDb(), 'families', uid, 'children', id), d));
   },
 
-  /* Deletes every record of the child (all known sub-collections), then the profile. Safe to repeat after an interruption. */
+  /* Parent's own copy of one child's records (JSON). Read straight from the server so it is complete; never contains the
+     sign-in account (uid, e-mail), other families, or audio (audio is only ever on the device). The format is versioned for a later import. */
+  async exportChild(uid, id, meta) {
+    try {
+      const db = getDb(), cs = await getDocFromServer(doc(db, 'families', uid, 'children', id));
+      if (!cs.exists()) throw { key: 'unknown' };
+      const cd = cs.data(), iso = (t) => (t && t.toMillis) ? new Date(t.toMillis()).toISOString() : null, records = {};
+      for (const sub of SUBS) {
+        const qs = await getDocsFromServer(collection(db, 'families', uid, 'children', id, sub));
+        records[sub] = {};
+        qs.docs.forEach((d) => {
+          const x = d.data(), o = {};
+          Object.keys(x).forEach((k) => { if (k === 'u') o.updatedAt = iso(x.u); else if (k === 'schema') o.schema = x.schema; else if (sub === 'ink' && k === 'j') { try { o.strokes = JSON.parse(x.j); } catch (e) { o.strokes = []; } } else o[k] = x[k]; });
+          records[sub][d.id] = o;
+        });
+      }
+      return {
+        format: 'littleones-qt-child-export', formatVersion: 1, exportedAt: new Date().toISOString(),
+        app: { name: 'Littleones QT', version: (meta && meta.version) || '', environment: (meta && meta.env) || '' },
+        notice: 'Contains a child\'s name and devotion records. Keep it private. Recordings are not included (they exist only on devices). This is a personal copy, not a server backup.',
+        child: { fullName: cd.fullName || '', characterId: cd.characterId || '', designVersion: cd.designVersion || 1, look: cd.look || null, onboarded: !!cd.onboarded, createdAt: iso(cd.createdAt) },
+        records,
+        recordDocs: SUBS.reduce((n, k) => n + Object.keys(records[k]).length, 0)
+      };
+    } catch (e) { fail(e); }
+  },
+
+  /* Deletes every record of the child, then the profile. Order matters (alpha.4):
+     1. mark the profile "deleting" - from this moment no device can add records to it (server rule),
+     2. delete every record in batches,
+     3. delete the profile.
+     If the network drops in between, the profile stays marked; the next attempt (this or any device) simply finishes the job.
+     Needs a recent sign-in (the server rules check that too). */
   async deleteChild(uid, id) {
     return confirmed((async () => {
-      const db = getDb();
+      const db = getDb(), cref = doc(db, 'families', uid, 'children', id);
+      const cs = await srvDoc(cref);
+      if (cs.exists() && !cs.data().deleting) await updateDoc(cref, { deleting: true });
       for (const sub of SUBS) {
-        const qs = await srvDocs(collection(db, 'families', uid, 'children', id, sub));
-        for (let i = 0; i < qs.docs.length; i += 400) { const b = writeBatch(db); qs.docs.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit(); }
+        for (let guard = 0; guard < 50; guard++) {
+          const qs = await srvDocs(collection(db, 'families', uid, 'children', id, sub));
+          if (!qs.docs.length) break;
+          for (let i = 0; i < qs.docs.length; i += 400) { const b = writeBatch(db); qs.docs.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit(); }
+        }
       }
-      await deleteDoc(doc(db, 'families', uid, 'children', id));
-    })());
+      await deleteDoc(cref);
+    })(), 120000);
   },
-  /* All cloud data of the parent: every child, the family, the parent document. (The sign-in account itself is removed by QTAuth.) */
+  /* All cloud data of the parent. The family is marked first, so no new profile can appear while this runs. */
   async deleteAccountData(uid) {
-    const db = getDb();
-    const qs = await srvDocs(collection(db, 'families', uid, 'children')).catch(fail);
-    for (const c of qs.docs) await QTData.deleteChild(uid, c.id);
-    await confirmed(deleteDoc(doc(db, 'families', uid)));
+    const db = getDb(), fref = doc(db, 'families', uid);
+    const fs = await srvDoc(fref).catch(fail);
+    if (fs.exists() && !fs.data().deleting) await confirmed(updateDoc(fref, { deleting: true }));
+    for (let round = 0; round < 3; round++) {
+      const qs = await srvDocs(collection(db, 'families', uid, 'children')).catch(fail);
+      if (!qs.docs.length) break;
+      for (const c of qs.docs) await QTData.deleteChild(uid, c.id);
+    }
+    await confirmed(deleteDoc(fref));
     await confirmed(deleteDoc(doc(db, 'users', uid)));
   }
 };

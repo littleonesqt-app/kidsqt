@@ -68,7 +68,7 @@ async function logoutFromProfile(p) { await goProfile(p); await p.click('#accoun
   ok(/자녀의 성과 이름\(실명\)/.test(await txt(p, '#app')) && /이 기기에만 저장/.test(await txt(p, '#app')), 'consent mentions full name collection and device-only recordings'); await shot(p, 'consent-ko');
   await p.click('[data-a=fbAgree]'); await p.click('[data-a=fbConsent]'); await p.waitForSelector('form[data-form=fbkid]');
   let u = await fsDoc('users/' + uid);
-  ok(u && u.consent && u.consent.privacyVersion === '2027-01-draft2' && u.consent.acceptedAt && u.email === MOM && u.schema === 1, 'consent version + time + schema saved in users/{uid}');
+  ok(u && u.consent && u.consent.privacyVersion === '2027-01-draft3' && u.consent.acceptedAt && u.email === MOM && u.schema === 1, 'consent version + time + schema saved in users/{uid}');
   ok((await fsDoc('families/' + uid)).ownerUid === uid, 'families/{uid} created with the same owner');
   await c.close();
 
@@ -114,7 +114,7 @@ async function logoutFromProfile(p) { await goProfile(p); await p.click('#accoun
   ok(kids.some(k => k.look && k.look.g === 'boy'), 'second child has its own character');
   await p.click('[data-a=setLang][data-v=ko]'); await goProfile(p); await p.click('#account [data-a=fbSwitch]'); await p.waitForSelector('[data-a=fbPick]');
   ok((await p.$$('.fbkid svg')).length === 2, 'picker shows a drawn character per child'); ok((await p.$$eval('.fbname', e => e.map(x => x.textContent))).every(n => n === "Mary-Jane O'Neil"), 'full names shown under the characters');
-  t = await txt(p, '#app'); ok(/오늘은 누가 묵상할까요\?/.test(t) && /자녀 추가하기/.test(t) && !/아이 추가하기/.test(t), 'KO picker texts (자녀 추가하기)'); await shot(p, 'picker-ko');
+  t = await txt(p, '#app'); ok(/오늘은 누가 묵상할까요\?/.test(t) && !/자녀 추가하기/.test(t) && /부모 관리/.test(t), 'KO picker: no add-child button, parent management entry'); await shot(p, 'picker-ko');
   await p.click('[data-a=setLang][data-v=en]'); await sleep(100); ok(/Who's doing QT today\?/.test(await txt(p, '#app')), 'EN picker title'); await shot(p, 'picker-en'); await p.click('[data-a=setLang][data-v=ko]');
   const pw = await p.evaluate(() => { const g = document.querySelector('.fbgrid').getBoundingClientRect(); return [g.width, document.documentElement.scrollWidth, window.innerWidth]; });
   ok(pw[1] <= pw[2], 'no horizontal overflow on a phone'); await c.close();
@@ -180,7 +180,8 @@ async function logoutFromProfile(p) { await goProfile(p); await p.click('#accoun
   const man = JSON.parse(fs.readFileSync(root + '/../public/manifest.webmanifest', 'utf8'));
   ok(man.name === '리틀원스 묵상' && man.short_name === '리틀원스 묵상', 'PWA manifest name/short_name: 리틀원스 묵상');
   const idx = fs.readFileSync(root + '/../public/index.html', 'utf8'); ok(/<title>리틀원스 묵상<\/title>/.test(idx) && /apple-mobile-web-app-title" content="리틀원스 묵상"/.test(idx), 'page title and home-screen name');
-  ok(!/Little ?[Oo]nes QT|리틀원스묵상/.test(fs.readFileSync(root + '/../public/privacy.html', 'utf8').replace(/Littleones QT/g, '')), 'privacy page uses only the new name');
+  { const pv = fs.readFileSync(root + '/web/privacy.html', 'utf8'); ok(!/Argon2|복구 코드|recovery code|최근 녹음 5개|newest 5/.test(pv) && /littleonesqt@gmail.com/.test(pv) && /기기 안에만|only inside the device/.test(pv), 'privacy page: no server-upload / recovery-code / 5-recordings text; has contact and device-only recordings'); }
+  ok(!/Little ?[Oo]nes QT|리틀원스묵상/.test(fs.readFileSync(root + '/web/privacy.html', 'utf8').replace(/Littleones QT/g, '')), 'Firebase privacy page uses only the new name; old server-edition claims are gone');
   ({ c, p } = await device(b)); await p.goto(BASE + '/'); await p.waitForSelector('[data-a=fbGoogle]'); ok(/Littleones QT/.test(await txt(p, '#app')) && !/Little ones|Little Ones/.test(await txt(p, '#app')), 'sign-in screen says Littleones QT'); await c.close();
   for (const e of ['staging', 'production']) { cp.execSync(`node scripts/build.mjs ${e}`, { cwd: root }); const cfg = fs.readFileSync(root + '/dist/web/qt-config.js', 'utf8'); ok(!/127\.0\.0\.1|demo-key|demo-littleones/.test(cfg), e + ' build contains no emulator settings'); }
   cp.execSync('node scripts/build.mjs staging', { cwd: root }); const sc = fs.readFileSync(root + '/dist/web/qt-config.js', 'utf8');

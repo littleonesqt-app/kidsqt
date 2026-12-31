@@ -7,7 +7,7 @@ export NODE_PATH=${NODE_PATH:-/opt/npm-tools/node_modules}
 node scripts/build.mjs emulator || exit 1
 node test/static.js 5055 & WEB=$!
 FIREBASE_TOOLS_DISABLE_UPDATE_CHECK=true npx firebase emulators:exec --only auth,firestore --project demo-littleones-qt \
-  "node --test test/rules.test.js 2>&1 | grep -E '^# (tests|pass|fail)|^not ok' ; node test/family.e2e.js $1"
+  "node --test test/rules.test.js > /tmp/rules.out 2>&1; grep -E '^# (tests|pass|fail)|^not ok' /tmp/rules.out; grep -q '^# fail 0' /tmp/rules.out && node test/family.e2e.js $1 && node test/sync.e2e.js $1"
 RC=$?
 kill $WEB 2>/dev/null
 exit $RC

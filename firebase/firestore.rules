@@ -1,13 +1,23 @@
 rules_version = '2';
-// Little Ones QT v1.0 — Firestore Security Rules (alpha.3).
+// Littleones QT v1.0 — Firestore Security Rules (alpha.4).
 // Everything is blocked unless a rule below allows it. Tested with the emulator: test/rules.test.js.
 //
 //   users/{uid}                       parent account (consent, locale)             doc id = Auth uid
 //   families/{uid}                    one family per parent (v1.0)                 doc id = Auth uid  -> ownerUid cannot differ
 //   families/{uid}/children/{childId} child profile (full name, character, look)   childId is random, never derived from the name
-//   families/{uid}/children/{childId}/{state|days|answers|notes|memory|gifts}/{doc}   records (shape tightened in alpha.4)
+//   families/{uid}/children/{childId}/...   progress records, one explicit rule per collection (alpha.4):
+//        state/main            unlocked items (can only grow), page-sound setting
+//        days/{yyyymmdd}       finished day (can never be un-finished), storybook page
+//        answers/{yyyymmdd}    answers q0..q15, each {v,t}  (last change wins per question)
+//        notes/{yyyymmdd}      thank-you note text / mode / sticker
+//        ink/{n|q}-...         handwriting and drawings (one document each, so no document grows without limit)
+//        memory/{yyyymmdd}     memory-verse day done + sticker
+//        gifts/{yyyymmdd}      one gift claim; create-only, so the same gift can never be claimed twice
 //
 // Protected data needs a VERIFIED email (Google accounts are verified by Google).
+// Deleting anything needs a RECENT sign-in (auth_time within 5 minutes), checked here on the server.
+// Records can only be written for a child that exists and is not being deleted.
+// Audio is never stored in the cloud: there is no rule that could accept it.
 // There is no admin path from the app: nothing here reads an admin flag.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -15,7 +25,10 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function verified() { return signedIn() && request.auth.token.email_verified == true; }
     function owner(uid) { return verified() && request.auth.uid == uid; }
+    function recent() { return request.auth.token.auth_time * 1000 > request.time.toMillis() - 300000; }
     function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+    function okTime(t) { return t is int && t > 0 && t <= request.time.toMillis() + 600000; }
+    function validDate(id) { return id.matches('^20[2-9][0-9](0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])$'); }
 
     function validConsent(c) {
       return c is map
@@ -41,7 +54,7 @@ service cloud.firestore {
         && request.resource.data.locale in ['ko', 'en']
         && (!('consent' in request.resource.data.diff(resource.data).affectedKeys())
             || validConsent(request.resource.data.consent));
-      allow delete: if owner(uid);
+      allow delete: if owner(uid) && recent();
     }
 
     match /families/{familyId} {
@@ -51,8 +64,14 @@ service cloud.firestore {
         && request.resource.data.schema == 1
         && request.resource.data.ownerUid == familyId
         && request.resource.data.createdAt == request.time;
-      allow update: if false;                       // the owner can never be changed
-      allow delete: if owner(familyId);
+      // The owner can never be changed. The only allowed change is the one-way "being deleted" mark (recent sign-in needed).
+      allow update: if owner(familyId) && recent()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleting'])
+        && request.resource.data.deleting == true;
+      allow delete: if owner(familyId) && recent();
+
+      function familyOpen() { return !('deleting' in get(/databases/$(database)/documents/families/$(familyId)).data); }
+      function consented() { return 'consent' in get(/databases/$(database)/documents/users/$(familyId)).data; }
 
       function validChild(d, creating) {
         return d.keys().hasOnly(['schema', 'fullName', 'characterId', 'designVersion', 'look', 'onboarded', 'createdAt', 'updatedAt'])
@@ -69,16 +88,129 @@ service cloud.firestore {
 
       match /children/{childId} {
         allow get, list: if owner(familyId);
-        allow create: if owner(familyId) && validChild(request.resource.data, true);
-        allow update: if owner(familyId) && validChild(request.resource.data, false);
-        allow delete: if owner(familyId);
+        allow create: if owner(familyId) && familyOpen() && consented() && validChild(request.resource.data, true);
+        // A profile that is being deleted can no longer be edited.
+        allow update: if owner(familyId) && !('deleting' in resource.data)
+          && (validChild(request.resource.data, false)
+              || (recent()
+                  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleting'])
+                  && request.resource.data.deleting == true));
+        allow delete: if owner(familyId) && recent();
 
-        // Progress records. alpha.3 only fixes who may touch them; alpha.4 tightens the shape per collection.
-        match /{sub}/{docId} {
-          allow get, list, delete: if owner(familyId) && sub in ['state', 'days', 'answers', 'notes', 'memory', 'gifts'];
-          allow create, update: if owner(familyId) && sub in ['state', 'days', 'answers', 'notes', 'memory', 'gifts']
-            && request.resource.data.schema is int
-            && request.resource.data.keys().size() <= 100;
+        // ---- progress records ----
+        function childPath() { return /databases/$(database)/documents/families/$(familyId)/children/$(childId); }
+        // Only for a child that exists and is not being deleted (stops stale devices from re-creating a deleted profile's data).
+        function active() { return !('deleting' in get(childPath()).data); }   // get() on a missing profile fails, so a missing profile is refused too (one document access)
+        function canWrite() { return owner(familyId) && active(); }
+        function rec(d) { return d.schema == 1 && d.u == request.time; }
+        function lww(m) { return m is map && m.keys().hasOnly(['v', 't']) && m.keys().hasAll(['v', 't']) && okTime(m.t); }
+        function ansVal(m) {
+          return lww(m) && (m.v == null || (m.v is string && m.v.size() <= 1000) || (m.v is list && m.v.size() <= 10));
+        }
+
+        match /state/{id} {
+          allow get, list: if owner(familyId);
+          allow create: if canWrite() && id == 'main' && validState(request.resource.data);
+          // the unlocked list can only grow
+          allow update: if canWrite() && id == 'main' && validState(request.resource.data)
+            && request.resource.data.get('unlocked', []).hasAll(resource.data.get('unlocked', []));
+          allow delete: if owner(familyId) && recent();
+          function validState(d) {
+            return d.keys().hasOnly(['schema', 'u', 'unlocked', 'flip']) && d.keys().hasAll(['schema', 'u']) && rec(d)
+              && (!('unlocked' in d) || (d.unlocked is list && d.unlocked.size() <= 400))
+              && (!('flip' in d) || (lww(d.flip) && d.flip.v is bool));
+          }
+        }
+
+        match /days/{id} {
+          allow get, list: if owner(familyId);
+          allow create: if canWrite() && validDate(id) && validDay(request.resource.data);
+          // a finished day stays finished
+          allow update: if canWrite() && validDate(id) && validDay(request.resource.data)
+            && (!('done' in resource.data) || (request.resource.data.get('done', false) == true && request.resource.data.dt == resource.data.dt))
+            && (!('bd' in resource.data) || request.resource.data.get('bd', false) == true);
+          allow delete: if owner(familyId) && recent();
+          function validDay(d) {
+            return d.keys().hasOnly(['schema', 'u', 'done', 'dt', 'bible', 'bd']) && d.keys().hasAll(['schema', 'u']) && rec(d)
+              && (!('done' in d) || (d.done == true && okTime(d.get('dt', null))))
+              && (!('bible' in d) || (lww(d.bible) && d.bible.v is map && d.bible.v.keys().hasOnly(['id', 'p'])
+                    && str(d.bible.v.id, 1, 40) && d.bible.v.p is int && d.bible.v.p >= 0 && d.bible.v.p <= 500))
+              && (!('bd' in d) || d.bd == true);
+          }
+        }
+
+        match /answers/{id} {
+          allow get, list: if owner(familyId);
+          allow create, update: if canWrite() && validDate(id) && validAnswers(request.resource.data);
+          allow delete: if owner(familyId) && recent();
+          function validAnswers(d) {
+            return d.keys().hasOnly(['schema', 'u', 'q0', 'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12', 'q13', 'q14', 'q15'])
+              && d.keys().hasAll(['schema', 'u']) && rec(d)
+              && (!('q0' in d) || ansVal(d.q0)) && (!('q1' in d) || ansVal(d.q1)) && (!('q2' in d) || ansVal(d.q2)) && (!('q3' in d) || ansVal(d.q3))
+              && (!('q4' in d) || ansVal(d.q4)) && (!('q5' in d) || ansVal(d.q5)) && (!('q6' in d) || ansVal(d.q6)) && (!('q7' in d) || ansVal(d.q7))
+              && (!('q8' in d) || ansVal(d.q8)) && (!('q9' in d) || ansVal(d.q9)) && (!('q10' in d) || ansVal(d.q10)) && (!('q11' in d) || ansVal(d.q11))
+              && (!('q12' in d) || ansVal(d.q12)) && (!('q13' in d) || ansVal(d.q13)) && (!('q14' in d) || ansVal(d.q14)) && (!('q15' in d) || ansVal(d.q15));
+          }
+        }
+
+        match /notes/{id} {
+          allow get, list: if owner(familyId);
+          allow create: if canWrite() && validDate(id) && validNote(request.resource.data);
+          // a sticker, once earned, stays as it is
+          allow update: if canWrite() && validDate(id) && validNote(request.resource.data)
+            && (!('stk' in resource.data) || request.resource.data.get('stk', null) == resource.data.stk);
+          allow delete: if owner(familyId) && recent();
+          function validNote(d) {
+            return d.keys().hasOnly(['schema', 'u', 'tx', 'md', 'stk']) && d.keys().hasAll(['schema', 'u']) && rec(d)
+              && (!('tx' in d) || (lww(d.tx) && (d.tx.v == null || (d.tx.v is string && d.tx.v.size() <= 1000))))
+              && (!('md' in d) || (lww(d.md) && d.md.v in ['type', 'hand']))
+              && (!('stk' in d) || (d.stk is map && d.stk.keys().hasOnly(['kind', 'at']) && d.stk.keys().hasAll(['kind', 'at'])
+                    && str(d.stk.kind, 1, 20) && d.stk.at is int && d.stk.at > 0));
+          }
+        }
+
+        match /ink/{id} {
+          allow get, list: if owner(familyId);
+          allow create, update: if canWrite() && validInkId(id) && validInk(request.resource.data);
+          allow delete: if owner(familyId) && recent();
+          function validInkId(id) {
+            return id.matches('^n-20[2-9][0-9](0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])$')
+              || id.matches('^q-20[2-9][0-9](0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])-[0-9]{1,2}$');
+          }
+          // one drawing = one JSON string in one document; the size limit keeps it under the 1 MiB document limit
+          function validInk(d) {
+            return d.keys().hasOnly(['schema', 'u', 'j', 't']) && d.keys().hasAll(['schema', 'u', 'j', 't']) && rec(d)
+              && str(d.j, 2, 900000) && okTime(d.t);
+          }
+        }
+
+        match /memory/{id} {
+          allow get, list: if owner(familyId);
+          allow create: if canWrite() && validDate(id) && validMem(request.resource.data);
+          allow update: if canWrite() && validDate(id) && validMem(request.resource.data)
+            && (!('stk' in resource.data) || request.resource.data.get('stk', null) == resource.data.stk)
+            && (!('done' in resource.data) || request.resource.data.get('done', false) == true);
+          allow delete: if owner(familyId) && recent();
+          function validMem(d) {
+            return d.keys().hasOnly(['schema', 'u', 'done', 'stk']) && d.keys().hasAll(['schema', 'u']) && rec(d)
+              && (!('done' in d) || d.done == true)
+              && (!('stk' in d) || (d.stk is map && d.stk.keys().hasOnly(['kind', 'at']) && d.stk.keys().hasAll(['kind', 'at'])
+                    && d.stk.kind == 'mem' && d.stk.at is int && d.stk.at > 0));
+          }
+        }
+
+        match /gifts/{id} {
+          allow get, list: if owner(familyId);
+          // create only: the same gift can be claimed once; a second device's attempt is refused (the document already exists)
+          allow create: if canWrite() && validDate(id)
+            && request.resource.data.keys().hasOnly(['schema', 'u', 'items', 'at', 'dev'])
+            && request.resource.data.keys().hasAll(['schema', 'u', 'items', 'at', 'dev'])
+            && rec(request.resource.data)
+            && request.resource.data.items is list && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 30
+            && okTime(request.resource.data.at)
+            && str(request.resource.data.dev, 1, 40);
+          allow update: if false;
+          allow delete: if owner(familyId) && recent();
         }
       }
     }

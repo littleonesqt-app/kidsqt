@@ -130,11 +130,11 @@ const QTAuth = {
   /* ---- re-authentication for important changes ---- */
   async reauthPassword(password) {
     const u = auth && auth.currentUser; if (!u || !u.email) fail({ code: 'auth/user-mismatch' });
-    try { await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, password)); authAt = Date.now(); } catch (e) { fail(e); }
+    try { await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, password)); await u.getIdToken(true); authAt = Date.now(); } catch (e) { fail(e); }
   },
   async reauthGoogle() {
     const u = auth && auth.currentUser; if (!u) fail({ code: 'auth/user-mismatch' });
-    try { const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' }); await reauthenticateWithPopup(u, prov); authAt = Date.now(); } catch (e) { fail(e); }
+    try { const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' }); await reauthenticateWithPopup(u, prov); await u.getIdToken(true); authAt = Date.now(); } catch (e) { fail(e); }
   },
   recent(ms) { return authAt > 0 && Date.now() - authAt < (ms || 300000); },
   async deleteAuthUser() { const u = auth && auth.currentUser; if (!u) return; try { await deleteUser(u); authAt = 0; } catch (e) { fail(e); } }
