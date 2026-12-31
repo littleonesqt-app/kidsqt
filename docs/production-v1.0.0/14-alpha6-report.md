@@ -5,7 +5,7 @@
 관리자 승인 전 Firebase 배포·main 병합·유료 서비스·기존 데이터 초기화는 하지 않았습니다.
 
 ## 1. 최신 커밋 SHA
-최종 커밋과 baseline 브랜치(`alpha6-baseline`)는 응답 메시지에 적힌 SHA를 기준으로 합니다(보고서 자체가 커밋에 포함되어 문서 안에는 적을 수 없음).
+최종 커밋 `63d8a2f`(브랜치 `production-v1.0.0`, baseline 브랜치 `alpha6-baseline`).
 
 ## 2. 변경 파일
 - 렌더러: `firebase/src/char-layers.js`(재작성), `firebase/src/entry.js`
