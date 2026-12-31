@@ -44,7 +44,7 @@
     1024
    ],
    "wearable": {
-    "status": "pending",
+    "status": "preview-only",
     "layers": []
    },
    "thumbnail": {
@@ -54,8 +54,10 @@
      0,
      512,
      1024
-    ]
-   }
+    ],
+    "file": "t/base_skin_01.webp"
+   },
+   "previewBody": "body_peach.png"
   },
   {
    "id": "base_skin_02",
@@ -73,7 +75,7 @@
     1024
    ],
    "wearable": {
-    "status": "pending",
+    "status": "preview-only",
     "layers": []
    },
    "thumbnail": {
@@ -83,8 +85,10 @@
      0,
      512,
      1024
-    ]
-   }
+    ],
+    "file": "t/base_skin_02.webp"
+   },
+   "previewBody": null
   },
   {
    "id": "base_skin_03",
@@ -102,7 +106,7 @@
     1024
    ],
    "wearable": {
-    "status": "pending",
+    "status": "preview-only",
     "layers": []
    },
    "thumbnail": {
@@ -112,8 +116,10 @@
      0,
      512,
      1024
-    ]
-   }
+    ],
+    "file": "t/base_skin_03.webp"
+   },
+   "previewBody": null
   },
   {
    "id": "base_hair_01",
@@ -131,8 +137,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "composite",
+    "layers": [
+     {
+      "layer": "head",
+      "file": "head_pigtails.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "hair.png",
@@ -141,7 +152,8 @@
      0,
      512,
      512
-    ]
+    ],
+    "file": "t/base_hair_01.webp"
    }
   },
   {
@@ -160,8 +172,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "composite",
+    "layers": [
+     {
+      "layer": "head",
+      "file": "head_bob.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "hair.png",
@@ -170,7 +187,8 @@
      0,
      512,
      512
-    ]
+    ],
+    "file": "t/base_hair_02.webp"
    }
   },
   {
@@ -189,8 +207,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "composite",
+    "layers": [
+     {
+      "layer": "head",
+      "file": "head_buns.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "hair.png",
@@ -199,7 +222,8 @@
      0,
      512,
      512
-    ]
+    ],
+    "file": "t/base_hair_03.webp"
    }
   },
   {
@@ -218,8 +242,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "composite",
+    "layers": [
+     {
+      "layer": "head",
+      "file": "head_waves.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "hair.png",
@@ -228,7 +257,8 @@
      512,
      512,
      512
-    ]
+    ],
+    "file": "t/base_hair_04.webp"
    }
   },
   {
@@ -247,8 +277,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "composite",
+    "layers": [
+     {
+      "layer": "head",
+      "file": "head_curls.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "hair.png",
@@ -257,7 +292,8 @@
      512,
      512,
      512
-    ]
+    ],
+    "file": "t/base_hair_05.webp"
    }
   },
   {
@@ -276,8 +312,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "composite",
+    "layers": [
+     {
+      "layer": "head",
+      "file": "head_part.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "hair.png",
@@ -286,7 +327,8 @@
      512,
      512,
      512
-    ]
+    ],
+    "file": "t/base_hair_06.webp"
    }
   },
   {
@@ -345,8 +387,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "shirt_base_shirt_01.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shirt.png",
@@ -355,7 +402,8 @@
      0,
      512,
      512
-    ]
+    ],
+    "file": "t/base_shirt_01.webp"
    }
   },
   {
@@ -374,8 +422,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "shirt_base_shirt_02.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shirt.png",
@@ -384,7 +437,8 @@
      0,
      512,
      512
-    ]
+    ],
+    "file": "t/base_shirt_02.webp"
    }
   },
   {
@@ -403,8 +457,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "shirt_base_shirt_03.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shirt.png",
@@ -413,7 +472,8 @@
      0,
      512,
      512
-    ]
+    ],
+    "file": "t/base_shirt_03.webp"
    }
   },
   {
@@ -432,8 +492,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "shirt_base_shirt_04.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shirt.png",
@@ -442,7 +507,8 @@
      512,
      512,
      512
-    ]
+    ],
+    "file": "t/base_shirt_04.webp"
    }
   },
   {
@@ -461,8 +527,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "shirt_base_shirt_05.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shirt.png",
@@ -471,7 +542,8 @@
      512,
      512,
      512
-    ]
+    ],
+    "file": "t/base_shirt_05.webp"
    }
   },
   {
@@ -490,8 +562,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "shirt_base_shirt_06.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shirt.png",
@@ -500,7 +577,8 @@
      512,
      512,
      512
-    ]
+    ],
+    "file": "t/base_shirt_06.webp"
    }
   },
   {
@@ -519,8 +597,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "bottom_base_bottom_01.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "bottom.png",
@@ -529,7 +612,8 @@
      0,
      512,
      512
-    ]
+    ],
+    "file": "t/base_bottom_01.webp"
    }
   },
   {
@@ -548,8 +632,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "bottom_base_bottom_02.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "bottom.png",
@@ -558,7 +647,8 @@
      0,
      512,
      512
-    ]
+    ],
+    "file": "t/base_bottom_02.webp"
    }
   },
   {
@@ -577,8 +667,25 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "bottom_base_bottom_03.png"
+     }
+    ],
+    "variants": [
+     {
+      "ifShoe": [
+       "winter27_45_01",
+       "base_shoe_05",
+       "winter27_45_02",
+       "feet_hiker",
+       "feet_court"
+      ],
+      "file": "bottom_base_bottom_03_boot.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "bottom.png",
@@ -587,8 +694,10 @@
      0,
      512,
      512
-    ]
-   }
+    ],
+    "file": "t/base_bottom_03.webp"
+   },
+   "longPants": true
   },
   {
    "id": "base_bottom_04",
@@ -606,8 +715,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "bottom_base_bottom_04.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "bottom.png",
@@ -616,7 +730,8 @@
      512,
      512,
      512
-    ]
+    ],
+    "file": "t/base_bottom_04.webp"
    }
   },
   {
@@ -635,8 +750,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "bottom_base_bottom_05.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "bottom.png",
@@ -645,7 +765,8 @@
      512,
      512,
      512
-    ]
+    ],
+    "file": "t/base_bottom_05.webp"
    }
   },
   {
@@ -664,8 +785,31 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "bottom_base_bottom_06.png"
+     }
+    ],
+    "variants": [
+     {
+      "ifShoe": [
+       "base_shoe_05",
+       "winter27_45_02",
+       "feet_court"
+      ],
+      "file": "bottom_base_bottom_06_high.png"
+     },
+     {
+      "ifShoe": [
+       "winter27_45_01",
+       "feet_hiker"
+      ],
+      "file": "bottom_base_bottom_06_boot.png"
+     }
+    ],
+    "variantNote": "feet_court and feet_hiker pairings were chosen after a visual check (the designer listed only base_shoe_05, winter27_45_01 and winter27_45_02)"
    },
    "thumbnail": {
     "sheet": "bottom.png",
@@ -674,8 +818,10 @@
      512,
      512,
      512
-    ]
-   }
+    ],
+    "file": "t/base_bottom_06.webp"
+   },
+   "longPants": true
   },
   {
    "id": "base_shoe_01",
@@ -693,8 +839,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "shoe_base_shoe_01.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shoe.png",
@@ -703,8 +854,10 @@
      0,
      512,
      512
-    ]
-   }
+    ],
+    "file": "t/base_shoe_01.webp"
+   },
+   "drawOver": "none"
   },
   {
    "id": "base_shoe_02",
@@ -722,8 +875,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "shoe_base_shoe_02.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shoe.png",
@@ -732,8 +890,10 @@
      0,
      512,
      512
-    ]
-   }
+    ],
+    "file": "t/base_shoe_02.webp"
+   },
+   "drawOver": "none"
   },
   {
    "id": "base_shoe_03",
@@ -751,8 +911,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "shoe_base_shoe_03.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shoe.png",
@@ -761,8 +926,10 @@
      0,
      512,
      512
-    ]
-   }
+    ],
+    "file": "t/base_shoe_03.webp"
+   },
+   "drawOver": "none"
   },
   {
    "id": "base_shoe_04",
@@ -780,8 +947,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "shoe_base_shoe_04.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shoe.png",
@@ -790,8 +962,10 @@
      512,
      512,
      512
-    ]
-   }
+    ],
+    "file": "t/base_shoe_04.webp"
+   },
+   "drawOver": "none"
   },
   {
    "id": "base_shoe_05",
@@ -809,8 +983,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "shoe_base_shoe_05.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shoe.png",
@@ -819,8 +998,10 @@
      512,
      512,
      512
-    ]
-   }
+    ],
+    "file": "t/base_shoe_05.webp"
+   },
+   "drawOver": "bottom"
   },
   {
    "id": "base_shoe_06",
@@ -838,8 +1019,13 @@
     512
    ],
    "wearable": {
-    "status": "pending",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "shoe_base_shoe_06.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "shoe.png",
@@ -848,8 +1034,10 @@
      512,
      512,
      512
-    ]
-   }
+    ],
+    "file": "t/base_shoe_06.webp"
+   },
+   "drawOver": "none"
   },
   {
    "id": "pet_puppy",
@@ -873,7 +1061,8 @@
      0,
      488,
      488
-    ]
+    ],
+    "file": "t/pet_puppy.webp"
    }
   },
   {
@@ -898,7 +1087,8 @@
      0,
      488,
      488
-    ]
+    ],
+    "file": "t/pet_kitten.webp"
    }
   },
   {
@@ -923,7 +1113,8 @@
      0,
      488,
      488
-    ]
+    ],
+    "file": "t/pet_turtle.webp"
    }
   },
   {
@@ -948,7 +1139,8 @@
      488,
      512,
      512
-    ]
+    ],
+    "file": "t/pet_bunny.webp"
    }
   },
   {
@@ -973,7 +1165,8 @@
      488,
      512,
      512
-    ]
+    ],
+    "file": "t/pet_parrot.webp"
    }
   }
  ]

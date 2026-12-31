@@ -1,69 +1,116 @@
-/* Littleones QT character layer planner (alpha.6 structure; NOT wired into the app yet).
-   Pure functions, no DOM: given what the child wears and the catalog, return the ordered list of full-canvas
-   (1024x2048, transparent PNG) layers to stack. The app will draw them with <img>/canvas at the same size and position,
-   so nothing here computes coordinates: every layer is painted on the same canvas by the designer.
-   Nothing in the live app imports this file. It starts being used only when the wearable resources arrive. */
+/* Littleones QT character layer planner (alpha.6). Pure functions, no DOM.
+   Given what the child wears and the catalog, return the ordered list of full-canvas layers (1024x2048 source, same origin and
+   same scale for every file, never trimmed) to stack. The app only stacks images; no coordinates are computed here.
+   Used by the admin preview only. The live avatar is still the old drawn one, which stays as the fallback. */
 export const CANVAS = { w: 1024, h: 2048 };
 
-/* back -> front. "shoeOver" is the same shoe file drawn after the bottom (boots over long pants). */
-export const ORDER = ['shadow', 'hairBack', 'body', 'shoe', 'bottom', 'shoeOver', 'shirt', 'handsFront', 'hairFront', 'hat', 'accessory'];
+/* back -> front (reference render order of DesignPack04; the face-including head goes after the shirt so clothes never cover it) */
+export const ORDER = ['shadow', 'bagBack', 'hairBack', 'body', 'shoe', 'bottom', 'shoeOver', 'shirt', 'handsFront', 'bag', 'watch', 'glove', 'head', 'hairFront', 'earmuffs', 'hat', 'scarf'];
 
-/* catalog slot -> what it paints. Slots that the catalog already knows (see catalog/check.mjs SLOTS). */
-const SLOT_LAYER = { shirt: 'shirt', bottom: 'bottom', shoe: 'shoe', hat: 'hat', accessory: 'accessory' };
+/* layer names allowed in item.wearable.layers[].layer (catalog/check.mjs uses the same list) */
+export const WEARABLE_LAYERS = ['hairBack', 'hairFront', 'hairFrontUnderHat', 'head', 'body', 'shoe', 'bottom', 'shirt', 'handsFront', 'hat', 'scarf', 'earmuffs', 'glove', 'bag', 'bagBack', 'watch', 'accessory'];
 
-/* Layer names allowed inside item.wearable.layers[].layer (check.mjs uses the same list). */
-export const WEARABLE_LAYERS = ['hairBack', 'hairFront', 'hairFrontUnderHat', 'body', 'shoe', 'bottom', 'shirt', 'handsFront', 'hat', 'accessory'];
+/* outfit keys. "accessory" is the legacy single slot: an item there is routed by its kind (scarf / earmuffs / bag). */
+export const OUTFIT_KEYS = ['skin', 'hair', 'hairColor', 'shirt', 'bottom', 'set', 'shoe', 'hat', 'earmuffs', 'scarf', 'glove', 'watch', 'bag', 'accessory'];
+const ACC_KINDS = ['scarf', 'earmuffs', 'bag', 'glove', 'watch'];
+/* only one of each pair may be worn */
+export const EXCLUSIVE = [['hat', 'earmuffs'], ['glove', 'watch']];
 
-const ready = it => it && it.wearable && it.wearable.status === 'ready' && Array.isArray(it.wearable.layers) && it.wearable.layers.length > 0;
+const ready = it => !!(it && it.wearable && it.wearable.status === 'ready' && Array.isArray(it.wearable.layers) && it.wearable.layers.length);
+const composite = it => !!(it && it.wearable && it.wearable.status === 'composite' && Array.isArray(it.wearable.layers) && it.wearable.layers.length);
+const both = it => !!it && ['shirt', 'bottom'].every(sl => (it.occupies || it.slots || []).indexOf(sl) >= 0);
 
-/* outfit: { skin, hair, hairColor, shirt, bottom, shoe, hat, accessory }  (item ids, any may be empty)
-   catalog: Map id -> item. Returns { layers:[{layer,file,tint?}], missing:[id], thumbsOnly:[id] } */
-export function plan(outfit, catalog) {
+/* which outfit key an item belongs in */
+export function keyOf(it) {
+  if (!it) return null;
+  if (both(it)) return 'set';
+  if (it.kind && ACC_KINDS.indexOf(it.kind) >= 0) return it.kind;
+  const s = (it.slots || [])[0];
+  return s === 'accessory' ? null : s || null;
+}
+
+/* wear / take off one item. Returns a new outfit. Dresses and sets live in outfit.set, so taking one off brings back the shirt and
+   bottom that were chosen before (they were never removed). Exclusive pairs: wearing one takes off the other. */
+export function wear(outfit, id, catalog) {
+  const o = Object.assign({}, outfit), it = catalog.get(id), k = keyOf(it);
+  if (!k) return o;
+  if (o[k] === id) { if (k !== 'skin' && k !== 'hair') delete o[k]; return o; }
+  o[k] = id;
+  EXCLUSIVE.forEach(p => { const i = p.indexOf(k); if (i >= 0) delete o[p[1 - i]]; });
+  return o;
+}
+
+/* outfit: item ids by key (see OUTFIT_KEYS); catalog: Map id -> item.
+   opts.preview: allow composite (face-including) heads. Without it a composite head is not drawn and the result is not ok.
+   Returns { layers:[{layer,file}], ok, previewOnly, missing:[], blocked:[], conflicts:[], warnings:[], thumbsOnly:[] }
+   ok === false means: do not show this as a finished look (use the old avatar as the fallback). */
+export function plan(outfit, catalog, opts) {
+  opts = opts || {};
+  const out = { layers: [], ok: true, previewOnly: false, missing: [], blocked: [], conflicts: [], warnings: [], thumbsOnly: [] };
   const get = id => (id && catalog.get(id)) || null;
-  const out = { layers: [], missing: [], thumbsOnly: [] };
+  const o = Object.assign({}, outfit);
+  if (o.accessory) { const a = get(o.accessory), k = keyOf(a); if (k && !o[k]) o[k] = o.accessory; else if (!k) out.warnings.push('accessory-without-kind:' + o.accessory); delete o.accessory; }
+  /* exclusive pairs: a wrong combination is reported, and the second item is not drawn */
+  EXCLUSIVE.forEach(p => { if (o[p[0]] && o[p[1]]) { out.conflicts.push(p[0] + '+' + p[1]); delete o[p[1]]; } });
+  /* a legacy dress stored in the shirt/bottom keys behaves like a set */
+  if (!o.set) [o.shirt, o.bottom].forEach(id => { if (both(get(id))) o.set = id; });
   const put = (layer, file, extra) => out.layers.push(Object.assign({ layer, file }, extra || {}));
-  const skin = get(outfit.skin), hair = get(outfit.hair), shirt = get(outfit.shirt), bottom = get(outfit.bottom), shoe = get(outfit.shoe), hat = get(outfit.hat), acc = get(outfit.accessory);
-
-  /* a dress (an item whose slots, or `occupies`, include both shirt and bottom, e.g. winter27_43_03) fills both slots, so the separate shirt and bottom are not drawn */
-  const both = it => it && ['shirt', 'bottom'].every(sl => (it.occupies || it.slots || []).indexOf(sl) >= 0);
-  const dress = [shirt, bottom].find(both) || null;
-
-  const layerOf = (it, name) => it.wearable.layers.filter(l => l.layer === name);
-  const use = (it, id, names) => {
-    if (!it) return;
-    if (!ready(it)) { out.thumbsOnly.push(id); return; }
-    names.forEach(n => layerOf(it, n).forEach(l => put(n, l.file, l.tint ? { tint: l.tint } : null)));
-  };
+  const layersOf = (it, name) => it.wearable.layers.filter(l => l.layer === name);
+  const need = (id, role) => { if (!id) return null; const it = get(id); if (!it) { out.missing.push(role + ':' + id); return null; } if (!ready(it)) { out.thumbsOnly.push(id); return null; } return it; };
+  const shoeId = o.shoe, shoe = get(shoeId);
 
   put('shadow', 'shadow.png');
-  if (hair) { if (ready(hair)) { layerOf(hair, 'hairBack').forEach(l => put('hairBack', l.file, { tint: outfit.hairColor || null })); } else out.thumbsOnly.push(outfit.hair); }
-  if (skin) { if (ready(skin)) layerOf(skin, 'body').forEach(l => put('body', l.file)); else out.missing.push(outfit.skin); } else out.missing.push('skin');
+  /* body (only the peach body exists; the other skins are reported, never faked) */
+  const skin = get(o.skin);
+  if (!skin) out.missing.push('skin');
+  else if (skin.previewBody) put('body', skin.previewBody);
+  else if (ready(skin)) layersOf(skin, 'body').forEach(l => put('body', l.file));
+  else out.missing.push('skin:' + o.skin);
 
+  /* shoes: sneakers go under long pants, boots / high-tops over them */
   if (shoe) {
-    if (!ready(shoe)) out.thumbsOnly.push(outfit.shoe);
-    else { const over = shoe.drawOver === 'bottom'; layerOf(shoe, 'shoe').forEach(l => put(over ? 'shoeOver' : 'shoe', l.file)); }
+    if (!ready(shoe)) out.thumbsOnly.push(shoeId);
+    else layersOf(shoe, 'shoe').forEach(l => put(shoe.drawOver === 'bottom' ? 'shoeOver' : 'shoe', l.file));
   }
-  if (dress) { use(dress, dress === shirt ? outfit.shirt : outfit.bottom, ['bottom', 'shirt']); }
-  else { use(bottom, outfit.bottom, ['bottom']); use(shirt, outfit.shirt, ['shirt']); }
-  if (shirt && ready(shirt)) layerOf(shirt, 'handsFront').forEach(l => put('handsFront', l.file)); /* hands/cuffs that must stay above the sleeve */
 
-  /* hair in front: with a hat, use the under-hat front hair (no crown volume) and let the hat decide */
-  if (hair && ready(hair)) {
-    const wantUnder = !!(hat && ready(hat));
-    const name = wantUnder && layerOf(hair, 'hairFrontUnderHat').length ? 'hairFrontUnderHat' : 'hairFront';
-    layerOf(hair, name).forEach(l => put('hairFront', l.file, { tint: outfit.hairColor || null }));
-    if (wantUnder && name === 'hairFront') out.missing.push(outfit.hair + ':hairFrontUnderHat');
+  /* shirt + bottom, or one set/dress that hides both */
+  if (o.set) { const s = need(o.set, 'set'); if (s) s.wearable.layers.forEach(l => put(l.layer === 'bottom' ? 'bottom' : 'shirt', l.file)); }
+  else {
+    const b = need(o.bottom, 'bottom');
+    if (b) { let file = null; (b.wearable.variants || []).some(v => { if ((v.ifShoe || []).indexOf(shoeId) >= 0) { file = v.file; return true; } return false; });
+      if (file) put('bottom', file, { variant: true }); else layersOf(b, 'bottom').forEach(l => put('bottom', l.file));
+      /* long pants under boots/high-tops without a matching cuff variant: the cuffs peek out beside the shoe (cosmetic, reported) */
+      if (!file && b.longPants && shoe && shoe.drawOver === 'bottom') out.warnings.push('cuff-peek:' + o.bottom + '+' + shoeId); }
+    const s = need(o.shirt, 'shirt');
+    if (s) { layersOf(s, 'shirt').forEach(l => put('shirt', l.file)); layersOf(s, 'handsFront').forEach(l => put('handsFront', l.file)); }
   }
-  use(hat, outfit.hat, ['hat']);
-  use(acc, outfit.accessory, ['accessory']);
 
-  out.layers.sort((a, b) => ORDER.indexOf(a.layer) - ORDER.indexOf(b.layer)); /* stable in modern engines: same-layer files keep their order */
+  /* hair */
+  const hair = get(o.hair), hat = get(o.hat);
+  if (hair) {
+    if (composite(hair)) {
+      if (opts.preview) { out.previewOnly = true; hair.wearable.layers.forEach(l => put('head', l.file)); /* never tinted: the face is part of the image */
+        if (hat) out.warnings.push('composite-head-with-hat:' + o.hair); }
+      else out.blocked.push('composite-head:' + o.hair);
+    } else if (ready(hair)) {
+      layersOf(hair, 'hairBack').forEach(l => put('hairBack', l.file, { tint: o.hairColor || null }));
+      const under = hat && layersOf(hair, 'hairFrontUnderHat').length ? 'hairFrontUnderHat' : 'hairFront';
+      if (hat && under === 'hairFront') out.blocked.push('no-under-hat-hair:' + o.hair); /* a wrong combination is not drawn and not called ok */
+      else layersOf(hair, under).forEach(l => put('hairFront', l.file, { tint: o.hairColor || null }));
+    } else out.thumbsOnly.push(o.hair);
+  } else out.missing.push('hair');
+
+  /* accessories: each one is its own slot */
+  ['bag', 'watch', 'glove', 'earmuffs', 'hat', 'scarf'].forEach(k => { const it = need(o[k], k); if (it) it.wearable.layers.forEach(l => put(l.layer === 'accessory' ? k : l.layer, l.file)); });
+
+  out.layers.sort((a, b) => ORDER.indexOf(a.layer) - ORDER.indexOf(b.layer)); /* stable: same-layer files keep their order */
+  out.ok = !out.missing.length && !out.blocked.length && !out.conflicts.length && !out.previewOnly && !out.thumbsOnly.length;
   return out;
 }
 
-/* what the wardrobe grid shows: always the item's own thumbnail (never the wearable layer) */
+/* what the wardrobe grid shows: the item's own thumbnail, never the wearable layer */
 export function thumbOf(item) {
   if (item.thumbnail) return item.thumbnail;
-  if (item.sheet) return { sheet: item.sheet, xywh: item.xywh }; /* released items: the existing sheet cell is the thumbnail */
+  if (item.sheet) return { sheet: item.sheet, xywh: item.xywh };
   return item.hex ? { hex: item.hex } : null;
 }

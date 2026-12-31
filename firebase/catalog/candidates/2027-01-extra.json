@@ -1,0 +1,616 @@
+{
+ "release": "2027-01-extra",
+ "candidate": true,
+ "description": "Release CANDIDATE: 28 new wearable items from DesignPack04. Reward/grant policy is NOT decided (grant:\"unset\"): nothing is given to anyone and nothing existing is changed. Not in ids.lock.json until approved.",
+ "items": [
+  {
+   "id": "bag_pack",
+   "ko": "백팩",
+   "en": "Backpack",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "unset",
+   "kind": "bag",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bagBack",
+      "file": "bag_pack_back.png"
+     },
+     {
+      "layer": "bag",
+      "file": "bag_pack.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/bag_pack.webp"
+   }
+  },
+  {
+   "id": "bag_sling",
+   "ko": "크로스백",
+   "en": "Crossbody bag",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "unset",
+   "kind": "bag",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bag",
+      "file": "bag_sling.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/bag_sling.webp"
+   }
+  },
+  {
+   "id": "feet_checks",
+   "ko": "체크 슬립온",
+   "en": "Checkered slip-ons",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "unset",
+   "drawOver": "none",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "feet_checks.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feet_checks.webp"
+   }
+  },
+  {
+   "id": "feet_cleats",
+   "ko": "하늘 운동화",
+   "en": "Sky trainers",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "unset",
+   "drawOver": "none",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "feet_cleats.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feet_cleats.webp"
+   }
+  },
+  {
+   "id": "feet_court",
+   "ko": "주황 농구화",
+   "en": "Orange high-tops",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "unset",
+   "drawOver": "bottom",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "feet_court.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feet_court.webp"
+   }
+  },
+  {
+   "id": "feet_hiker",
+   "ko": "방한 부츠",
+   "en": "Fur-lined boots",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "unset",
+   "drawOver": "bottom",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "feet_hiker.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feet_hiker.webp"
+   }
+  },
+  {
+   "id": "glove_mitten_01",
+   "ko": "분홍 벙어리장갑",
+   "en": "Pink mittens",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "unset",
+   "kind": "glove",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "glove",
+      "file": "glove_mitten_01.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/glove_mitten_01.webp"
+   }
+  },
+  {
+   "id": "glove_mitten_02",
+   "ko": "하늘 벙어리장갑",
+   "en": "Sky mittens",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "unset",
+   "kind": "glove",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "glove",
+      "file": "glove_mitten_02.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/glove_mitten_02.webp"
+   }
+  },
+  {
+   "id": "glove_mitten_03",
+   "ko": "크림 벙어리장갑",
+   "en": "Cream mittens",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "unset",
+   "kind": "glove",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "glove",
+      "file": "glove_mitten_03.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/glove_mitten_03.webp"
+   }
+  },
+  {
+   "id": "glove_navy",
+   "ko": "남색 장갑",
+   "en": "Navy gloves",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "unset",
+   "kind": "glove",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "glove",
+      "file": "glove_navy.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/glove_navy.webp"
+   }
+  },
+  {
+   "id": "hat_ball",
+   "ko": "야구 모자",
+   "en": "Ball cap",
+   "slots": [
+    "hat"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "hat",
+      "file": "hat_ball.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/hat_ball.webp"
+   }
+  },
+  {
+   "id": "hat_bucket",
+   "ko": "버킷햇",
+   "en": "Bucket hat",
+   "slots": [
+    "hat"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "hat",
+      "file": "hat_bucket.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/hat_bucket.webp"
+   }
+  },
+  {
+   "id": "hat_polar",
+   "ko": "곰 방한 모자",
+   "en": "Bear winter hat",
+   "slots": [
+    "hat"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "hat",
+      "file": "hat_polar.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/hat_polar.webp"
+   }
+  },
+  {
+   "id": "hat_reverse",
+   "ko": "거꾸로 모자",
+   "en": "Reverse cap",
+   "slots": [
+    "hat"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "hat",
+      "file": "hat_reverse.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/hat_reverse.webp"
+   }
+  },
+  {
+   "id": "pants_cargo",
+   "ko": "카고 반바지",
+   "en": "Cargo shorts",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "pants_cargo.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/pants_cargo.webp"
+   }
+  },
+  {
+   "id": "pants_denim",
+   "ko": "청바지",
+   "en": "Denim jeans",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "pants_denim.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/pants_denim.webp"
+   },
+   "longPants": true
+  },
+  {
+   "id": "pants_khaki",
+   "ko": "카키 바지",
+   "en": "Khaki pants",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "pants_khaki.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/pants_khaki.webp"
+   },
+   "longPants": true
+  },
+  {
+   "id": "pants_track",
+   "ko": "트랙 바지",
+   "en": "Track pants",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "pants_track.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/pants_track.webp"
+   },
+   "longPants": true
+  },
+  {
+   "id": "scarf_check",
+   "ko": "체크 목도리",
+   "en": "Check scarf",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "unset",
+   "kind": "scarf",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "scarf",
+      "file": "scarf_check.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/scarf_check.webp"
+   }
+  },
+  {
+   "id": "set_overalls",
+   "ko": "멜빵바지 세트",
+   "en": "Overalls set",
+   "slots": [
+    "shirt",
+    "bottom"
+   ],
+   "grant": "unset",
+   "kind": "set",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "set_overalls.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/set_overalls.webp"
+   }
+  },
+  {
+   "id": "top_baseball",
+   "ko": "야구 티셔츠",
+   "en": "Baseball tee",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "top_baseball.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/top_baseball.webp"
+   }
+  },
+  {
+   "id": "top_dino",
+   "ko": "공룡 티셔츠",
+   "en": "Dino tee",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "top_dino.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/top_dino.webp"
+   }
+  },
+  {
+   "id": "top_dinohood",
+   "ko": "공룡 후드",
+   "en": "Dino hoodie",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "top_dinohood.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/top_dinohood.webp"
+   }
+  },
+  {
+   "id": "top_hoodie",
+   "ko": "주황 후드",
+   "en": "Orange hoodie",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "top_hoodie.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/top_hoodie.webp"
+   }
+  },
+  {
+   "id": "top_polo",
+   "ko": "카라 티셔츠",
+   "en": "Polo shirt",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "top_polo.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/top_polo.webp"
+   }
+  },
+  {
+   "id": "top_sailor",
+   "ko": "줄무늬 티셔츠",
+   "en": "Striped tee",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "top_sailor.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/top_sailor.webp"
+   }
+  },
+  {
+   "id": "top_vest",
+   "ko": "패딩 조끼",
+   "en": "Puffer vest",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "unset",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "top_vest.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/top_vest.webp"
+   }
+  },
+  {
+   "id": "watch_sky",
+   "ko": "하늘 손목시계",
+   "en": "Sky wristwatch",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "unset",
+   "kind": "watch",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "watch",
+      "file": "watch_sky.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/watch_sky.webp"
+   }
+  }
+ ]
+}

@@ -31,7 +31,7 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"' }
 });
 fs.copyFileSync(path.join(root, 'config', env + '.js'), path.join(out, 'qt-config.js'));
-fs.writeFileSync(path.join(out, 'qt-env.js'), `window.QT_AUTH_MODE='firebase';window.QT_DESIGN=1;window.QT_BUILD=${JSON.stringify({ env, version: pkg.version, commit })};\n`);
+fs.writeFileSync(path.join(out, 'qt-env.js'), `window.QT_AUTH_MODE='firebase';window.QT_DESIGN=1;window.QT_CHARPREVIEW=${JSON.stringify(env !== 'production')};window.QT_BUILD=${JSON.stringify({ env, version: pkg.version, commit })};\n`);
 
 /* official font: Pretendard Variable, self-hosted (no font CDN) */
 fs.cpSync(path.join(root, 'web', 'fonts'), path.join(out, 'fonts'), { recursive: true });
@@ -46,6 +46,13 @@ fs.cpSync(path.join(dsrc, 'ui'), path.join(out, 'img', 'ui'), { recursive: true 
 for (const f of fs.readdirSync(path.join(dsrc, 'bg'))) fs.copyFileSync(path.join(dsrc, 'bg', f), path.join(out, 'img', f)); // same names as before
 for (const f of fs.readdirSync(path.join(dsrc, 'icons'))) fs.copyFileSync(path.join(dsrc, 'icons', f), path.join(out, f.replace(/^app-/, 'icon-'))); // icon-180/192/512.png
 fs.copyFileSync(path.join(root, 'web', 'qt-design.css'), path.join(out, 'qt-design.css'));
+/* official character pack (admin preview): lazy-loaded images + one merged catalog file. Nothing here is fetched until the preview opens. */
+fs.cpSync(path.join(root, 'web', 'character'), path.join(out, 'character'), { recursive: true });
+fs.rmSync(path.join(out, 'character', 'sizes.json'), { force: true });
+{ const cdir = path.join(root, 'catalog'), items = [];
+  for (const [sub, cand] of [['releases', false], ['candidates', true]]) for (const f of fs.readdirSync(path.join(cdir, sub)).filter(x => x.endsWith('.json')).sort())
+    for (const it of JSON.parse(fs.readFileSync(path.join(cdir, sub, f), 'utf8')).items) items.push(Object.assign({}, it, cand ? { candidate: true } : {}));
+  fs.writeFileSync(path.join(out, 'character', 'catalog.json'), JSON.stringify({ canvas: [1024, 2048], shipped: [640, 1280], items })); }
 let html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 html = html.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>\n?/, '');
 if (!html.includes('</head>')) throw new Error('index.html: </head> not found');
