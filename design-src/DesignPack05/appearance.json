@@ -1,0 +1,204 @@
+[
+  {
+    "id": "base_skin_01",
+    "ko": "피치",
+    "en": "Peach",
+    "wearable": {
+      "status": "ready",
+      "layers": [
+        {
+          "layer": "body",
+          "file": "body_base_skin_01.png"
+        }
+      ]
+    }
+  },
+  {
+    "id": "base_skin_02",
+    "ko": "허니",
+    "en": "Honey",
+    "wearable": {
+      "status": "ready",
+      "layers": [
+        {
+          "layer": "body",
+          "file": "body_base_skin_02.png"
+        }
+      ]
+    }
+  },
+  {
+    "id": "base_skin_03",
+    "ko": "브라운",
+    "en": "Brown",
+    "wearable": {
+      "status": "ready",
+      "layers": [
+        {
+          "layer": "body",
+          "file": "body_base_skin_03.png"
+        }
+      ]
+    }
+  },
+  {
+    "id": "base_hair_01",
+    "ko": "양갈래",
+    "en": "Pigtails",
+    "wearable": {
+      "status": "ready",
+      "layers": [
+        {
+          "layer": "hairBack",
+          "file": "hair_back_base_hair_01.png"
+        },
+        {
+          "layer": "hairFront",
+          "file": "hair_front_base_hair_01.png"
+        },
+        {
+          "layer": "hairFrontUnderHat",
+          "file": "hair_underhat_base_hair_01.png"
+        }
+      ]
+    }
+  },
+  {
+    "id": "base_hair_02",
+    "ko": "단발",
+    "en": "Bob",
+    "wearable": {
+      "status": "ready",
+      "layers": [
+        {
+          "layer": "hairBack",
+          "file": "hair_back_base_hair_02.png"
+        },
+        {
+          "layer": "hairFront",
+          "file": "hair_front_base_hair_02.png"
+        },
+        {
+          "layer": "hairFrontUnderHat",
+          "file": "hair_underhat_base_hair_02.png"
+        }
+      ]
+    }
+  },
+  {
+    "id": "base_hair_03",
+    "ko": "두 갈래 번",
+    "en": "Twin buns",
+    "wearable": {
+      "status": "ready",
+      "layers": [
+        {
+          "layer": "hairBack",
+          "file": "hair_back_base_hair_03.png"
+        },
+        {
+          "layer": "hairFront",
+          "file": "hair_front_base_hair_03.png"
+        },
+        {
+          "layer": "hairFrontUnderHat",
+          "file": "hair_underhat_base_hair_03.png"
+        }
+      ]
+    }
+  },
+  {
+    "id": "base_hair_04",
+    "ko": "웨이브",
+    "en": "Waves",
+    "wearable": {
+      "status": "ready",
+      "layers": [
+        {
+          "layer": "hairBack",
+          "file": "hair_back_base_hair_04.png"
+        },
+        {
+          "layer": "hairFront",
+          "file": "hair_front_base_hair_04.png"
+        },
+        {
+          "layer": "hairFrontUnderHat",
+          "file": "hair_underhat_base_hair_04.png"
+        }
+      ]
+    }
+  },
+  {
+    "id": "base_hair_05",
+    "ko": "곱슬",
+    "en": "Curls",
+    "wearable": {
+      "status": "ready",
+      "layers": [
+        {
+          "layer": "hairBack",
+          "file": "hair_back_base_hair_05.png"
+        },
+        {
+          "layer": "hairFront",
+          "file": "hair_front_base_hair_05.png"
+        },
+        {
+          "layer": "hairFrontUnderHat",
+          "file": "hair_underhat_base_hair_05.png"
+        }
+      ]
+    }
+  },
+  {
+    "id": "base_hair_06",
+    "ko": "가르마",
+    "en": "Side part",
+    "wearable": {
+      "status": "ready",
+      "layers": [
+        {
+          "layer": "hairBack",
+          "file": "hair_back_base_hair_06.png"
+        },
+        {
+          "layer": "hairFront",
+          "file": "hair_front_base_hair_06.png"
+        },
+        {
+          "layer": "hairFrontUnderHat",
+          "file": "hair_underhat_base_hair_06.png"
+        }
+      ]
+    }
+  },
+  {
+    "id": "base_hairColor_01",
+    "ko": "검정",
+    "en": "Black",
+    "hex": "#27232a",
+    "tintIndex": 0
+  },
+  {
+    "id": "base_hairColor_02",
+    "ko": "진한 갈색",
+    "en": "Espresso",
+    "hex": "#52342d",
+    "tintIndex": 1
+  },
+  {
+    "id": "base_hairColor_03",
+    "ko": "밤색",
+    "en": "Chestnut",
+    "hex": "#98502d",
+    "tintIndex": 2
+  },
+  {
+    "id": "base_hairColor_04",
+    "ko": "꿀빛",
+    "en": "Honey gold",
+    "hex": "#dba358",
+    "tintIndex": 3
+  }
+]

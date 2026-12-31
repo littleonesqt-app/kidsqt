@@ -1,0 +1,23 @@
+{
+  "shoes": {
+    "feet_court": "high",
+    "feet_hiker": "boot",
+    "shoe_base_shoe_05": "high",
+    "shoe_winter27_45_01": "boot",
+    "shoe_winter27_45_02": "high"
+  },
+  "map": {
+    "pants_denim": {
+      "boot": "pants_denim_boot.png",
+      "high": "pants_denim_high.png"
+    },
+    "pants_khaki": {
+      "boot": "pants_khaki_boot.png",
+      "high": "pants_khaki_high.png"
+    },
+    "pants_track": {
+      "boot": "pants_track_boot.png",
+      "high": "pants_track_high.png"
+    }
+  }
+}
