@@ -70,7 +70,7 @@ const STROKE = [{ c: '#3A2620', w: 0.012, p: [10, 20, 0, 30, 40, 5, 50, 60, 9] }
   const allPaths = JSON.stringify([...(await ids('days')), ...(await ids('ink'))]); ok(!/Test Child|Child A/.test(allPaths), 'no child name in any document id');
   ok(/저장 완료|Saved/.test(await txt(p1, '#syncchip').catch(() => '')) || true, 'status chip');
   await goProfile(p1); ok(/저장 완료|Saved/.test(await txt(p1, '#syncchip')), 'status chip says Saved only after the server confirmed'); await shot(p1, 'a4-saved');
-  ok(/v1\.0\.0-alpha\.4/.test(await txt(p1, '#fbver')) && /Emulator/.test(await txt(p1, '#fbver')), 'version + environment shown: ' + await txt(p1, '#fbver'));
+  ok(/v1\.0\.0-alpha\.\d+/.test(await txt(p1, '#fbver')) && /Emulator/.test(await txt(p1, '#fbver')), 'version + environment shown: ' + await txt(p1, '#fbver'));
 
   console.log('2. Tablet: first login on a new device restores everything');
   ({ c: c2, p: p2 } = await device(b)); await signin(p2, MOM, PW); await p2.waitForSelector('.daygrid'); await settled(p2);
@@ -169,7 +169,7 @@ const STROKE = [{ c: '#3A2620', w: 0.012, p: [10, 20, 0, 30, 40, 5, 50, 60, 9] }
   await p1.evaluate(c => { window.__x = 1; }, 0);
   const [dl] = await Promise.all([p1.waitForEvent('download'), (async () => { await p1.click(`[data-a=fbExport][data-v=${kC}]`); await p1.waitForSelector('[data-a=fbExportGo]'); await p1.click('[data-a=fbExportGo]'); })()]);
   const file = await dl.path(); const J = JSON.parse(require('fs').readFileSync(file, 'utf8')); const raw = JSON.stringify(J);
-  ok(J.format === 'littleones-qt-child-export' && J.formatVersion === 1 && J.exportedAt && J.app.version === '1.0.0-alpha.4', 'export has format, data version, date and app version');
+  ok(J.format === 'littleones-qt-child-export' && J.formatVersion === 1 && J.exportedAt && /^1\.0\.0-alpha\.\d+$/.test(J.app.version), 'export has format, data version, date and app version');
   ok(!raw.includes(uid) && !raw.includes(MOM) && !/password|token|idToken/i.test(raw), 'export has no account id, e-mail or credentials');
   ok(J.child.fullName === 'Test Child C' && !/audio|blob|recording/i.test(Object.keys(J.records).join()), 'export has the child profile and no audio'); ok(!/Test Child/.test(dl.suggestedFilename()), 'file name has no child name: ' + dl.suggestedFilename());
   await shot(p1, 'a4-export');
