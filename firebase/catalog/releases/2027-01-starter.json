@@ -1,0 +1,584 @@
+{
+ "release": "2027-01-starter",
+ "description": "Official starter set (skin, hair, hair color, shirt, bottom, shoe) and the five pets. Source: LittleonesQT-Starter-Winter-2027 (catalog.json).",
+ "sheetSizes": {
+  "tones": [
+   1536,
+   1024
+  ],
+  "shirt": [
+   1536,
+   1024
+  ],
+  "pet": [
+   1536,
+   1024
+  ],
+  "hair": [
+   1536,
+   1024
+  ],
+  "shoe": [
+   1536,
+   1024
+  ],
+  "bottom": [
+   1536,
+   1024
+  ]
+ },
+ "items": [
+  {
+   "id": "base_skin_01",
+   "ko": "피치",
+   "en": "Peach",
+   "slots": [
+    "skin"
+   ],
+   "grant": "starter",
+   "sheet": "tones.png",
+   "xywh": [
+    0,
+    0,
+    512,
+    1024
+   ]
+  },
+  {
+   "id": "base_skin_02",
+   "ko": "허니",
+   "en": "Honey",
+   "slots": [
+    "skin"
+   ],
+   "grant": "starter",
+   "sheet": "tones.png",
+   "xywh": [
+    512,
+    0,
+    512,
+    1024
+   ]
+  },
+  {
+   "id": "base_skin_03",
+   "ko": "브라운",
+   "en": "Brown",
+   "slots": [
+    "skin"
+   ],
+   "grant": "starter",
+   "sheet": "tones.png",
+   "xywh": [
+    1024,
+    0,
+    512,
+    1024
+   ]
+  },
+  {
+   "id": "base_hair_01",
+   "ko": "양갈래",
+   "en": "Pigtails",
+   "slots": [
+    "hair"
+   ],
+   "grant": "starter",
+   "sheet": "hair.png",
+   "xywh": [
+    0,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_hair_02",
+   "ko": "단발",
+   "en": "Bob",
+   "slots": [
+    "hair"
+   ],
+   "grant": "starter",
+   "sheet": "hair.png",
+   "xywh": [
+    512,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_hair_03",
+   "ko": "두 갈래 번",
+   "en": "Twin buns",
+   "slots": [
+    "hair"
+   ],
+   "grant": "starter",
+   "sheet": "hair.png",
+   "xywh": [
+    1024,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_hair_04",
+   "ko": "웨이브",
+   "en": "Waves",
+   "slots": [
+    "hair"
+   ],
+   "grant": "starter",
+   "sheet": "hair.png",
+   "xywh": [
+    0,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_hair_05",
+   "ko": "곱슬",
+   "en": "Curls",
+   "slots": [
+    "hair"
+   ],
+   "grant": "starter",
+   "sheet": "hair.png",
+   "xywh": [
+    512,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_hair_06",
+   "ko": "가르마",
+   "en": "Side part",
+   "slots": [
+    "hair"
+   ],
+   "grant": "starter",
+   "sheet": "hair.png",
+   "xywh": [
+    1024,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_hairColor_01",
+   "ko": "검정",
+   "en": "Black",
+   "slots": [
+    "hairColor"
+   ],
+   "grant": "starter",
+   "hex": "#27232a"
+  },
+  {
+   "id": "base_hairColor_02",
+   "ko": "진한 갈색",
+   "en": "Espresso",
+   "slots": [
+    "hairColor"
+   ],
+   "grant": "starter",
+   "hex": "#52342d"
+  },
+  {
+   "id": "base_hairColor_03",
+   "ko": "밤색",
+   "en": "Chestnut",
+   "slots": [
+    "hairColor"
+   ],
+   "grant": "starter",
+   "hex": "#98502d"
+  },
+  {
+   "id": "base_hairColor_04",
+   "ko": "꿀빛",
+   "en": "Honey gold",
+   "slots": [
+    "hairColor"
+   ],
+   "grant": "starter",
+   "hex": "#dba358"
+  },
+  {
+   "id": "base_shirt_01",
+   "ko": "하늘",
+   "en": "Sky",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "starter",
+   "sheet": "shirt.png",
+   "xywh": [
+    0,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_shirt_02",
+   "ko": "복숭아",
+   "en": "Peach",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "starter",
+   "sheet": "shirt.png",
+   "xywh": [
+    512,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_shirt_03",
+   "ko": "민트",
+   "en": "Mint",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "starter",
+   "sheet": "shirt.png",
+   "xywh": [
+    1024,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_shirt_04",
+   "ko": "노랑",
+   "en": "Butter",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "starter",
+   "sheet": "shirt.png",
+   "xywh": [
+    0,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_shirt_05",
+   "ko": "라벤더",
+   "en": "Lavender",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "starter",
+   "sheet": "shirt.png",
+   "xywh": [
+    512,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_shirt_06",
+   "ko": "아이보리",
+   "en": "Ivory",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "starter",
+   "sheet": "shirt.png",
+   "xywh": [
+    1024,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_bottom_01",
+   "ko": "청반바지",
+   "en": "Denim shorts",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "starter",
+   "sheet": "bottom.png",
+   "xywh": [
+    0,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_bottom_02",
+   "ko": "주름치마",
+   "en": "Pleated skirt",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "starter",
+   "sheet": "bottom.png",
+   "xywh": [
+    512,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_bottom_03",
+   "ko": "민트 조거",
+   "en": "Mint joggers",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "starter",
+   "sheet": "bottom.png",
+   "xywh": [
+    1024,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_bottom_04",
+   "ko": "버터 반바지",
+   "en": "Butter shorts",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "starter",
+   "sheet": "bottom.png",
+   "xywh": [
+    0,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_bottom_05",
+   "ko": "꽃치마",
+   "en": "Daisy skirt",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "starter",
+   "sheet": "bottom.png",
+   "xywh": [
+    512,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_bottom_06",
+   "ko": "긴 청바지",
+   "en": "Jeans",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "starter",
+   "sheet": "bottom.png",
+   "xywh": [
+    1024,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_shoe_01",
+   "ko": "하늘 운동화",
+   "en": "Sky sneakers",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "starter",
+   "sheet": "shoe.png",
+   "xywh": [
+    0,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_shoe_02",
+   "ko": "리본 구두",
+   "en": "Mary Janes",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "starter",
+   "sheet": "shoe.png",
+   "xywh": [
+    512,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_shoe_03",
+   "ko": "민트 운동화",
+   "en": "Mint sneakers",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "starter",
+   "sheet": "shoe.png",
+   "xywh": [
+    1024,
+    0,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_shoe_04",
+   "ko": "햇살 슬립온",
+   "en": "Sun slip-ons",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "starter",
+   "sheet": "shoe.png",
+   "xywh": [
+    0,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_shoe_05",
+   "ko": "별 하이탑",
+   "en": "Star high-tops",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "starter",
+   "sheet": "shoe.png",
+   "xywh": [
+    512,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "base_shoe_06",
+   "ko": "밤색 로퍼",
+   "en": "Loafers",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "starter",
+   "sheet": "shoe.png",
+   "xywh": [
+    1024,
+    512,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "pet_puppy",
+   "ko": "강아지",
+   "en": "Puppy",
+   "slots": [
+    "pet"
+   ],
+   "grant": "one_pet",
+   "sheet": "pet.png",
+   "xywh": [
+    62,
+    0,
+    488,
+    488
+   ]
+  },
+  {
+   "id": "pet_kitten",
+   "ko": "고양이",
+   "en": "Kitten",
+   "slots": [
+    "pet"
+   ],
+   "grant": "one_pet",
+   "sheet": "pet.png",
+   "xywh": [
+    534,
+    0,
+    488,
+    488
+   ]
+  },
+  {
+   "id": "pet_turtle",
+   "ko": "거북이",
+   "en": "Turtle",
+   "slots": [
+    "pet"
+   ],
+   "grant": "one_pet",
+   "sheet": "pet.png",
+   "xywh": [
+    990,
+    0,
+    488,
+    488
+   ]
+  },
+  {
+   "id": "pet_bunny",
+   "ko": "토끼",
+   "en": "Bunny",
+   "slots": [
+    "pet"
+   ],
+   "grant": "one_pet",
+   "sheet": "pet.png",
+   "xywh": [
+    250,
+    488,
+    512,
+    512
+   ]
+  },
+  {
+   "id": "pet_parrot",
+   "ko": "앵무새",
+   "en": "Parrot",
+   "slots": [
+    "pet"
+   ],
+   "grant": "one_pet",
+   "sheet": "pet.png",
+   "xywh": [
+    750,
+    488,
+    512,
+    512
+   ]
+  }
+ ]
+}

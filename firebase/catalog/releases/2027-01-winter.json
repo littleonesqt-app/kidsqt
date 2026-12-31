@@ -1,0 +1,217 @@
+{
+ "release": "2027-01-winter",
+ "description": "January 2027 winter items (weekly gifts of #42-#45). Source: LittleonesQT-Starter-Winter-2027 (catalog.json).",
+ "sheetSizes": {
+  "winter": [
+   1086,
+   1448
+  ]
+ },
+ "items": [
+  {
+   "id": "winter27_42_01",
+   "ko": "토끼 털모자",
+   "en": "Bunny hat",
+   "slots": [
+    "hat"
+   ],
+   "grant": "week_42",
+   "friday": "2027-01-08",
+   "sheet": "winter.png",
+   "xywh": [
+    0,
+    0,
+    365,
+    390
+   ]
+  },
+  {
+   "id": "winter27_42_02",
+   "ko": "곰돌이 털모자",
+   "en": "Bear hat",
+   "slots": [
+    "hat"
+   ],
+   "grant": "week_42",
+   "friday": "2027-01-08",
+   "sheet": "winter.png",
+   "xywh": [
+    365,
+    0,
+    353,
+    390
+   ]
+  },
+  {
+   "id": "winter27_42_03",
+   "ko": "방울 비니",
+   "en": "Pom beanie",
+   "slots": [
+    "hat"
+   ],
+   "grant": "week_42",
+   "friday": "2027-01-08",
+   "sheet": "winter.png",
+   "xywh": [
+    718,
+    0,
+    368,
+    390
+   ]
+  },
+  {
+   "id": "winter27_43_01",
+   "ko": "눈꽃 니트",
+   "en": "Snowflake knit",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "week_43",
+   "friday": "2027-01-15",
+   "sheet": "winter.png",
+   "xywh": [
+    0,
+    390,
+    365,
+    360
+   ]
+  },
+  {
+   "id": "winter27_43_02",
+   "ko": "곰돌이 후드티",
+   "en": "Bear hoodie",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "week_43",
+   "friday": "2027-01-15",
+   "sheet": "winter.png",
+   "xywh": [
+    365,
+    390,
+    353,
+    360
+   ]
+  },
+  {
+   "id": "winter27_43_03",
+   "ko": "니트 원피스",
+   "en": "Knit dress",
+   "slots": [
+    "shirt",
+    "bottom"
+   ],
+   "grant": "week_43",
+   "friday": "2027-01-15",
+   "sheet": "winter.png",
+   "xywh": [
+    718,
+    390,
+    368,
+    360
+   ]
+  },
+  {
+   "id": "winter27_44_01",
+   "ko": "줄무늬 목도리",
+   "en": "Striped scarf",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "week_44",
+   "friday": "2027-01-22",
+   "sheet": "winter.png",
+   "xywh": [
+    0,
+    750,
+    365,
+    360
+   ]
+  },
+  {
+   "id": "winter27_44_02",
+   "ko": "양털 귀마개",
+   "en": "Earmuffs",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "week_44",
+   "friday": "2027-01-22",
+   "sheet": "winter.png",
+   "xywh": [
+    365,
+    750,
+    353,
+    360
+   ]
+  },
+  {
+   "id": "winter27_44_03",
+   "ko": "구름 털가방",
+   "en": "Cloud bag",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "week_44",
+   "friday": "2027-01-22",
+   "sheet": "winter.png",
+   "xywh": [
+    718,
+    750,
+    368,
+    360
+   ]
+  },
+  {
+   "id": "winter27_45_01",
+   "ko": "겨울 부츠",
+   "en": "Winter boots",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "week_45",
+   "friday": "2027-01-29",
+   "sheet": "winter.png",
+   "xywh": [
+    0,
+    1110,
+    365,
+    338
+   ]
+  },
+  {
+   "id": "winter27_45_02",
+   "ko": "눈꽃 장화",
+   "en": "Snow boots",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "week_45",
+   "friday": "2027-01-29",
+   "sheet": "winter.png",
+   "xywh": [
+    365,
+    1110,
+    353,
+    338
+   ]
+  },
+  {
+   "id": "winter27_45_03",
+   "ko": "리본 운동화",
+   "en": "Bow sneakers",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "week_45",
+   "friday": "2027-01-29",
+   "sheet": "winter.png",
+   "xywh": [
+    718,
+    1110,
+    368,
+    338
+   ]
+  }
+ ]
+}
