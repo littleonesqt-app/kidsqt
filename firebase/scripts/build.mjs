@@ -31,7 +31,7 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"' }
 });
 fs.copyFileSync(path.join(root, 'config', env + '.js'), path.join(out, 'qt-config.js'));
-fs.writeFileSync(path.join(out, 'qt-env.js'), `window.QT_AUTH_MODE='firebase';window.QT_BUILD=${JSON.stringify({ env, version: pkg.version, commit })};\n`);
+fs.writeFileSync(path.join(out, 'qt-env.js'), `window.QT_AUTH_MODE='firebase';window.QT_DESIGN=1;window.QT_BUILD=${JSON.stringify({ env, version: pkg.version, commit })};\n`);
 
 /* official font: Pretendard Variable, self-hosted (no font CDN) */
 fs.cpSync(path.join(root, 'web', 'fonts'), path.join(out, 'fonts'), { recursive: true });
@@ -39,10 +39,17 @@ const faces = fs.readFileSync(path.join(root, 'web', 'fonts', 'pretendard', 'fac
 fs.writeFileSync(path.join(out, 'qt-font.css'), fs.readFileSync(path.join(root, 'web', 'qt-font.css.tpl'), 'utf8').replace('/*FACES*/', faces));
 fs.rmSync(path.join(out, 'fonts', 'pretendard', 'faces.css'), { force: true });
 
+/* official common design: images + css (Firebase build only; the server edition and demo keep their drawn art) */
+const dsrc = path.join(root, 'web', 'design');
+fs.mkdirSync(path.join(out, 'img', 'ui'), { recursive: true });
+fs.cpSync(path.join(dsrc, 'ui'), path.join(out, 'img', 'ui'), { recursive: true });
+for (const f of fs.readdirSync(path.join(dsrc, 'bg'))) fs.copyFileSync(path.join(dsrc, 'bg', f), path.join(out, 'img', f)); // same names as before
+for (const f of fs.readdirSync(path.join(dsrc, 'icons'))) fs.copyFileSync(path.join(dsrc, 'icons', f), path.join(out, f.replace(/^app-/, 'icon-'))); // icon-180/192/512.png
+fs.copyFileSync(path.join(root, 'web', 'qt-design.css'), path.join(out, 'qt-design.css'));
 let html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 html = html.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>\n?/, '');
 if (!html.includes('</head>')) throw new Error('index.html: </head> not found');
-html = html.replace('</head>', '<link rel="stylesheet" href="qt-font.css">\n</head>');
+html = html.replace('</head>', '<link rel="stylesheet" href="qt-font.css">\n<link rel="stylesheet" href="qt-design.css">\n</head>');
 const tags = '<script src="qt-env.js"></script>\n<script src="qt-config.js"></script>\n<script src="qt-auth.js" defer></script>\n';
 if (!html.includes('<script src="app.js" defer></script>')) throw new Error('index.html: app.js tag not found');
 html = html.replace('<script src="app.js" defer></script>', tags + '<script src="app.js" defer></script>');

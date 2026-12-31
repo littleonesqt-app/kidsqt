@@ -1,9 +1,10 @@
 {
   "name": "littleones-qt-firebase",
-  "version": "1.0.0-alpha.5",
+  "version": "1.0.0-alpha.5.1",
   "private": true,
   "description": "Little Ones QT v1.0 production client tooling (Firebase). Not used by the demo or the Node/SQLite server.",
   "scripts": {
+    "test:layers": "node --test test/char-layers.test.js",
     "build:emulator": "node scripts/build.mjs emulator",
     "build:staging": "node scripts/build.mjs staging",
     "build:production": "node scripts/build.mjs production",

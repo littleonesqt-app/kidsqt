@@ -1,0 +1,35 @@
+/* Littleones QT official common design (QT-Web-All). Loaded only by the Firebase build, after index.html's own CSS.
+   .dsa = image + .dsf (the old inline SVG, hidden). If the <img> fails, JS sets .dsx and the old SVG shows again. */
+.dsa{display:inline-block;position:relative;line-height:0;vertical-align:top;max-width:100%}
+.dsa>.dsf{display:none}
+.dsa.dsx>img{display:none}
+.dsa.dsx>.dsf{display:inline-block}
+.dsa.dsx>.dslab{display:none}
+.bk-numwrap.dsa{display:flex}
+.bk-numwrap.dsa>.dsf{display:none}
+.bk-numwrap.dsa.dsx>.dsf{display:block}
+.bk-garden.dsa{display:block}
+.bk-garden.dsa>img{height:52px!important}
+.ds-hero{display:block}
+.ds-hero>img{display:block}
+.fpot.dspot{position:relative;display:block}
+.dspot>.dsf{position:absolute;inset:0}
+.dspot .dslab{position:absolute;left:50%;top:79.3%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:#3A2620;white-space:nowrap;pointer-events:none;text-align:center}
+.dspot .dslab span{display:block!important;margin:0!important;font-size:inherit!important;color:inherit!important;line-height:1.05!important}
+.dspot .dslab .dsl1{font-weight:800;font-family:var(--display)}
+.dspot .dslab .dsl2{font-weight:700;color:#75685F!important;margin-top:1px!important;font-size:.66em!important}
+.dspot .dslab.today .dsl2{color:#6E5410!important}
+.dspot.grow>img{transform-origin:50% 100%;animation:bloom .8s ease-out both}
+.ds-cel-mon>img{animation:float 2.4s ease-in-out infinite}
+.ds-cel-wed>img{animation:sway 2s ease-in-out infinite}
+.ds-cel-thu>img{transform-origin:50% 100%;animation:bloom .8s ease-out both}
+.nav button span img.dsn{width:24px;height:24px;display:block}
+/* stage (character + pet background) when no background is chosen: K10 replaces the old drawn scene; the old SVG is hidden */
+.ds-stage .stage:not(.hasbg){background:#DCE7C6 url(img/ui/K10_stage-default.webp) center bottom/cover no-repeat}
+.ds-stage .stage:not(.hasbg)>svg{display:none}
+/* calendar: hills at the bottom of the page */
+.ds-cal .calhills{background:url(img/ui/N03_calendar-hills.webp) center bottom/100% auto no-repeat}
+.ds-cal .calhills>svg{display:none}
+@media (prefers-reduced-motion:reduce){.dspot.grow>img,.ds-cel>img{animation:none}}
+/* parent guide: the designer's scene keeps the title area clear on the left (README: check family/title overlap on mobile) */
+.ds .pbg.rich{background:#C1E6F8}

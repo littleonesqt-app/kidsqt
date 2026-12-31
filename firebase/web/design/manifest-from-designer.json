@@ -1,0 +1,272 @@
+[
+  {
+    "file": "B01_start-sunrise.webp",
+    "width": 1536,
+    "height": 768
+  },
+  {
+    "file": "C01_home-morning.webp",
+    "width": 1536,
+    "height": 660
+  },
+  {
+    "file": "C02_home-afternoon.webp",
+    "width": 1536,
+    "height": 660
+  },
+  {
+    "file": "C03_home-evening.webp",
+    "width": 1536,
+    "height": 660
+  },
+  {
+    "file": "C04_memory-card-sprout.webp",
+    "width": 480,
+    "height": 276
+  },
+  {
+    "file": "C05_smile-flower.webp",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "file": "D01_menu-home-selected.svg",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "file": "D01_menu-home.svg",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "file": "D02_menu-bible-selected.svg",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "file": "D02_menu-bible.svg",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "file": "D03_menu-thanks-selected.svg",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "file": "D03_menu-thanks.svg",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "file": "D04_menu-parent-selected.svg",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "file": "D04_menu-parent.svg",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "file": "D05_menu-profile-selected.svg",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "file": "D05_menu-profile.svg",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "file": "E01_watering-can.webp",
+    "width": 640,
+    "height": 480
+  },
+  {
+    "file": "E02_book-flower-strip.webp",
+    "width": 1536,
+    "height": 288
+  },
+  {
+    "file": "E04_book-number-ring.webp",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "file": "E08_book-swipe-hand.webp",
+    "width": 256,
+    "height": 256
+  },
+  {
+    "file": "G01_pot-sprout-mon.webp",
+    "width": 800,
+    "height": 960
+  },
+  {
+    "file": "G02_pot-sprout-tue.webp",
+    "width": 800,
+    "height": 960
+  },
+  {
+    "file": "G03_pot-sprout-wed.webp",
+    "width": 800,
+    "height": 960
+  },
+  {
+    "file": "G04_pot-sprout-thu.webp",
+    "width": 800,
+    "height": 960
+  },
+  {
+    "file": "G05_pot-sprout-fri.webp",
+    "width": 800,
+    "height": 960
+  },
+  {
+    "file": "G06_pot-bloom-mon.webp",
+    "width": 800,
+    "height": 960
+  },
+  {
+    "file": "G07_pot-bloom-tue.webp",
+    "width": 800,
+    "height": 960
+  },
+  {
+    "file": "G08_pot-bloom-wed.webp",
+    "width": 800,
+    "height": 960
+  },
+  {
+    "file": "G09_pot-bloom-thu.webp",
+    "width": 800,
+    "height": 960
+  },
+  {
+    "file": "G10_pot-bloom-fri.webp",
+    "width": 800,
+    "height": 960
+  },
+  {
+    "file": "H01_memory-star-on.webp",
+    "width": 256,
+    "height": 256
+  },
+  {
+    "file": "H02_memory-star-off.webp",
+    "width": 256,
+    "height": 256
+  },
+  {
+    "file": "I01_sticker-thanks.webp",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "file": "I02_sticker-memory.webp",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "file": "I03_complete-mon-balloons.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "file": "I04_complete-tue-sunburst.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "file": "I05_complete-wed-star.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "file": "I06_complete-thu-flower.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "file": "I07_complete-fri-rainbow.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "file": "J01_gift-box.webp",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "file": "K10_stage-default.webp",
+    "width": 1440,
+    "height": 1328
+  },
+  {
+    "file": "L16_icon-microphone.webp",
+    "width": 256,
+    "height": 256
+  },
+  {
+    "file": "N01_parent-guide-scene.webp",
+    "width": 2340,
+    "height": 780
+  },
+  {
+    "file": "N02_parent-week-cross.webp",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "file": "N03_calendar-hills.webp",
+    "width": 1536,
+    "height": 828
+  },
+  {
+    "file": "N04_calendar-church.webp",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "file": "N05_calendar-family.webp",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "file": "app-180.png",
+    "width": 180,
+    "height": 180
+  },
+  {
+    "file": "app-192.png",
+    "width": 192,
+    "height": 192
+  },
+  {
+    "file": "app-512.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "file": "bg_forest.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "file": "bg_ocean.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "file": "bg_stars.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "file": "bg_sunrise.webp",
+    "width": 1024,
+    "height": 1024
+  }
+]

@@ -693,6 +693,7 @@ var GREET={
  evening:{t:'편안한 저녁이에요.',s:'오늘 하루를 돌아보며 하나님과 이야기해요.'}
 };
 function period(){var h=new Date().getHours();return h>=5&&h<12?'morning':h>=12&&h<18?'afternoon':'evening';}
+function memSprout(){return '<svg width="64" height="40" viewBox="0 0 70 40" aria-hidden="true" style="position:absolute;right:16px;top:-18px"><path d="M35 39V22" stroke="#5E8C3E" stroke-width="3" stroke-linecap="round"/><path d="M35 24C35 15 28 11 20 11c0 8 6 13 15 13z" fill="#7FA44E"/><path d="M35 21c0-8 6-12 14-12 0 8-6 12-14 12z" fill="#A9C66F"/></svg>';}
 function hillsTOD(back,front){return '<path d="M0 112Q70 90 150 106T300 98T350 100V150H0z" fill="'+back+'"/><path d="M0 126Q90 108 190 124T350 118V150H0z" fill="'+front+'"/><path d="M18 134L30 86L42 134z" fill="#4F7A34"/><path d="M40 136L48 104L56 136z" fill="#5E8C3E"/><path d="M304 126L312 98L320 126z" fill="#4F7A34"/><path d="M318 128L324 108L330 128z" fill="#5E8C3E"/>';}
 function todArt(p){
  if(p==='morning')return '<svg width="100%" height="150" viewBox="0 0 350 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+t('아침 해가 떠오르는 그림')+'"><rect width="350" height="150" fill="#FDE6CC"/><ellipse cx="175" cy="112" rx="120" ry="60" fill="#FCD9B0"/><g stroke="#F28C3A" stroke-width="3" stroke-linecap="round"><path d="M175 62v-12M137 78l-8-7M213 78l8-7M121 104h-12M229 104h12"/></g><circle cx="175" cy="110" r="32" fill="#F6A15A"/><circle cx="166" cy="104" r="2.8" fill="#3A2620"/><circle cx="184" cy="104" r="2.8" fill="#3A2620"/><circle cx="159" cy="111" r="4" fill="#F7A39A"/><circle cx="191" cy="111" r="4" fill="#F7A39A"/><path d="M169 112q6 6 12 0" fill="none" stroke="#3A2620" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="62" cy="40" rx="24" ry="8" fill="#FFFFFF" opacity=".9"/><ellipse cx="74" cy="34" rx="14" ry="9" fill="#FFFFFF" opacity=".9"/><ellipse cx="282" cy="52" rx="22" ry="7" fill="#FFFFFF" opacity=".9"/><path d="M96 70q4-4 8 0q4-4 8 0" fill="none" stroke="#3A2620" stroke-width="1.5" stroke-linecap="round"/>'+hillsTOD('#A9C66F','#7FA44E')+'</svg>';
@@ -713,7 +714,7 @@ V.home=function(){
  wkSwitch()+'<div><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="meta" style="font-size:13px;font-weight:700">'+weekRange(W)+' · '+t('{n} / 5 완료',{n:weekDone()})+'</span><button type="button" data-a="go" data-v="calendar" class="chip" style="border:0;background:#FFFFFF;padding:7px 12px;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3A2620" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'+t('큐티 달력')+'</button></div><div class="daygrid">'+cards+'</div></div>'+
  thHomeCard()+sgBanner()+'<button type="button" data-a="go" data-v="bible" class="versecard" aria-label="'+wkTxt('go')+'"><div class="todwrap">'+['morning','afternoon','evening'].map(function(x){return '<div class="tod'+(x===p?' on':'')+'" data-tod="'+x+'">'+todArt(x)+'</div>';}).join('')+'</div>'+
  '<div style="padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;text-align:left"><span class="chip" style="align-self:flex-start;background:#FBEBB8;color:#6E5410">'+wkTxt('word')+' · '+pk('ref')+'</span><div class="disp" style="font-size:22px;line-height:1.3">'+esc(pk('title'))+'</div>'+(isEn()?'':'<div style="font-size:12px;color:#75685F">'+esc(CUR.titleEn)+'</div>')+'<div style="font-size:15px;line-height:1.7;color:#4A3730;margin-top:4px"><b style="color:#C7792E">'+VERSES[0][0]+'</b> '+v1+' …</div><span style="margin-top:6px;align-self:flex-start;display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:20px;background:#4A2C25;color:#FFFFFF;font-family:var(--display);font-size:16px">'+t('말씀 읽으러 가기')+''+arrow()+'</span></div></button>'+
- '<div class="memcard"><svg width="64" height="40" viewBox="0 0 70 40" aria-hidden="true" style="position:absolute;right:16px;top:-18px"><path d="M35 39V22" stroke="#5E8C3E" stroke-width="3" stroke-linecap="round"/><path d="M35 24C35 15 28 11 20 11c0 8 6 13 15 13z" fill="#7FA44E"/><path d="M35 21c0-8 6-12 14-12 0 8-6 12-14 12z" fill="#A9C66F"/></svg><div class="row" style="gap:10px"><span class="icon-btn" style="width:40px;height:40px">'+star4(20,'#9B8AE3')+'</span><div><div style="font-size:12px;font-weight:700;color:#5B4A9E">'+wkTxt('mem')+'</div><div style="font-size:13px;font-weight:700;color:#3A2620">'+pk('memRef')+'</div></div></div><div class="disp" style="font-size:21px;line-height:1.55;margin-top:10px">'+pk('mem')+'</div>'+(isEn()?'':'<div style="font-size:13px;line-height:1.6;color:#5D5480;margin-top:6px">'+CUR.memEn+' ('+CUR.memRefEn+')</div>')+memHomeRow()+'</div>'+
+ '<div class="memcard">'+memSprout()+'<div class="row" style="gap:10px"><span class="icon-btn" style="width:40px;height:40px">'+star4(20,'#9B8AE3')+'</span><div><div style="font-size:12px;font-weight:700;color:#5B4A9E">'+wkTxt('mem')+'</div><div style="font-size:13px;font-weight:700;color:#3A2620">'+pk('memRef')+'</div></div></div><div class="disp" style="font-size:21px;line-height:1.55;margin-top:10px">'+pk('mem')+'</div>'+(isEn()?'':'<div style="font-size:13px;line-height:1.6;color:#5D5480;margin-top:6px">'+CUR.memEn+' ('+CUR.memRefEn+')</div>')+memHomeRow()+'</div>'+
  '</div>';
 };
 /* keep greeting and illustration in step with the clock while the app stays open */
@@ -4664,6 +4665,53 @@ function fbLogout(){
 }
 Object.assign(A,FB_ACTIONS);
 (function(){var a=A.setLang,b=A.lang;A.setLang=function(v){a(v);fbLocale(v);};if(b)A.lang=function(v){b(v);fbLocale(v);};})();
+/* ===== Official common design (Firebase build only: window.QT_DESIGN, set by firebase/scripts/build.mjs) =====
+   Each function that draws a picture is replaced by a wrapper that shows the designer's image and keeps the original
+   inline SVG hidden next to it. If the image fails to load, .dsx shows the SVG again (README: "불러오기 실패 시 기존 그림").
+   Nothing here changes data, ids, gift keys, text or animations' keyframes. The server edition and the demo never run this. */
+function dsInstall(){
+ var D='img/ui/',F=function(n,a,s){return '<img src="'+D+n+'" alt="" decoding="async" loading="lazy" draggable="false" onerror="this.parentNode.classList.add(\'dsx\')"'+(a?' '+a:'')+(s?' style="'+s+'"':'')+'>';};
+ var W=function(img,fb,cls,st){return '<span class="dsa'+(cls?' '+cls:'')+'"'+(st?' style="'+st+'"':'')+'>'+img+'<span class="dsf">'+fb+'</span></span>';};
+ document.documentElement.classList.add('ds');
+ /* CSS-driven backgrounds (stage, calendar hills): if the image cannot load, the class is removed and the old art shows */
+ [['ds-stage','K10_stage-default.webp'],['ds-cal','N03_calendar-hills.webp']].forEach(function(p){
+  document.documentElement.classList.add(p[0]);var im=new Image();im.onerror=function(){document.documentElement.classList.remove(p[0]);};im.src=D+p[1];});
+ var o_sun=sunScene;sunScene=function(h){return W(F('B01_start-sunrise.webp','','width:100%;height:'+h+'px;object-fit:cover;object-position:50% 100%;display:block'),o_sun(h),'ds-hero','width:100%;height:'+h+'px');};
+ var o_tod=todArt;todArt=function(p){var f=p==='morning'?'C01_home-morning.webp':p==='afternoon'?'C02_home-afternoon.webp':'C03_home-evening.webp';
+  return W(F(f,'','width:100%;height:150px;object-fit:cover;display:block'),o_tod(p),'ds-hero','width:100%;height:150px');};
+ var o_gift=giftSvg;giftSvg=function(n,st){return W(F('J01_gift-box.webp','','width:'+n+'px;height:'+n+'px;object-fit:contain;display:block'),o_gift(n,st),'',(st||'')+';width:'+n+'px;height:'+n+'px');};
+ var o_mem=memStickerSvg;memStickerSvg=function(n,st){return W(F('I02_sticker-memory.webp','','width:'+n+'px;height:'+n+'px;object-fit:contain;display:block'),o_mem(n,st),'',(st||'')+';width:'+n+'px;height:'+n+'px');};
+ var o_stk=stickerSvg;stickerSvg=function(kind,n,st){if(kind==='mem')return memStickerSvg(n,st);
+  return W(F('I01_sticker-thanks.webp','','width:'+n+'px;height:'+n+'px;object-fit:contain;display:block'),o_stk(kind,n,st),'',(st||'')+';width:'+n+'px;height:'+n+'px');};
+ var o_pot=flowerSvg;flowerSvg=function(c,state,w,d){var i=['mon','tue','wed','thu','fri'].indexOf(c);if(i<0)return o_pot(c,state,w,d);var bloom=state!=='sprout',h=Math.round(w*1.2);
+  var f=(bloom?'G'+(6+i)+'_pot-bloom-':'G0'+(1+i)+'_pot-sprout-')+['mon','tue','wed','thu','fri'][i]+'.webp';f=f.replace(/^G(\d)_/,'G0$1_');
+  var ci=CODE.indexOf(c),en=isEn(),day=en?DAY_EN[ci]:LABEL[ci]+'요일',sub=d?(d.getTime()===today().getTime()?t('오늘'):(en?MON_EN[d.getMonth()]+' '+d.getDate():(d.getMonth()+1)+'.'+d.getDate())):'',isT=sub===t('오늘');
+  /* name label: centre at 50% / 79.3% of the image (README); the text is drawn by the app so Korean and English both work */
+  var small=w<70,lab='<span class="dslab'+(isT?' today':'')+'" style="font-size:'+(small?Math.max(7,w*.15):w*.115).toFixed(1)+'px"><span class="dsl1">'+day+'</span>'+(sub&&!small?'<span class="dsl2">'+sub+'</span>':'')+'</span>';
+  return W(F(f,'','width:100%;height:100%;display:block')+lab,o_pot(c,state,w,d),'fpot dspot'+(state==='grow'?' grow':''),'width:'+w+'px;height:'+h+'px');};
+ var o_cel=celArt;celArt=function(day){var m={mon:'I03_complete-mon-balloons.webp',tue:'I04_complete-tue-sunburst.webp',wed:'I05_complete-wed-star.webp',thu:'I06_complete-thu-flower.webp',fri:'I07_complete-fri-rainbow.webp'};
+  return W(F(m[day]||m.fri,'','width:130px;height:130px;object-fit:contain;display:block'),o_cel(day),'ds-cel ds-cel-'+day,'width:130px;height:130px');};
+ var o_ring=bkNumRing;bkNumRing=function(n){return '<span class="bk-numwrap dsa">'+F('E04_book-number-ring.webp','','position:absolute;inset:0;width:100%;height:100%')+'<span class="dsf">'+o_ring(n).replace(/<span class="bk-bignum">.*$/,'').replace('<span class="bk-numwrap">','')+'</span><span class="bk-bignum">'+n+'</span></span>';};
+ var o_gar=bkGarden;bkGarden=function(){return W(F('E02_book-flower-strip.webp','','width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block'),o_gar(),'bk-garden','');};
+ var o_can=bkCanArt;bkCanArt=function(w){return W(F('E01_watering-can.webp','','width:'+w+'px;height:'+Math.round(w*.75)+'px;object-fit:contain;display:block'),o_can(w),'','width:'+w+'px;height:'+Math.round(w*.75)+'px');};
+ var o_ch=church;church=function(n){return W(F('N04_calendar-church.webp','','width:'+n+'px;height:'+n+'px;object-fit:contain;display:block'),o_ch(n),'','width:'+n+'px;height:'+n+'px');};
+ var o_fa=family;family=function(n){return W(F('N05_calendar-family.webp','','width:'+n+'px;height:'+n+'px;object-fit:contain;display:block'),o_fa(n),'','width:'+n+'px;height:'+n+'px');};
+ var o_fl=flower;flower=function(n,p,c,f){if(p||c||f===false)return o_fl(n,p,c,f);return W(F('C05_smile-flower.webp','','width:'+n+'px;height:'+n+'px;object-fit:contain;display:block'),o_fl(n),'','width:'+n+'px;height:'+n+'px');};
+ var o_pg=pgArt;pgArt=function(k,n){if(k!=='week')return o_pg(k,n);return W(F('N02_parent-week-cross.webp','','width:'+n+'px;height:'+n+'px;object-fit:contain;display:block'),o_pg(k,n),'','width:'+n+'px;height:'+n+'px');};
+ var o_pb=pgBg;pgBg=function(art,rich){if(!rich)return o_pb(art,rich);var h=o_pb(art,rich);
+  return h.replace(/<svg width="100%" height="100%" viewBox="0 0 900 300"/,function(m){return '<span class="dsa" style="position:absolute;inset:0">'+F('N01_parent-guide-scene.webp','','position:absolute;left:0;right:0;bottom:0;width:100%;height:200px;object-fit:cover;object-position:68% 100%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px);mask-image:linear-gradient(to bottom,transparent 0,#000 26px)')+'<span class="dsf">'+m;}).replace(/<\/svg>(?![\s\S]*<\/svg>)/,'</svg></span></span>');};
+ var o_sp=memSprout;memSprout=function(){return W(F('C04_memory-card-sprout.webp','','width:64px;height:37px;object-fit:contain;display:block'),o_sp(),'','position:absolute;right:16px;top:-18px;width:64px;height:37px');};
+ var o_ms=memStarsRow;memStarsRow=function(n,size){var s=size||16,h='';for(var i=0;i<5;i++)h+=F(i<n?'H01_memory-star-on.webp':'H02_memory-star-off.webp','','width:'+s+'px;height:'+s+'px;display:block');
+  return '<span class="mstars" role="img" aria-label="'+t('암송 별 {n}개',{n:n})+'" style="display:inline-flex;gap:2px">'+h+'</span>';};
+ /* bottom menu: the designer's 32px line icons; the selected variant (cream line) sits on the brown circle */
+ var NAVF={home:'D01_menu-home',bible:'D02_menu-bible',thanks:'D03_menu-thanks',parent:'D04_menu-parent',profile:'D05_menu-profile'};
+ var o_render=render;render=function(){o_render();var nav=document.getElementById('nav');if(!nav||nav.hidden)return;
+  [].forEach.call(nav.querySelectorAll('button'),function(b){var k=NAVF[b.getAttribute('data-v')],sp=b.querySelector('span');if(!k||!sp)return;
+   var on=b.classList.contains('on'),want=k+(on?'-selected':'')+'.svg',im=sp.querySelector('img.dsn');
+   if(!im){sp.setAttribute('data-orig',sp.innerHTML);sp.innerHTML='<img class="dsn" width="24" height="24" alt="" draggable="false" onerror="var s=this.parentNode;s.innerHTML=s.getAttribute(\'data-orig\')">';im=sp.firstChild;}
+   if(im.getAttribute('data-f')!==want){im.setAttribute('data-f',want);im.src=D+want;}});};
+}
+if(window.QT_DESIGN)dsInstall();
 /* test hook: only the emulator build (never staging or production) */
 if(window.QT_BUILD&&window.QT_BUILD.env==='emulator')window.__qtTest={S:function(){return S;},save:save,Cloud:Cloud,ui:ui,Mem:MemRec};
 if(FB)fbBoot();else boot();
