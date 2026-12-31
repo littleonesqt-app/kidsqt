@@ -4666,6 +4666,115 @@ function fbLogout(){
 }
 Object.assign(A,FB_ACTIONS);
 (function(){var a=A.setLang,b=A.lang;A.setLang=function(v){a(v);fbLocale(v);};if(b)A.lang=function(v){b(v);fbLocale(v);};})();
+/* ===== Official character preview (alpha.6) — Firebase TEST builds only (window.QT_CHARPREVIEW), never in production.
+   Memory only: it reads no child data, writes nothing, grants nothing. The old drawn avatar stays the real one and is the fallback.
+   Layers come from character/w/*.webp (all 1024x2048-origin, same scale); only the worn items are requested, thumbnails only for the open tab. */
+var CP={cat:null,err:'',tab:'char',outfit:null,pet:'',bg:'',big:false,old:false,loading:false};
+var CP_CHARS=[ /* the six official starters (QT-Six.jpg); clothes are NOT tied to gender */
+ {hair:'base_hair_01',g:'f',n:'양갈래',en:'Pigtails',o:{shirt:'base_shirt_02',bottom:'base_bottom_02',shoe:'base_shoe_02'},pet:'pet_puppy'},
+ {hair:'base_hair_02',g:'f',n:'단발',en:'Bob',o:{shirt:'base_shirt_05',bottom:'base_bottom_05',shoe:'base_shoe_05'},pet:'pet_kitten'},
+ {hair:'base_hair_03',g:'f',n:'양쪽 올림머리',en:'Twin buns',o:{shirt:'base_shirt_03',bottom:'base_bottom_03',shoe:'base_shoe_03'},pet:'pet_parrot'},
+ {hair:'base_hair_04',g:'m',n:'웨이브',en:'Waves',o:{shirt:'top_sailor',bottom:'pants_cargo',shoe:'feet_cleats'},pet:'pet_turtle'},
+ {hair:'base_hair_05',g:'m',n:'곱슬',en:'Curls',o:{shirt:'top_dino',bottom:'pants_denim',shoe:'feet_court'},pet:'pet_bunny'},
+ {hair:'base_hair_06',g:'m',n:'가르마',en:'Side part',o:{set:'set_overalls',shoe:'feet_checks'},pet:''}];
+var CP_TABS=[['char','캐릭터','Character'],['shirt','상의','Tops'],['bottom','하의','Bottoms'],['shoe','신발','Shoes'],['hat','모자·귀마개','Hats'],['scarf','목도리·장갑','Scarf & gloves'],['bag','가방·시계','Bags & more'],['pet','반려동물','Pets'],['bg','배경','Background'],['done','완성','Result']];
+var CP_BGS=['','bg_sunrise','bg_forest','bg_ocean','bg_stars'];
+function cpName(it){return isEn()?it.en:it.ko;}
+function cpWF(f){return 'character/w/'+f.replace(/\.png$/,'.webp');}
+function cpLoad(){if(CP.cat||CP.loading)return;CP.loading=true;
+ fetch('character/catalog.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var m=new Map();j.items.forEach(function(it){m.set(it.id,it);});CP.cat=m;CP.list=j.items;CP.loading=false;if(!CP.outfit)cpChar(0,true);if(view==='charpv')render();}).catch(function(){CP.loading=false;CP.err='load';if(view==='charpv')render();});}
+function cpChar(i,quiet){var c=CP_CHARS[i];CP.outfit=Object.assign({skin:'base_skin_01',hair:c.hair},c.o);CP.pet=c.pet;CP.ci=i;if(!quiet)cpPaint();}
+function cpPlan(){return window.QTChar.plan(CP.outfit,CP.cat,{preview:true});}
+function cpFig(o,w,cls){ /* a stack of same-size layers; the .cpold copy is the fallback if any layer fails to load */
+ var p=window.QTChar.plan(o,CP.cat,{preview:true}),h='';
+ p.layers.forEach(function(l){h+='<img class="cpl cpl-'+l.layer+'" src="'+cpWF(l.file)+'" alt="" draggable="false" decoding="async" width="640" height="1280" onerror="this.closest(\'.cpfig\').classList.add(\'cperr\')">';});
+ return '<span class="cpfig '+(cls||'')+'" style="width:'+w+'px;height:'+(w*2)+'px" role="img" aria-label="'+t('내 캐릭터')+'">'+h+'<span class="cpold">'+avatarBody(w,outfit())+'</span></span>';}
+function cpPetImg(id,w){return id?'<img class="cppet" src="character/pets/'+id+'.webp" alt="" draggable="false" width="'+w+'" height="'+w+'" style="width:'+w+'px;height:'+w+'px;left:'+Math.round(w*0+0)+'px">':'';}
+function cpStage(){
+ var W=CP.big?210:160,H=W*2,PW=Math.round(W*.5625),bg=CP.bg;
+ var fig=CP.old?'<span class="cpoldbig">'+avatarBody(W,outfit())+'</span>':cpFig(CP.outfit,W);
+ var pet=CP.pet&&!CP.old?'<img class="cppet" src="character/pets/'+CP.pet+'.webp" alt="" draggable="false" style="width:'+PW+'px;height:'+PW+'px;left:'+Math.round(W*.772)+'px;top:'+Math.round(H*.63)+'px">':'';
+ return '<div class="cpstage'+(CP.big?' big':'')+'" style="'+(bg?'background-image:url(img/'+bg+'.webp)':'')+'"><div class="cpbox" style="width:'+W+'px;height:'+H+'px">'+fig+pet+'</div></div>';}
+function cpStatus(){
+ if(CP.old)return '<div class="cpnote">'+t('지금 쓰는 기존 캐릭터예요. 정식 화면에서는 새 캐릭터가 준비될 때까지 이 모습이 그대로 나와요.')+'</div>';
+ var p=cpPlan(),n='';
+ if(p.previewOnly)n+='<div class="cpnote warn">'+t('미리보기 전용: 얼굴이 포함된 머리 그림을 쓰고 있어요. 앞머리·뒷머리 분리 그림이 오면 정식으로 적용해요.')+'</div>';
+ p.warnings.forEach(function(w){if(w.indexOf('composite-head-with-hat')===0)n+='<div class="cpnote warn">'+t('모자를 쓰면 머리카락이 모자 밖으로 나올 수 있어요(곱슬·올림머리). 모자 전용 머리 그림이 필요해요.')+'</div>';});
+ p.warnings.forEach(function(w){if(w.indexOf('cuff-peek')===0)n+='<div class="cpnote warn">'+t('긴 바지 밑단이 신발 옆으로 조금 보여요. 이 바지·신발 조합용 변형 그림이 필요해요.')+'</div>';});
+ p.conflicts.forEach(function(c){n+='<div class="cpnote warn">'+t('같이 입을 수 없는 조합이에요')+': '+c+'</div>';});
+ p.missing.forEach(function(m){n+='<div class="cpnote warn">'+t('그림이 아직 없어요')+': '+esc(m)+'</div>';});
+ p.thumbsOnly.forEach(function(m){n+='<div class="cpnote warn">'+t('착용 그림 준비 중이라 입히지 않았어요')+': '+esc(m)+'</div>';});
+ return n||'<div class="cpnote ok">'+t('정상 조합이에요')+'</div>';}
+function cpCell(it,on){
+ var th=it.thumbnail&&it.thumbnail.file?'<img src="character/'+it.thumbnail.file+'" alt="" loading="lazy" decoding="async" width="160" height="160">':'';
+ var ready=it.wearable&&it.wearable.status==='ready',tag=it.candidate?'<b class="cpt c">'+t('후보')+'</b>':'';
+ return '<button type="button" class="cpcell'+(on?' on':'')+(ready?'':' off')+'" data-a="cpWear" data-v="'+it.id+'"'+(ready?'':' disabled')+' aria-pressed="'+(!!on)+'" aria-label="'+esc(cpName(it))+(ready?'':', '+t('준비 중'))+'">'+tag+(on?'<b class="cpt w">'+t('착용 중')+'</b>':'')+th+'<span>'+esc(cpName(it))+(ready?'':' · '+t('준비 중'))+'</span></button>';}
+function cpItems(pred){return CP.list.filter(pred);}
+function cpGrid(){
+ var o=CP.outfit,K=window.QTChar.keyOf,tab=CP.tab,h='';
+ var worn=function(it){var k=K(it);return k&&o[k]===it.id;};
+ if(tab==='char'){
+  CP_CHARS.forEach(function(c,i){var oo=Object.assign({skin:'base_skin_01',hair:c.hair},c.o);
+   h+='<button type="button" class="cpchar'+(CP.ci===i&&CP.outfit.hair===c.hair?' on':'')+'" data-a="cpChar" data-v="'+i+'" aria-label="'+(isEn()?c.en:c.n)+'">'+cpFig(oo,76)+'<span>'+(isEn()?c.en:c.n)+'</span><i>'+(c.g==='f'?t('여자아이'):t('남자아이'))+'</i></button>';});
+  return '<div class="cpchars">'+h+'</div><div class="cpnote">'+t('옷은 성별과 상관없이 모두 입을 수 있어요. 지금은 피부 1종(피치)만 있어요. 피부 3종·머리색 4종·앞머리/뒷머리 분리·모자용 머리는 추가 그림을 기다리는 중이에요.')+'</div>'+
+   '<div class="cpskin">'+['base_skin_01','base_skin_02','base_skin_03'].map(function(id,i){var it=CP.cat.get(id);return '<span class="'+(i?'off':'on')+'">'+esc(cpName(it))+(i?' · '+t('준비 중'):'')+'</span>';}).join('')+'</div>';}
+ var sel=null;
+ if(tab==='shirt')sel=function(it){return K(it)==='shirt'||K(it)==='set';};
+ else if(tab==='bottom')sel=function(it){return K(it)==='bottom';};
+ else if(tab==='shoe')sel=function(it){return K(it)==='shoe';};
+ else if(tab==='hat')sel=function(it){return K(it)==='hat'||K(it)==='earmuffs';};
+ else if(tab==='scarf')sel=function(it){return K(it)==='scarf'||K(it)==='glove';};
+ else if(tab==='bag')sel=function(it){return K(it)==='bag'||K(it)==='watch';};
+ if(sel){var note=tab==='hat'?t('모자와 귀마개는 하나만 고를 수 있어요.'):tab==='scarf'?t('목도리와 장갑은 함께 입을 수 있어요. 장갑과 손목시계는 하나만 고를 수 있어요.'):tab==='bag'?t('가방은 옷과 따로 입어요. 장갑과 손목시계는 하나만 고를 수 있어요.'):tab==='shirt'?t('원피스·멜빵바지 세트를 입으면 상의와 하의가 가려지고, 벗으면 이전 옷으로 돌아와요.'):'';
+  cpItems(function(it){return it.wearable&&sel(it);}).forEach(function(it){h+=cpCell(it,worn(it));});
+  return (note?'<div class="cpnote">'+note+'</div>':'')+'<div class="cpgrid">'+h+'</div>';}
+ if(tab==='pet'){h='<button type="button" class="cpcell'+(CP.pet?'':' on')+'" data-a="cpPet" data-v=""><span class="cpnone">∅</span><span>'+t('없음')+'</span></button>';
+  cpItems(function(it){return it.slots[0]==='pet';}).forEach(function(it){h+='<button type="button" class="cpcell'+(CP.pet===it.id?' on':'')+'" data-a="cpPet" data-v="'+it.id+'" aria-pressed="'+(CP.pet===it.id)+'"><img src="character/pets/'+it.id+'.webp" alt="" loading="lazy" width="160" height="160"><span>'+esc(cpName(it))+'</span></button>';});
+  return '<div class="cpgrid">'+h+'</div>';}
+ if(tab==='bg'){CP_BGS.forEach(function(b){h+='<button type="button" class="cpcell'+(CP.bg===b?' on':'')+'" data-a="cpBg" data-v="'+b+'" aria-pressed="'+(CP.bg===b)+'"><img src="'+(b?'img/'+b+'.webp':'img/ui/K10_stage-default.webp')+'" alt="" loading="lazy" width="160" height="160" style="border-radius:14px;object-fit:cover"><span>'+(b?({bg_sunrise:t('해돋이'),bg_forest:t('숲'),bg_ocean:t('바다'),bg_stars:t('별밤')})[b]:t('기본'))+'</span></button>';});return '<div class="cpgrid">'+h+'</div>';}
+ /* done: what is worn */
+ var rows='';Object.keys(o).forEach(function(k){var it=CP.cat.get(o[k]);if(it&&k!=='skin')rows+='<li>'+esc(cpName(it))+'</li>';});
+ return '<div class="cpnote">'+t('지금 입은 모습')+'</div><ul class="cplist">'+rows+(CP.pet?'<li>'+esc(cpName(CP.cat.get(CP.pet)))+'</li>':'')+'</ul>';}
+function cpTabs(){return '<div class="cptabs" role="tablist">'+CP_TABS.map(function(x){return '<button type="button" role="tab" class="'+(CP.tab===x[0]?'on':'')+'" aria-selected="'+(CP.tab===x[0])+'" data-a="cpTab" data-v="'+x[0]+'">'+(isEn()?x[2]:x[1])+'</button>';}).join('')+'</div>';}
+function cpPaint(){var s=document.getElementById('cpstage'),g=document.getElementById('cpgrid'),n=document.getElementById('cpstatus'),tb=document.getElementById('cptabs');if(!s||!CP.cat){render();return;}
+ s.innerHTML=cpStage();g.innerHTML=cpGrid();n.innerHTML=cpStatus();tb.innerHTML=cpTabs();
+ var ol=document.getElementById('cpoldbtn');if(ol){ol.textContent=CP.old?t('새 캐릭터로 보기'):t('기존 캐릭터와 비교');ol.setAttribute('aria-pressed',CP.old);}
+ var bg=document.getElementById('cpbigbtn');if(bg){bg.setAttribute('aria-pressed',CP.big);}}
+V.charpv=function(){
+ cpLoad();
+ var head='<div class="row">'+backBtn('go','profile',t('프로필'),'')+'<h1 class="disp" style="font-size:24px">'+t('캐릭터 미리보기')+'</h1></div>'+
+  '<div class="cpnote warn" style="margin-top:4px">'+t('관리자 미리보기 · 테스트판에서만 보여요. 아무것도 저장하거나 지급하지 않아요. 새 캐릭터 후보 28종은 지급 방법이 아직 정해지지 않았어요.')+'</div>';
+ if(CP.err)return '<div class="stack">'+head+'<div class="cpnote warn">'+t('캐릭터 그림 목록을 불러오지 못했어요. 기존 캐릭터를 그대로 쓰고 있어요.')+'</div></div>';
+ if(!CP.cat)return '<div class="stack">'+head+'<div class="cpnote">'+t('불러오는 중…')+'</div></div>';
+ return '<div class="stack cppage">'+head+'<div id="cpstage">'+cpStage()+'</div>'+
+  '<div class="cpbtns"><button type="button" class="ghost" id="cpbigbtn" data-a="cpBig" aria-pressed="'+CP.big+'">'+t('크게 보기')+'</button><button type="button" class="ghost" id="cpoldbtn" data-a="cpOld" aria-pressed="'+CP.old+'">'+(CP.old?t('새 캐릭터로 보기'):t('기존 캐릭터와 비교'))+'</button><button type="button" class="ghost" data-a="cpBare">'+t('옷 모두 벗기')+'</button><button type="button" class="ghost" data-a="cpReset">'+t('처음 모습으로')+'</button></div>'+
+  '<div id="cpstatus">'+cpStatus()+'</div><div id="cptabs">'+cpTabs()+'</div><div id="cpgrid" class="cpgridwrap">'+cpGrid()+'</div></div>';};
+Object.assign(A,{
+ cpTab:function(v){CP.tab=v;cpPaint();},
+ cpChar:function(v){CP.old=false;cpChar(+v);},
+ cpWear:function(v){if(!CP.cat)return;CP.old=false;CP.outfit=window.QTChar.wear(CP.outfit,v,CP.cat);cpPaint();},
+ cpPet:function(v){CP.pet=v||'';cpPaint();},
+ cpBg:function(v){CP.bg=v||'';cpPaint();},
+ cpBig:function(){CP.big=!CP.big;cpPaint();},
+ cpOld:function(){CP.old=!CP.old;cpPaint();},
+ cpReset:function(){CP.old=false;cpChar(CP.ci||0);},
+ cpBare:function(){CP.old=false;CP.outfit={skin:CP.outfit.skin,hair:CP.outfit.hair};cpPaint();}
+});
+function cpLink(){return window.QT_CHARPREVIEW?'<div style="display:flex;justify-content:center"><button type="button" class="ghost" data-a="cpOpen">'+t('관리자용 · 새 캐릭터 미리보기')+'</button></div>':'';}
+A.cpOpen=function(){if(!window.QT_CHARPREVIEW||!window.QTChar)return;go('charpv');};
+if(window.QT_CHARPREVIEW){
+ var o_prof=V.profile;V.profile=function(){return o_prof().replace(/<\/div>\s*$/,cpLink()+'</div>');};
+ if(/#charpreview/.test(location.hash))setTimeout(function(){if(window.QTChar)go('charpv');},400);}
+Object.assign(FB_EN,{'캐릭터 미리보기':'Character preview','관리자용 · 새 캐릭터 미리보기':'Admin · new character preview','불러오는 중…':'Loading…','크게 보기':'Larger','기존 캐릭터와 비교':'Compare with current','새 캐릭터로 보기':'Show new character','처음 모습으로':'Reset look','옷 모두 벗기':'Take everything off','정상 조합이에요':'Looks fine','준비 중':'Coming soon','착용 중':'Wearing','후보':'Candidate','없음':'None','기본':'Default','해돋이':'Sunrise','숲':'Forest','바다':'Ocean','별밤':'Starry night','여자아이':'Girl','남자아이':'Boy','지금 입은 모습':'What is worn now',
+ '관리자 미리보기 · 테스트판에서만 보여요. 아무것도 저장하거나 지급하지 않아요. 새 캐릭터 후보 28종은 지급 방법이 아직 정해지지 않았어요.':'Admin preview · shown in test builds only. Nothing is saved or given out. How the 28 new candidate items will be earned is not decided yet.',
+ '지금 쓰는 기존 캐릭터예요. 정식 화면에서는 새 캐릭터가 준비될 때까지 이 모습이 그대로 나와요.':'This is the current character. The real screens keep showing it until the new character is ready.',
+ '미리보기 전용: 얼굴이 포함된 머리 그림을 쓰고 있어요. 앞머리·뒷머리 분리 그림이 오면 정식으로 적용해요.':'Preview only: this uses a head picture that includes the face. It becomes official once separate front/back hair art arrives.',
+ '모자를 쓰면 머리카락이 모자 밖으로 나올 수 있어요(곱슬·올림머리). 모자 전용 머리 그림이 필요해요.':'With a hat, hair can stick out past the hat (curls, buns). Hat-specific hair art is needed.',
+ '긴 바지 밑단이 신발 옆으로 조금 보여요. 이 바지·신발 조합용 변형 그림이 필요해요.':'The long-pants cuffs peek out beside the shoes. A pants variant for this pair is needed.','같이 입을 수 없는 조합이에요':'These cannot be worn together','그림이 아직 없어요':'Picture not available yet','착용 그림 준비 중이라 입히지 않았어요':'Worn picture is not ready, so it is not shown',
+ '옷은 성별과 상관없이 모두 입을 수 있어요. 지금은 피부 1종(피치)만 있어요. 피부 3종·머리색 4종·앞머리/뒷머리 분리·모자용 머리는 추가 그림을 기다리는 중이에요.':'Any clothes can be worn by anyone. Only one skin tone (peach) exists so far. Three skin tones, four hair colours, separate front/back hair and hat hair are waiting for more art.',
+ '모자와 귀마개는 하나만 고를 수 있어요.':'Pick either a hat or earmuffs.','목도리와 장갑은 함께 입을 수 있어요. 장갑과 손목시계는 하나만 고를 수 있어요.':'A scarf and gloves can be worn together. Pick either gloves or a watch.','가방은 옷과 따로 입어요. 장갑과 손목시계는 하나만 고를 수 있어요.':'Bags are worn separately from clothes. Pick either gloves or a watch.','원피스·멜빵바지 세트를 입으면 상의와 하의가 가려지고, 벗으면 이전 옷으로 돌아와요.':'A dress or overalls set hides the top and bottom; taking it off brings the earlier clothes back.',
+ '캐릭터 그림 목록을 불러오지 못했어요. 기존 캐릭터를 그대로 쓰고 있어요.':'Could not load the character list. The current character stays in use.','캐릭터':'Character'});
+(function(){Object.keys(FB_EN).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(EN,k))EN[k]=FB_EN[k];});})();
 /* ===== Official common design (Firebase build only: window.QT_DESIGN, set by firebase/scripts/build.mjs) =====
    Each function that draws a picture is replaced by a wrapper that shows the designer's image and keeps the original
    inline SVG hidden next to it. If the image fails to load, .dsx shows the SVG again (README: "불러오기 실패 시 기존 그림").
@@ -4677,7 +4786,8 @@ function dsInstall(){
  /* CSS-driven backgrounds (stage, calendar hills): if the image cannot load, the class is removed and the old art shows */
  [['ds-stage','K10_stage-default.webp'],['ds-cal','N03_calendar-hills.webp']].forEach(function(p){
   document.documentElement.classList.add(p[0]);var im=new Image();im.onerror=function(){document.documentElement.classList.remove(p[0]);};im.src=D+p[1];});
- var o_sun=sunScene;sunScene=function(h){return W(F('B01_start-sunrise.webp','','width:100%;height:'+h+'px;object-fit:cover;object-position:50% 100%;display:block'),o_sun(h),'ds-hero','width:100%;height:'+h+'px');};
+ /* B01 fills the whole yellow box (no band above it) and is anchored so the sun's face and sprout stay inside short banners */
+ var o_sun=sunScene;sunScene=function(h){return W(F('B01_start-sunrise.webp','','position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block'),o_sun(h),'ds-hero ds-b01','width:100%;min-height:'+h+'px');};
  var o_tod=todArt;todArt=function(p){var f=p==='morning'?'C01_home-morning.webp':p==='afternoon'?'C02_home-afternoon.webp':'C03_home-evening.webp';
   return W(F(f,'','width:100%;height:150px;object-fit:cover;display:block'),o_tod(p),'ds-hero','width:100%;height:150px');};
  var o_gift=giftSvg;giftSvg=function(n,st){return W(F('J01_gift-box.webp','','width:'+n+'px;height:'+n+'px;object-fit:contain;display:block'),o_gift(n,st),'',(st||'')+';width:'+n+'px;height:'+n+'px');};
@@ -4689,7 +4799,10 @@ function dsInstall(){
   var ci=CODE.indexOf(c),en=isEn(),day=en?DAY_EN[ci]:LABEL[ci]+'요일',sub=d?(d.getTime()===today().getTime()?t('오늘'):(en?MON_EN[d.getMonth()]+' '+d.getDate():(d.getMonth()+1)+'.'+d.getDate())):'',isT=sub===t('오늘');
   /* name label: centre at 50% / 79.3% of the image (README); the text is drawn by the app so Korean and English both work */
   var small=w<70,lab='<span class="dslab'+(isT?' today':'')+'" style="font-size:'+(small?Math.max(7,w*.15):w*.115).toFixed(1)+'px"><span class="dsl1">'+day+'</span>'+(sub&&!small?'<span class="dsl2">'+sub+'</span>':'')+'</span>';
-  return W(F(f,'','width:100%;height:100%;display:block')+lab,o_pot(c,state,w,d),'fpot dspot'+(state==='grow'?' grow':''),'width:'+w+'px;height:'+h+'px');};
+  /* growing: the sprout pot stays, the bloom pot fades and springs in over it (the old stem/leaf/petal sequence, redone with the designer's two pictures) */
+  var pf=state==='grow'?'G0'+(1+i)+'_pot-sprout-'+['mon','tue','wed','thu','fri'][i]+'.webp':'';
+  var imgs=state==='grow'?F(pf,'','width:100%;height:100%;display:block')+F(f,'class="dsbl"','position:absolute;left:0;top:0;width:100%;height:100%;display:block'):F(f,'','width:100%;height:100%;display:block');
+  return W(imgs+lab,o_pot(c,state,w,d),'fpot dspot'+(state==='grow'?' grow':''),'width:'+w+'px;height:'+h+'px');};
  var o_cel=celArt;celArt=function(day){var m={mon:'I03_complete-mon-balloons.webp',tue:'I04_complete-tue-sunburst.webp',wed:'I05_complete-wed-star.webp',thu:'I06_complete-thu-flower.webp',fri:'I07_complete-fri-rainbow.webp'};
   return W(F(m[day]||m.fri,'','width:130px;height:130px;object-fit:contain;display:block'),o_cel(day),'ds-cel ds-cel-'+day,'width:130px;height:130px');};
  var o_ring=bkNumRing;bkNumRing=function(n){return '<span class="bk-numwrap dsa">'+F('E04_book-number-ring.webp','','position:absolute;inset:0;width:100%;height:100%')+'<span class="dsf">'+o_ring(n).replace(/<span class="bk-bignum">.*$/,'').replace('<span class="bk-numwrap">','')+'</span><span class="bk-bignum">'+n+'</span></span>';};
