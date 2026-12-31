@@ -68,7 +68,7 @@ async function logoutFromProfile(p) { await goProfile(p); await p.click('#accoun
   ok(/자녀의 성과 이름\(실명\)/.test(await txt(p, '#app')) && /이 기기에만 저장/.test(await txt(p, '#app')), 'consent mentions full name collection and device-only recordings'); await shot(p, 'consent-ko');
   await p.click('[data-a=fbAgree]'); await p.click('[data-a=fbConsent]'); await p.waitForSelector('form[data-form=fbkid]');
   let u = await fsDoc('users/' + uid);
-  ok(u && u.consent && u.consent.privacyVersion === '2027-01-draft3' && u.consent.acceptedAt && u.email === MOM && u.schema === 1, 'consent version + time + schema saved in users/{uid}');
+  ok(u && u.consent && u.consent.privacyVersion === '2027-01-draft4' && u.consent.acceptedAt && u.email === MOM && u.schema === 1, 'consent version + time + schema saved in users/{uid}');
   ok((await fsDoc('families/' + uid)).ownerUid === uid, 'families/{uid} created with the same owner');
   await c.close();
 

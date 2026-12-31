@@ -2726,7 +2726,7 @@ var MEM_DAYS=['mon','tue','wed','thu','fri'];
 /* the claude.ai demo has no server: there recordings stay on the screen only */
 var MEM_FB=window.QT_AUTH_MODE==='firebase',MEM_DEMO=typeof Cloud==='undefined'||MEM_FB; /* the Firebase build never calls /api/recordings; audio stays on the device (alpha.5) */
 var MEM_INFO='<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>';
-var MEM_ACT={mon:'듣고 따라 읽기',tue:'빈칸에 말씀 블록 넣기',wed:'첫 글자 힌트',thu:'말씀 블록 순서대로',fri:'녹음해서 올리기'};
+var MEM_ACT={mon:'듣고 따라 읽기',tue:'빈칸에 말씀 블록 넣기',wed:'첫 글자 힌트',thu:'말씀 블록 순서대로',fri:MEM_FB?'스스로 말하고 녹음하기':'녹음해서 올리기'};
 function memPhrases(){return isEn()?MEM.en:MEM.ko;}
 function memWords(){return memPhrases().join(' ').split(/\s+/);}
 function memHint(w){var m=/[A-Za-z가-힣0-9]/.exec(w);return m?m[0]:w.charAt(0);}
@@ -2743,7 +2743,7 @@ function memFresh(day){
  if(day==='tue'){var bl=memBlanks();return {placed:{},bank:memShuffle(bl.length,11).map(function(k){return bl[k];}),sel:null};}
  if(day==='thu')return {n:0,bank:memShuffle(w.length,23),sel:null,miss:0};
  if(day==='wed')return {rev:{}};
- if(day==='fri')return {rec:'idle',phase:'show',peek:false,ms:0,err:'',list:null};
+ if(day==='fri')return {rec:'idle',phase:'show',peek:false,ms:0,err:'',list:null,saved:null,pending:null};
  return {playing:-1,wait:-1,waitMs:0,heard:false};
 }
 function memStarsRow(n,size){var h='';for(var i=0;i<5;i++)h+=star5(size||16,i<n?'#F8C548':'#E4DDD3');return '<span class="mstars" role="img" aria-label="'+t('암송 별 {n}개',{n:n})+'">'+h+'</span>';}
@@ -2784,7 +2784,7 @@ V.memory=function(){
  return '<div class="stack mempage"><div class="row">'+backBtn('memBack','',t('뒤로'),'')+'<div style="min-width:0"><h1 class="disp" style="font-size:24px">'+t('암송 연습')+'</h1><div class="meta">'+t('이번 주 암송 구절')+' · '+memRefText()+'</div></div></div>'+
  '<div class="mtop"><div class="between" style="align-items:center"><span class="chip" style="background:#FFFFFF;color:#5B4A9E">'+star4(12,'#9B8AE3')+t('보너스')+'</span>'+memStarsRow(n,18)+'</div>'+
  '<div class="mtabs" role="group" aria-label="'+t('요일')+'">'+tabs+'</div></div>'+
- (full?'<div class="row mfull">'+star5(34,'#F8C548')+'<div><div class="disp" style="font-size:19px">'+t('암송 별 5개를 다 모았어요!')+'</div><div style="font-size:13px;color:#5C4508">'+t('이번 주 말씀을 마음에 담았어요. 주일에 선생님께 외워 보여 드려요!')+'</div></div></div>':'')+
+ (full?'<div class="row mfull">'+star5(34,'#F8C548')+'<div><div class="disp" style="font-size:19px">'+t('암송 별 5개를 다 모았어요!')+'</div><div style="font-size:13px;color:#5C4508">'+(MEM_FB?t('이번 주 말씀을 마음에 담았어요!'):t('이번 주 말씀을 마음에 담았어요. 주일에 선생님께 외워 보여 드려요!'))+'</div></div></div>':'')+
  '<section class="mcard"><div class="row" style="gap:8px"><span class="chip" style="background:#E1DBF8;color:#4F4290">'+dayFull(MEM_DAYS.indexOf(day)+1)+'</span><span style="font-size:14px;font-weight:700">'+t(MEM_ACT[day])+'</span>'+(memDone(day)?'<span class="donecheck">'+chk(13,3.6)+'</span>':'')+'</div>'+body+'</section></div>';
 };
 function memRefText(){return pk('memRef');}
@@ -2792,6 +2792,7 @@ function memRefText(){return pk('memRef');}
 /* ---------- Friday: record & upload ---------- */
 var MemRec={wt:0,ft:0,rec:null,chunks:[],stream:null,blob:null,url:'',timer:0,t0:0,audio:null,playing:'',local:[]};
 function memRecBody(st){
+ if(MEM_FB)return memRecBodyFB(st);
  var s=st.rec,w=memWords(),list=st.list;
  if(st.phase==='show'){
   return '<div class="mhint">'+t('잘 보고 외워요! 곧 말씀이 사라져요')+'</div><div class="mverse">'+w.map(function(x){return '<span class="mword">'+esc(x)+'</span>';}).join(' ')+'</div><div class="mcd"><i style="animation-duration:'+st.ms+'ms"></i></div><button type="button" class="btn orange" data-a="memFriHide" style="height:50px;font-size:17px">'+t('다 외웠어요!')+'</button>';
@@ -2813,19 +2814,79 @@ function memRecBody(st){
  return h+'</div>';
 }
 function memLoadList(){
+ if(MEM_FB){memFbLoad();return;}
  if(MEM_DEMO){ui.mem.st.list=MemRec.local.slice();return;}
  if(!Cloud.user()){ui.mem.st.list=[];return;}
  api('GET','/recordings').then(function(d){if(view!=='memory'||!ui.mem||ui.mem.day!=='fri')return;ui.mem.st.list=d._status===200?d.recordings.filter(function(r){return r.verse===MEM.id;}):[];keepRender();},function(){if(ui.mem&&ui.mem.st)ui.mem.st.list=[];keepRender();});
+}
+
+/* ---------- Firebase edition: Friday recitation + optional recording kept only on this device (alpha.5) ---------- */
+function memFbKey(){return fbUser&&fbCur&&window.QTRec&&QTRec.supported()?[fbUser.uid,fbCur.id,String(MEM.id)]:null;}
+function memFbCan(){return !!(memFbKey()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);}
+function memFbFmt(ms){var s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function memFbLoad(){
+ var st=ui.mem&&ui.mem.st,k=memFbKey(),sn=MemRec.lsess=(MemRec.lsess||0)+1;if(!st)return;
+ if(!k){st.saved=null;return;}
+ QTRec.get(k[0],k[1],k[2]).then(function(r){if(sn!==MemRec.lsess||!ui.mem||ui.mem.st!==st)return;st.saved=r?{ms:r.ms,size:r.size,created:r.created}:null;keepRender();},function(){if(sn!==MemRec.lsess||!ui.mem||ui.mem.st!==st)return;st.saved=null;keepRender();});
+}
+function memFbRelease(){memStopStream();MemRec.rec=null;}
+/* recorder stopped (by the child, the 120 s limit, a phone call or the page going to the background) */
+function memFbFinish(sess,st,k,chunks,mime,t0){
+ memFbRelease();
+ if(sess!==MemRec.sess||!ui.mem||ui.mem.st!==st)return;      /* profile switched / signed out / left the page: nothing is kept */
+ var ms=Math.min(QTRec.MAX_MS,Date.now()-t0),blob=new Blob(chunks,{type:(mime||'audio/webm').split(';')[0]});
+ if(!blob.size||ms<800){st.rec='idle';st.err=t('녹음이 너무 짧아요. 다시 해 볼까요?');keepRender();return;}
+ st.rec='saving';st.err='';keepRender();
+ memFbSave(sess,st,k,blob,ms);
+}
+function memFbSave(sess,st,k,blob,ms){
+ QTRec.put(k[0],k[1],k[2],{blob:blob,ms:ms}).then(function(r){
+  if(ui.mem&&ui.mem.st===st){st.saved={ms:r.ms,size:r.size,created:r.created};st.pending=null;st.rec='idle';st.err='';keepRender();}
+ },function(){
+  if(ui.mem&&ui.mem.st===st){st.pending={blob:blob,ms:ms,k:k};st.rec='idle';st.err=t('이 기기에 저장하지 못했어요. 다시 저장해 볼까요? (이전 녹음은 그대로 있어요)');keepRender();}
+ });
+}
+function memFbPlayUrl(url,onend){if(!MemRec.audio)MemRec.audio=new Audio();var a=MemRec.audio;try{a.pause();}catch(e){}if(a._u&&a._u!==url){try{URL.revokeObjectURL(a._u);}catch(e){}}a._u=url;a.src=url;a.onended=function(){MemRec.playing='';keepRender();};a.onerror=function(){MemRec.playing='';toast(t('이 녹음을 재생할 수 없어요'));keepRender();};return a.play();}
+function memRecBodyFB(st){
+ var w=memWords(),h='',rec=st.rec,done=memDone('fri'),can=memFbCan();
+ var verse='<div class="mverse">'+w.map(function(x){return '<span class="mword">'+esc(x)+'</span>';}).join(' ')+'</div>';
+ if(st.phase==='show'){
+  return '<div class="mhint">'+t('말씀을 소리 내어 읽어요. 다 읽으면 말씀을 가려요')+'</div>'+verse+'<button type="button" class="btn orange" data-a="memFriHide">'+t('말씀 가리기')+'</button>';
+ }
+ h+='<div class="mhint">'+t('말씀이 가려졌어요. 스스로 외워서 말해 봐요!')+'</div>';
+ if(st.peek){h+=verse+'<button type="button" class="ghost" data-a="memFbPeek" style="align-self:center;height:40px">'+t('다시 가리기')+'</button>';}
+ else if(rec==='idle')h+='<button type="button" class="ghost" data-a="memFbPeek" style="align-self:center;height:40px">'+t('말씀 다시 확인하기')+'</button>';
+ if(st.err)h+='<div class="ferr" role="alert">'+ico(MEM_INFO,18,'#9A4518')+'<span>'+st.err+'</span></div>'+(st.pending?'<button type="button" class="btn ghostbtn" data-a="memFbRetrySave" style="height:48px;font-size:16px">'+t('다시 저장')+'</button>':'');
+ if(rec==='recording'){
+  h+='<div class="mrecwrap"><button type="button" class="mrec on" data-a="memFbStop" aria-label="'+t('녹음 끝내기')+'"><span class="msq"></span></button><div class="disp mtime" id="memtime">0:00</div><div class="meta">'+t('녹음하는 중… 다 말하면 눌러요')+'</div><button type="button" class="btn ghostbtn" data-a="memFbStop" style="height:48px;font-size:16px">'+t('녹음 끝내기')+'</button></div>';
+ }else if(rec==='saving'){
+  h+='<div class="mrecwrap"><div class="meta" role="status">'+t('저장하는 중…')+'</div></div>';
+ }else{
+  if(can)h+='<div class="mrecwrap"><button type="button" class="mrec" data-a="memFbRec" aria-label="'+(st.saved?t('다시 녹음하기'):t('녹음하기'))+'">'+ico('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/>',40,'#FFFFFF',2.4)+'</button><div class="disp" style="font-size:19px">'+(st.saved?t('다시 녹음하기'):t('녹음하기'))+'</div><div class="meta">'+t('녹음은 선택이에요. 안 해도 암송을 마칠 수 있어요')+'</div></div>';
+  else h+='<div class="meta" style="text-align:center">'+t('이 기기에서는 녹음할 수 없어요. 그래도 암송은 마칠 수 있어요')+'</div>';
+ }
+ if(st.saved){var on=MemRec.playing==='fb',d=new Date(st.saved.created);
+  h+='<div class="mlist"><div style="font-size:13px;font-weight:700;color:#4F4290">'+t('내 목소리')+'</div><div class="mrow"><button type="button" class="icon-btn" data-a="memFbPlay" aria-label="'+(on?t('멈추기'):t('내 목소리 듣기'))+'" style="background:'+(on?'#6F9A47':'#F3F0EA')+'">'+(on?'<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="#FFFFFF"/></svg>':'<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#4A2C25"/></svg>')+'</button>'+
+  '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">'+(on?t('듣는 중…'):t('내 목소리 듣기'))+'</div><div class="meta">'+memFbFmt(st.saved.ms)+' · '+md(d)+'</div></div>'+
+  '<button type="button" class="ghost" data-a="memFbDel" style="height:40px;font-size:14px"'+(rec!=='idle'?' disabled':'')+'>'+(ui.memDelArm==='fb'?t('한 번 더 누르면 지워요'):t('녹음 삭제하기'))+'</button></div></div>';
+ }
+ h+='<div class="meta" style="text-align:center">'+t('녹음은 이 기기에만 저장돼요.')+'</div>';
+ var busy=rec!=='idle';
+ h+=done?'<div class="disp" style="text-align:center;font-size:19px;color:#3F5A22">✓ '+t('암송을 마쳤어요!')+'</div>':'<button type="button" class="btn '+(busy?'off':'orange')+'" data-a="memFbDone"'+(busy?' disabled':'')+'>'+t('암송 완료하기')+'</button>';
+ return h;
 }
 /* Friday: the verse is shown for a while (longer verse, longer time), then disappears and the recorder appears */
 function memFriMs(){return Math.min(12000,Math.max(5000,3000+500*memWords().length));}
 function memFriStart(){
  var st=ui.mem&&ui.mem.st;if(!st)return;clearTimeout(MemRec.ft);
  st.phase='show';st.ms=memFriMs();keepRender();
+ if(MEM_FB)return;
  MemRec.ft=setTimeout(function(){if(ui.mem&&ui.mem.st===st&&st.phase==='show'){st.phase='hide';keepRender();}},st.ms);
 }
 function memStopStream(){try{if(MemRec.stream)MemRec.stream.getTracks().forEach(function(tr){tr.stop();});}catch(e){}MemRec.stream=null;clearInterval(MemRec.timer);}
-function memStopAll(){stopTTS();clearTimeout(MemRec.wt);clearTimeout(MemRec.ft);if(MemRec.rec&&MemRec.rec.state==='recording'){try{MemRec.rec.onstop=null;MemRec.rec.stop();}catch(e){}}memStopStream();if(MemRec.audio){try{MemRec.audio.pause();}catch(e){}}MemRec.playing='';}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&MEM_FB&&MemRec.rec&&MemRec.rec.state==='recording')MEM_ACTIONS.memFbStop();});
+window.addEventListener('pagehide',function(){if(MEM_FB&&MemRec.rec&&MemRec.rec.state==='recording')MEM_ACTIONS.memFbStop();});
+function memStopAll(){MemRec.sess=(MemRec.sess||0)+1;MemRec.lsess=(MemRec.lsess||0)+1;stopTTS();clearTimeout(MemRec.wt);clearTimeout(MemRec.ft);if(MemRec.rec&&MemRec.rec.state==='recording'){try{MemRec.rec.onstop=null;MemRec.rec.stop();}catch(e){}}memStopStream();if(MemRec.audio){try{MemRec.audio.pause();}catch(e){}}MemRec.playing='';}
 function memPickMime(){var c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return '';for(var i=0;i<c.length;i++)if(MediaRecorder.isTypeSupported(c[i]))return c[i];return '';}
 
 /* ---------- Monday: read aloud phrase by phrase ---------- */
@@ -2951,6 +3012,48 @@ var MEM_ACTIONS={
  memSlot:function(v){var st=ui.mem.st;if(st.sel===null){toast(t('아래 말씀 블록을 먼저 골라요'));return;}memTry(st.sel,v);},
  memReveal:function(v){var st=ui.mem.st;st.rev[+v]=true;memSay(memWords()[+v]);keepRender();},
  memHideAll:function(){ui.mem.st.rev={};keepRender();},
+
+ memFbPeek:function(){var st=ui.mem.st;st.peek=!st.peek;keepRender();},
+ memFbRec:function(){
+  var st=ui.mem.st,k=memFbKey();st.err='';
+  if(!memFbCan()||!k){st.err=t('이 기기에서는 녹음할 수 없어요. 그래도 암송은 마칠 수 있어요');keepRender();return;}
+  if(MemRec.audio){try{MemRec.audio.pause();}catch(e){}MemRec.playing='';}
+  var sess=++MemRec.sess;st.peek=false;
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(stream){
+   if(sess!==MemRec.sess||view!=='memory'||!ui.mem||ui.mem.st!==st){stream.getTracks().forEach(function(tr){tr.stop();});return;}
+   var mt=memPickMime(),chunks=[],rec;
+   try{rec=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});}catch(e){try{rec=new MediaRecorder(stream);}catch(e2){stream.getTracks().forEach(function(tr){tr.stop();});st.err=t('이 기기에서는 녹음할 수 없어요. 그래도 암송은 마칠 수 있어요');keepRender();return;}}
+   MemRec.stream=stream;MemRec.rec=rec;var t0=Date.now();MemRec.t0=t0;
+   rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)chunks.push(ev.data);};
+   rec.onerror=function(){MEM_ACTIONS.memFbStop();};
+   rec.onstop=function(){memFbFinish(sess,st,k,chunks,rec.mimeType||mt,t0);};
+   stream.getAudioTracks().forEach(function(tr){tr.onended=function(){MEM_ACTIONS.memFbStop();};});
+   rec.start(250);st.rec='recording';keepRender();
+   clearInterval(MemRec.timer);
+   MemRec.timer=setInterval(function(){var ms=Date.now()-t0,el=document.getElementById('memtime');if(el)el.textContent=memFbFmt(ms);if(ms>=QTRec.MAX_MS)MEM_ACTIONS.memFbStop();},250);
+  },function(e){
+   if(sess!==MemRec.sess||!ui.mem||ui.mem.st!==st)return;
+   st.err=e&&e.name==='NotAllowedError'?t('마이크를 쓸 수 있게 허락해 주세요. 허락하지 않아도 암송은 마칠 수 있어요'):t('이 기기에서는 녹음할 수 없어요. 그래도 암송은 마칠 수 있어요');keepRender();
+  });
+ },
+ memFbStop:function(){clearInterval(MemRec.timer);var r=MemRec.rec;if(r&&r.state==='recording'){try{r.stop();}catch(e){memFbRelease();}}else memStopStream();},
+ memFbRetrySave:function(){var st=ui.mem.st,p=st.pending;if(!p)return;st.rec='saving';st.err='';keepRender();memFbSave(MemRec.sess,st,p.k,p.blob,p.ms);},
+ memFbPlay:function(){
+  var st=ui.mem.st,k=memFbKey();if(!k)return;
+  if(MemRec.playing==='fb'){if(MemRec.audio)MemRec.audio.pause();MemRec.playing='';keepRender();return;}
+  QTRec.get(k[0],k[1],k[2]).then(function(r){
+   if(!r||!ui.mem||ui.mem.st!==st){return;}
+   MemRec.playing='fb';keepRender();
+   return memFbPlayUrl(URL.createObjectURL(r.blob)).catch(function(){MemRec.playing='';toast(t('이 녹음을 재생할 수 없어요'));keepRender();});
+  },function(){toast(t('이 녹음을 불러올 수 없어요'));});
+ },
+ memFbDel:function(){
+  var st=ui.mem.st,k=memFbKey();if(!k)return;
+  if(ui.memDelArm!=='fb'){ui.memDelArm='fb';keepRender();return;}
+  ui.memDelArm='';if(MemRec.playing==='fb'&&MemRec.audio){MemRec.audio.pause();MemRec.playing='';}
+  QTRec.del(k[0],k[1],k[2]).then(function(){if(ui.mem&&ui.mem.st===st){st.saved=null;toast(t('녹음을 지웠어요'));keepRender();}},function(){toast(t('녹음을 지우지 못했어요. 다시 해 보세요'));keepRender();});
+ },
+ memFbDone:function(){if(ui.mem.st.rec!=='idle')return;stopTTS();memComplete('fri');keepRender();},
  memFriHide:function(){var st=ui.mem.st;clearTimeout(MemRec.ft);st.phase='hide';keepRender();},
  memPeek:function(){var st=ui.mem.st;st.peek=true;memFriStart();},
  memRecStart:function(){
@@ -4109,6 +4212,7 @@ document.addEventListener('keydown',function(e){if(ui.verse){if(e.key==='Escape'
    alpha.3: parent account, e-mail verification, consent, child profiles (full name, character) in Cloud Firestore.
    Progress records are still kept on this device (Cloud local mode); cloud progress arrives in alpha.4. */
 var FB_EN={
+
  'Growing in God\'s Word Every Day':'Growing in God\'s Word Every Day','매일 말씀과 함께 자라요!':'Growing in God\'s Word Every Day!',
  'Google로 시작하기':'Continue with Google','이메일로 시작하기':'Continue with Email','이메일':'Email','비밀번호':'Password','비밀번호 (8자 이상)':'Password (8+ characters)',
  '이메일로 시작해요':'Start with your email','처음이에요 · 가입하기':'New here · Sign up','이미 계정이 있어요 · 로그인':'I have an account · Sign in',
@@ -4157,7 +4261,7 @@ Object.assign(FB_EN,{
  '저장 완료':'Saved','저장 중':'Saving…','연결 대기 중':'Waiting for connection','다시 시도':'Retry','이 기기에 저장됨':'Saved on this device',
  '받는 정보: 부모 이메일(또는 Google 계정), 자녀의 성과 이름(실명), 묵상·암송 기록, 손글씨와 그림, 감사 노트, 캐릭터와 보상 정보예요.':'What we collect: the parent\'s e-mail (or Google account), the child\'s full name, devotion and memory-verse records, handwriting and drawings, thank-you notes, and character and reward information.',
  '쓰는 곳: 프로필을 알아보고 보여 주고, 기록을 보관하고 다른 기기에서 이어 하는 데만 써요. 광고나 추적에 쓰지 않고, 다른 가족이나 외부에 공개하지 않아요.':'How it is used: only to recognize and show the profile, keep the records and continue on other devices. No ads, no tracking, and nothing is shown to other families or outsiders.',
- '암송 녹음은 이 기기에만 저장되고 서버로 보내지 않아요. 기기를 바꾸거나 브라우저 데이터를 지우면 녹음은 복원되지 않아요. (녹음 저장 기능은 다음 업데이트에서 제공돼요.)':'Memory-verse recordings stay only on this device and are never sent to a server. If you change devices or clear browser data, recordings cannot be restored. (Saving recordings arrives in the next update.)',
+ '암송 녹음은 이 기기에만 저장되고 서버로 보내지 않아요. 말씀마다 가장 최근 녹음 1개(최대 120초)만 남고, 언제든 지울 수 있어요. 기기를 바꾸거나 브라우저 데이터를 지우면 녹음은 복원되지 않아요.':'Memory-verse recordings stay only on this device and are never sent to a server. Only the latest recording per verse (up to 120 seconds) is kept, and you can delete it any time. If you change devices or clear browser data, recordings cannot be restored.',
  '지우기: 부모 관리에서 자녀 프로필이나 계정을 삭제하면 저장된 기록도 함께 삭제돼요. 문의: littleonesqt@gmail.com':'Deleting: if you delete a child profile or the account in Parent management, the saved records are deleted with it. Questions: littleonesqt@gmail.com',
  '묵상 기록은 부모 계정에 저장돼요. 다른 기기에서도 이어서 할 수 있어요.':'Devotion records are saved to the parent account, so you can continue on other devices.',
  '저장된 묵상 기록이 모두 지워지고 되돌릴 수 없어요. 녹음은 이 기기에만 있어요. 다른 기기에 남은 녹음은 이 기기에서 지울 수 없어요.':'All saved devotion records will be erased and this cannot be undone. Recordings exist only on a device; recordings on other devices cannot be erased from here.',
@@ -4175,7 +4279,7 @@ Object.assign(FB_EN,{
 (function(){Object.keys(FB_EN).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(EN,k))EN[k]=FB_EN[k];});})();
 var FB=(window.QT_AUTH_MODE==='firebase'&&window.QTAuth&&window.QTData)?window.QTAuth:null;
 var FD=FB?window.QTData:null;
-var FB_PRIVACY_VERSION='2027-01-draft3';
+var FB_PRIVACY_VERSION='2027-01-draft4';
 var FB_WIPE_ON_LOGOUT=false; /* stays false until progress is confirmed in the cloud (alpha.4) */
 var IC_GOOGLE='<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.5 5.8c4.4-4.1 7-10.1 7-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.7-2.1 15.6-5.7l-7.5-5.8c-2.1 1.4-4.8 2.3-8.1 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 var IC_MAIL='<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 6 8-6"/>';
@@ -4254,7 +4358,7 @@ V.fbverify=function(){
 V.fbconsent=function(){
  var ag=ui.fb.agree,line=function(s){return '<div class="row" style="align-items:flex-start;gap:10px"><span style="margin-top:2px">'+ico('<path d="M5 12l5 5 9-10"/>',18,'#44572A',3)+'</span><span style="font-size:15px;line-height:1.5;word-break:keep-all">'+s+'</span></div>';};
  return '<div class="stack authpage">'+fbHead(false)+'<div style="text-align:center"><span class="chip" style="background:#FBEBB8;color:#6E5410">'+t('부모님 확인')+'</span><h1 class="disp" style="font-size:27px;margin-top:10px">'+t('개인정보 안내')+'</h1></div>'+
- '<div class="card stack" style="gap:12px">'+line(t('받는 정보: 부모 이메일(또는 Google 계정), 자녀의 성과 이름(실명), 묵상·암송 기록, 손글씨와 그림, 감사 노트, 캐릭터와 보상 정보예요.'))+line(t('쓰는 곳: 프로필을 알아보고 보여 주고, 기록을 보관하고 다른 기기에서 이어 하는 데만 써요. 광고나 추적에 쓰지 않고, 다른 가족이나 외부에 공개하지 않아요.'))+line(t('암송 녹음은 이 기기에만 저장되고 서버로 보내지 않아요. 기기를 바꾸거나 브라우저 데이터를 지우면 녹음은 복원되지 않아요. (녹음 저장 기능은 다음 업데이트에서 제공돼요.)'))+line(t('지우기: 부모 관리에서 자녀 프로필이나 계정을 삭제하면 저장된 기록도 함께 삭제돼요. 문의: littleonesqt@gmail.com'))+'</div>'+
+ '<div class="card stack" style="gap:12px">'+line(t('받는 정보: 부모 이메일(또는 Google 계정), 자녀의 성과 이름(실명), 묵상·암송 기록, 손글씨와 그림, 감사 노트, 캐릭터와 보상 정보예요.'))+line(t('쓰는 곳: 프로필을 알아보고 보여 주고, 기록을 보관하고 다른 기기에서 이어 하는 데만 써요. 광고나 추적에 쓰지 않고, 다른 가족이나 외부에 공개하지 않아요.'))+line(t('암송 녹음은 이 기기에만 저장되고 서버로 보내지 않아요. 말씀마다 가장 최근 녹음 1개(최대 120초)만 남고, 언제든 지울 수 있어요. 기기를 바꾸거나 브라우저 데이터를 지우면 녹음은 복원되지 않아요.'))+line(t('지우기: 부모 관리에서 자녀 프로필이나 계정을 삭제하면 저장된 기록도 함께 삭제돼요. 문의: littleonesqt@gmail.com'))+'</div>'+
  '<div style="text-align:center"><a href="privacy.html" target="_blank" rel="noopener" class="ghost" style="font-size:14px;text-decoration:underline">'+t('개인정보 처리방침 보기')+'</a></div>'+
  '<button type="button" class="ack'+(ag?' on':'')+'" data-a="fbAgree" aria-pressed="'+!!ag+'"><span class="tick'+(ag?' on':'')+'">'+(ag?chk(14,3.4):'')+'</span><span>'+t('저는 부모(보호자)이고, 개인정보 안내를 읽고 동의해요')+'</span></button>'+fbErrBox()+
  '<button class="btn '+(ag&&!ui.fb.busy?'dark':'off')+'" type="button" data-a="fbConsent"'+(ag?'':' aria-disabled="true"')+(ui.fb.busy?' disabled':'')+'>'+(ui.fb.busy?t('저장 중…'):t('동의하고 계속하기')+arrow())+'</button>'+fbOut2()+'</div>';
@@ -4386,10 +4490,12 @@ function fbRoute(){
  ui.fb.setDefault=false;fbShow('fbpick');
 }
 /* device copies of profiles that no longer exist (deleted on another device) are removed; only when the list really came from the server */
-function fbPurge(){try{var keep={};fbAcct.children.forEach(function(c){keep[c.id]=1;});var pre='iamkids.u.'+fbUser.uid+'.';Object.keys(localStorage).forEach(function(k){if(k.indexOf(pre)===0&&!keep[k.slice(pre.length)])localStorage.removeItem(k);});}catch(e){}}
+function fbPurgeRec(uid,id){try{if(window.QTRec&&QTRec.supported())QTRec.purge(uid,id||null).catch(function(){});}catch(e){}}
+function fbPurge(){try{if(window.QTRec&&QTRec.supported())QTRec.purgeExcept(fbUser.uid,fbAcct.children.map(function(c){return c.id;})).catch(function(){});}catch(e){}try{var keep={};fbAcct.children.forEach(function(c){keep[c.id]=1;});var pre='iamkids.u.'+fbUser.uid+'.';Object.keys(localStorage).forEach(function(k){if(k.indexOf(pre)===0&&!keep[k.slice(pre.length)])localStorage.removeItem(k);});}catch(e){}}
 /* changes a device still holds for profiles that are not open (left while saving, signed out, offline) are sent in the background */
 function fbSweepAll(){if(!fbUser||!fbAcct||!window.QTSync)return;var uid=fbUser.uid,ids=fbAcct.children.map(function(c){return c.id;});ids.reduce(function(p,id){return p.then(function(){return Cloud.sweep(uid,id,window.QTSync);});},Promise.resolve());}
 window.addEventListener('online',function(){if(FB&&fbUser&&fbAcct)fbSweepAll();});
+window.__qtRec={stop:function(){memStopAll();}};
 function fbStopMedia(){try{qStopSpeak();}catch(e){}try{stopTTS();}catch(e){}try{if(window.__qtRec&&window.__qtRec.stop)window.__qtRec.stop();}catch(e){}}
 var fbEnterSeq=0;
 function fbEnter(childId){
@@ -4471,7 +4577,7 @@ function fbRunDelete(){
  var r=ui.fb.re||{};ui.fb.busy=true;ui.fb.err='';keepRender();
  if(r.kind==='resume'){
   var ids=(fbAcct&&fbAcct.pendingDelete||[]).slice();
-  ids.reduce(function(p,id){return p.then(function(){return FD.deleteChild(fbUser.uid,id).then(function(){try{localStorage.removeItem(fbLocalKey(id));}catch(e){}});});},Promise.resolve()).then(function(){
+  ids.reduce(function(p,id){return p.then(function(){return FD.deleteChild(fbUser.uid,id).then(function(){try{localStorage.removeItem(fbLocalKey(id));}catch(e){}fbPurgeRec(fbUser.uid,id);});});},Promise.resolve()).then(function(){
    fbAcct.pendingDelete=[];ui.fb.busy=false;ui.fb.re=null;fbShow('fbmanage');toast(t('삭제했어요'));
   },function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)==='network'?'save':'unknown';keepRender();});
   return;
@@ -4480,6 +4586,7 @@ function fbRunDelete(){
   var id=r.id;
   FD.deleteChild(fbUser.uid,id).then(function(){
    try{localStorage.removeItem(fbLocalKey(id));}catch(e){}
+   fbPurgeRec(fbUser.uid,id);
    fbAcct.children=fbAcct.children.filter(function(c){return c.id!==id;});
    if(fbDefault()===id)fbSetDefault('');
    if(fbCur&&fbCur.id===id){Cloud.detach();resetLocal();fbCur=null;}
@@ -4489,7 +4596,7 @@ function fbRunDelete(){
  }
  var uid=fbUser.uid;
  FD.deleteAccountData(uid).then(function(){return FB.deleteAuthUser();}).then(function(){
-  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('iamkids.u.'+uid+'.')===0||k==='qt.dev.default.'+uid)localStorage.removeItem(k);});localStorage.removeItem('qt.fb.lastUid');}catch(e){}
+  fbPurgeRec(uid);try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('iamkids.u.'+uid+'.')===0||k==='qt.dev.default.'+uid)localStorage.removeItem(k);});localStorage.removeItem('qt.fb.lastUid');}catch(e){}
   fbOut=true;Cloud.detach();fbUser=null;fbAcct=null;fbCur=null;resetLocal();ui.fb.busy=false;ui.fb.re=null;fbOut=false;
   FB.signOut().catch(function(){});fbShow('fbwelcome');toast(t('삭제했어요'));
  },function(e){ui.fb.busy=false;ui.fb.err=(e&&e.key)==='network'?'save':((e&&e.key)||'unknown');keepRender();});
@@ -4558,6 +4665,6 @@ function fbLogout(){
 Object.assign(A,FB_ACTIONS);
 (function(){var a=A.setLang,b=A.lang;A.setLang=function(v){a(v);fbLocale(v);};if(b)A.lang=function(v){b(v);fbLocale(v);};})();
 /* test hook: only the emulator build (never staging or production) */
-if(window.QT_BUILD&&window.QT_BUILD.env==='emulator')window.__qtTest={S:function(){return S;},save:save,Cloud:Cloud,ui:ui};
+if(window.QT_BUILD&&window.QT_BUILD.env==='emulator')window.__qtTest={S:function(){return S;},save:save,Cloud:Cloud,ui:ui,Mem:MemRec};
 if(FB)fbBoot();else boot();
 })();

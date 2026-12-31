@@ -1,6 +1,6 @@
 // Tiny static file server for dist/web during tests. node static.js <port>
 const http = require('http'), fs = require('fs'), path = require('path');
-const root = path.resolve(__dirname, '..', 'dist', 'web');
+const root = process.env.STATIC_ROOT ? path.resolve(process.env.STATIC_ROOT) : path.resolve(__dirname, '..', 'dist', 'web');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
