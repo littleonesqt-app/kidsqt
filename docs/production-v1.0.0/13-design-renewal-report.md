@@ -59,7 +59,7 @@
 실제 Firebase Staging 배포 확인, iPhone·Android·iPad·홈 화면 앱(PWA)에서 이미지 선명도·로딩·글자 줄바꿈, 느린 네트워크에서의 첫 로딩 체감, 개인정보 처리방침 문구 확정.
 
 ## 9. 커밋
-`production-v1.0.0` 최종 SHA: `d7b5590` (보고서 반영 커밋 직전 코드와 동일, 이 줄만 이후 추가). 버전 표시 `v1.0.0-alpha.5.1`.
+`production-v1.0.0` 최종 SHA: `be7aa9a` (브랜치 `alpha5-1-baseline`) (보고서 반영 커밋 직전 코드와 동일, 이 줄만 이후 추가). 버전 표시 `v1.0.0-alpha.5.1`.
 
 ## 10. Windows PowerShell 배포 안내 (Hosting만, Rules 변경 없음)
 ```powershell
