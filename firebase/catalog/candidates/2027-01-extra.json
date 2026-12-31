@@ -347,6 +347,25 @@
       "layer": "bottom",
       "file": "pants_denim.png"
      }
+    ],
+    "variants": [
+     {
+      "ifShoe": [
+       "feet_hiker",
+       "winter27_45_01"
+      ],
+      "file": "pants_denim_boot.png",
+      "mode": "boot"
+     },
+     {
+      "ifShoe": [
+       "base_shoe_05",
+       "feet_court",
+       "winter27_45_02"
+      ],
+      "file": "pants_denim_high.png",
+      "mode": "high"
+     }
     ]
    },
    "thumbnail": {
@@ -369,6 +388,25 @@
       "layer": "bottom",
       "file": "pants_khaki.png"
      }
+    ],
+    "variants": [
+     {
+      "ifShoe": [
+       "feet_hiker",
+       "winter27_45_01"
+      ],
+      "file": "pants_khaki_boot.png",
+      "mode": "boot"
+     },
+     {
+      "ifShoe": [
+       "base_shoe_05",
+       "feet_court",
+       "winter27_45_02"
+      ],
+      "file": "pants_khaki_high.png",
+      "mode": "high"
+     }
     ]
    },
    "thumbnail": {
@@ -390,6 +428,25 @@
      {
       "layer": "bottom",
       "file": "pants_track.png"
+     }
+    ],
+    "variants": [
+     {
+      "ifShoe": [
+       "feet_hiker",
+       "winter27_45_01"
+      ],
+      "file": "pants_track_boot.png",
+      "mode": "boot"
+     },
+     {
+      "ifShoe": [
+       "base_shoe_05",
+       "feet_court",
+       "winter27_45_02"
+      ],
+      "file": "pants_track_high.png",
+      "mode": "high"
      }
     ]
    },

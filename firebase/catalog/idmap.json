@@ -1,0 +1,922 @@
+{
+ "note": "수동 검토용 대응표. 자동 연결·지급·치환에 쓰지 않습니다.",
+ "oldToNew": [
+  {
+   "old": "starter",
+   "slot": "shirt",
+   "name": "기본 티셔츠",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "mint",
+   "slot": "shirt",
+   "name": "초록 무지개",
+   "new": "base_shirt_03",
+   "kind": "similar",
+   "note": "색만 같음(민트)"
+  },
+  {
+   "old": "star",
+   "slot": "shirt",
+   "name": "라벤더 별",
+   "new": "base_shirt_05",
+   "kind": "similar",
+   "note": "색만 같음(라벤더)"
+  },
+  {
+   "old": "heart",
+   "slot": "shirt",
+   "name": "핑크 하트",
+   "new": "base_shirt_02",
+   "kind": "similar",
+   "note": "복숭아/핑크 계열"
+  },
+  {
+   "old": "dots",
+   "slot": "shirt",
+   "name": "하늘 물방울",
+   "new": "base_shirt_01",
+   "kind": "similar",
+   "note": "하늘색 계열"
+  },
+  {
+   "old": "cross",
+   "slot": "shirt",
+   "name": "초코 십자가",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "b_basic",
+   "slot": "bottom",
+   "name": "기본 바지",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "b_skirt_basic",
+   "slot": "bottom",
+   "name": "기본 치마",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "b_shorts_sky",
+   "slot": "bottom",
+   "name": "하늘 반바지",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "b_shorts_mint",
+   "slot": "bottom",
+   "name": "초록 반바지",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "b_shorts_denim",
+   "slot": "bottom",
+   "name": "청반바지",
+   "new": "base_bottom_01",
+   "kind": "same",
+   "note": "이름·종류 일치"
+  },
+  {
+   "old": "b_pants_choco",
+   "slot": "bottom",
+   "name": "초코 바지",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "b_skirt_pink",
+   "slot": "bottom",
+   "name": "핑크 주름치마",
+   "new": "base_bottom_02",
+   "kind": "similar",
+   "note": "주름치마, 색 확인 필요"
+  },
+  {
+   "old": "b_skirt_lav",
+   "slot": "bottom",
+   "name": "라벤더 튤립치마",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "b_skirt_plaid",
+   "slot": "bottom",
+   "name": "체크 치마",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "b_skirt_mint",
+   "slot": "bottom",
+   "name": "민트 프릴치마",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "p_jeans",
+   "slot": "bottom",
+   "name": "청바지",
+   "new": "pants_denim",
+   "kind": "same",
+   "note": "이름·종류 일치(긴바지)"
+  },
+  {
+   "old": "p_cargo",
+   "slot": "bottom",
+   "name": "카고 바지",
+   "new": "pants_cargo",
+   "kind": "similar",
+   "note": "카고, 새 것은 반바지"
+  },
+  {
+   "old": "p_jogger",
+   "slot": "bottom",
+   "name": "회색 조거팬츠",
+   "new": "base_bottom_03",
+   "kind": "similar",
+   "note": "조거, 색이 다름(민트)"
+  },
+  {
+   "old": "p_cord",
+   "slot": "bottom",
+   "name": "골덴 바지",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "p_navy",
+   "slot": "bottom",
+   "name": "네이비 슬랙스",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "p_wide",
+   "slot": "bottom",
+   "name": "크림 와이드팬츠",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "p_flare",
+   "slot": "bottom",
+   "name": "나팔 청바지",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "p_legging",
+   "slot": "bottom",
+   "name": "라벤더 레깅스",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "p_pinkjog",
+   "slot": "bottom",
+   "name": "핑크 조거팬츠",
+   "new": "base_bottom_03",
+   "kind": "similar",
+   "note": "조거, 색이 다름(민트)"
+  },
+  {
+   "old": "h_black",
+   "slot": "hair",
+   "name": "까만 머리",
+   "new": "base_hairColor_01",
+   "kind": "similar",
+   "note": "머리색만(모양 아님)"
+  },
+  {
+   "old": "h_caramel",
+   "slot": "hair",
+   "name": "캐러멜 머리",
+   "new": "base_hairColor_03",
+   "kind": "similar",
+   "note": "머리색만"
+  },
+  {
+   "old": "h_honey",
+   "slot": "hair",
+   "name": "꿀색 머리",
+   "new": "base_hairColor_04",
+   "kind": "similar",
+   "note": "머리색만"
+  },
+  {
+   "old": "h_berry",
+   "slot": "hair",
+   "name": "베리 머리",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "h_spiky",
+   "slot": "hair",
+   "name": "삐죽삐죽 머리",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "h_curly",
+   "slot": "hair",
+   "name": "곱슬 머리",
+   "new": "base_hair_05",
+   "kind": "same",
+   "note": "곱슬"
+  },
+  {
+   "old": "h_quiff",
+   "slot": "hair",
+   "name": "올림 머리",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "h_bun",
+   "slot": "hair",
+   "name": "똥머리",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "h_buns",
+   "slot": "hair",
+   "name": "양갈래 똥머리",
+   "new": "base_hair_03",
+   "kind": "similar",
+   "note": "양쪽 번"
+  },
+  {
+   "old": "h_pig",
+   "slot": "hair",
+   "name": "땋은 양갈래",
+   "new": "base_hair_01",
+   "kind": "similar",
+   "note": "양갈래(땋은↔풀린)"
+  },
+  {
+   "old": "h_pony",
+   "slot": "hair",
+   "name": "포니테일",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "h_long",
+   "slot": "hair",
+   "name": "긴 웨이브 머리",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "s_basic",
+   "slot": "shoes",
+   "name": "하얀 운동화",
+   "new": "base_shoe_01",
+   "kind": "similar",
+   "note": "운동화, 하양↔하늘"
+  },
+  {
+   "old": "s_pink",
+   "slot": "shoes",
+   "name": "핑크 운동화",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "s_yellow",
+   "slot": "shoes",
+   "name": "노란 운동화",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "s_lav",
+   "slot": "shoes",
+   "name": "보라 운동화",
+   "new": "base_shoe_05",
+   "kind": "similar",
+   "note": "보라 계열 하이탑"
+  },
+  {
+   "old": "s_boots",
+   "slot": "shoes",
+   "name": "초코 부츠",
+   "new": "feet_hiker",
+   "kind": "similar",
+   "note": "갈색 털 부츠"
+  },
+  {
+   "old": "s_rain",
+   "slot": "shoes",
+   "name": "하늘 장화",
+   "new": "winter27_45_02",
+   "kind": "similar",
+   "note": "파란 장화 계열"
+  },
+  {
+   "old": "s_ugg",
+   "slot": "shoes",
+   "name": "카라멜 어그부츠",
+   "new": "winter27_45_01",
+   "kind": "similar",
+   "note": "카라멜 털 부츠 계열"
+  },
+  {
+   "old": "s_ugg_pink",
+   "slot": "shoes",
+   "name": "핑크 어그부츠",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "s_ugg_gray",
+   "slot": "shoes",
+   "name": "회색 어그부츠",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "s_fur",
+   "slot": "shoes",
+   "name": "하얀 털부츠",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "s_snow",
+   "slot": "shoes",
+   "name": "눈길 부츠",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "s_hitop",
+   "slot": "shoes",
+   "name": "빨강 농구화",
+   "new": "feet_court",
+   "kind": "similar",
+   "note": "농구화, 빨강↔주황"
+  },
+  {
+   "old": "s_mary",
+   "slot": "shoes",
+   "name": "리본 구두",
+   "new": "base_shoe_02",
+   "kind": "same",
+   "note": "이름 일치(리본 구두)"
+  },
+  {
+   "old": "s_ballet",
+   "slot": "shoes",
+   "name": "발레 슈즈",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "hd_cap",
+   "slot": "head",
+   "name": "주황 모자",
+   "new": "hat_ball",
+   "kind": "similar",
+   "note": "야구 모자, 색이 다름"
+  },
+  {
+   "old": "hd_bow",
+   "slot": "head",
+   "name": "핑크 리본",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "hd_crown",
+   "slot": "head",
+   "name": "반짝 왕관",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "hd_flower",
+   "slot": "head",
+   "name": "꽃 핀",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "hd_beanie",
+   "slot": "head",
+   "name": "보라 털모자",
+   "new": "winter27_42_03",
+   "kind": "similar",
+   "note": "보라 비니"
+  },
+  {
+   "old": "hd_pompom",
+   "slot": "head",
+   "name": "빨강 방울모자",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "hd_bear",
+   "slot": "head",
+   "name": "곰돌이 모자",
+   "new": "winter27_42_02",
+   "kind": "same",
+   "note": "이름 일치(곰돌이)"
+  },
+  {
+   "old": "hd_earflap",
+   "slot": "head",
+   "name": "귀덮개 모자",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "hd_dino",
+   "slot": "head",
+   "name": "공룡 모자",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "hd_bunny",
+   "slot": "head",
+   "name": "토끼 모자",
+   "new": "winter27_42_01",
+   "kind": "same",
+   "note": "이름 일치(토끼)"
+  },
+  {
+   "old": "hd_cat",
+   "slot": "head",
+   "name": "고양이 모자",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "a_glasses",
+   "slot": "fa",
+   "name": "동그란 안경",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "fa_sq",
+   "slot": "fa",
+   "name": "네모 안경",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "a_hglasses",
+   "slot": "fa",
+   "name": "하트 안경",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "fa_sun",
+   "slot": "fa",
+   "name": "멋쟁이 선글라스",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "fa_ribbon",
+   "slot": "fa",
+   "name": "리본 머리띠",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "fa_cat",
+   "slot": "fa",
+   "name": "고양이 귀 머리띠",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "fa_bunny",
+   "slot": "fa",
+   "name": "토끼 귀 머리띠",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "fa_bear",
+   "slot": "fa",
+   "name": "곰돌이 귀 머리띠",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "fa_muff",
+   "slot": "fa",
+   "name": "폭신 귀마개",
+   "new": "winter27_44_02",
+   "kind": "same",
+   "note": "귀마개 일치"
+  },
+  {
+   "old": "fa_phone",
+   "slot": "fa",
+   "name": "민트 헤드폰",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "f_blush",
+   "slot": "face",
+   "name": "발그레 볼",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "f_wink",
+   "slot": "face",
+   "name": "윙크",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "f_freckles",
+   "slot": "face",
+   "name": "주근깨",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "f_hearts",
+   "slot": "face",
+   "name": "하트 볼",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "f_grin",
+   "slot": "face",
+   "name": "활짝 웃음",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "a_bag",
+   "slot": "acc",
+   "name": "크로스백",
+   "new": "bag_sling",
+   "kind": "same",
+   "note": "크로스백 일치"
+  },
+  {
+   "old": "a_scarf",
+   "slot": "acc",
+   "name": "목도리",
+   "new": "winter27_44_01",
+   "kind": "similar",
+   "note": "목도리, 줄무늬"
+  },
+  {
+   "old": "a_backpack",
+   "slot": "acc",
+   "name": "책가방",
+   "new": "bag_pack",
+   "kind": "similar",
+   "note": "책가방↔백팩"
+  },
+  {
+   "old": "gl_red",
+   "slot": "glove",
+   "name": "빨강 벙어리장갑",
+   "new": "glove_mitten_01",
+   "kind": "similar",
+   "note": "벙어리장갑, 빨강↔분홍"
+  },
+  {
+   "old": "gl_bear",
+   "slot": "glove",
+   "name": "곰발 장갑",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "gl_snow",
+   "slot": "glove",
+   "name": "눈꽃 장갑",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "gl_blue",
+   "slot": "glove",
+   "name": "파랑 털장갑",
+   "new": "glove_mitten_02",
+   "kind": "similar",
+   "note": "벙어리장갑, 파랑↔하늘"
+  },
+  {
+   "old": "gl_gray",
+   "slot": "glove",
+   "name": "줄무늬 장갑",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "gl_pink",
+   "slot": "glove",
+   "name": "핑크 털장갑",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "gl_mint",
+   "slot": "glove",
+   "name": "민트 하트장갑",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "gl_cream",
+   "slot": "glove",
+   "name": "폭신 크림장갑",
+   "new": "glove_mitten_03",
+   "kind": "same",
+   "note": "크림 벙어리장갑"
+  },
+  {
+   "old": "o_cream",
+   "slot": "outer",
+   "name": "크림 판초",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "o_red",
+   "slot": "outer",
+   "name": "빨강 판초",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "o_snow",
+   "slot": "outer",
+   "name": "눈꽃 판초",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "o_bear",
+   "slot": "outer",
+   "name": "곰돌이 판초",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "o_plaid",
+   "slot": "outer",
+   "name": "체크 판초",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "o_pink",
+   "slot": "outer",
+   "name": "핑크 방울 판초",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "o_lav",
+   "slot": "outer",
+   "name": "라벤더 하트 판초",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "o_mint",
+   "slot": "outer",
+   "name": "민트 판초",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "x_tree",
+   "slot": "prop",
+   "name": "크리스마스 트리",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "x_sled",
+   "slot": "prop",
+   "name": "썰매",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "x_teddy",
+   "slot": "prop",
+   "name": "산타 곰돌이",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "x_snowman",
+   "slot": "prop",
+   "name": "눈사람",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "x_gift",
+   "slot": "prop",
+   "name": "선물 상자",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "x_santa",
+   "slot": "prop",
+   "name": "산타 모자",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "x_antler",
+   "slot": "prop",
+   "name": "루돌프 뿔",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "k_helmet_red",
+   "slot": "prop",
+   "name": "빨강 스키 헬멧",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "k_helmet_blue",
+   "slot": "prop",
+   "name": "파랑 스키 헬멧",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "k_helmet_pink",
+   "slot": "prop",
+   "name": "핑크 스키 헬멧",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "k_skis",
+   "slot": "prop",
+   "name": "스키와 스틱",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "k_board",
+   "slot": "prop",
+   "name": "스노보드",
+   "new": null,
+   "kind": null,
+   "note": ""
+  },
+  {
+   "old": "k_tube",
+   "slot": "prop",
+   "name": "눈썰매 튜브",
+   "new": null,
+   "kind": null,
+   "note": ""
+  }
+ ],
+ "newOnly": [
+  "feet_checks",
+  "feet_cleats",
+  "glove_navy",
+  "hat_bucket",
+  "hat_polar",
+  "hat_reverse",
+  "pants_khaki",
+  "pants_track",
+  "scarf_check",
+  "set_overalls",
+  "top_baseball",
+  "top_dino",
+  "top_dinohood",
+  "top_hoodie",
+  "top_polo",
+  "top_sailor",
+  "top_vest",
+  "watch_sky",
+  "feb27_01_01",
+  "feb27_01_02",
+  "feb27_01_03",
+  "feb27_02_01",
+  "feb27_02_02",
+  "feb27_02_03",
+  "feb27_03_01",
+  "feb27_03_02",
+  "feb27_03_03",
+  "feb27_04_01",
+  "feb27_04_02",
+  "feb27_04_03",
+  "base_shirt_04",
+  "base_shirt_06",
+  "base_bottom_04",
+  "base_bottom_05",
+  "base_bottom_06",
+  "base_shoe_03",
+  "base_shoe_04",
+  "base_shoe_06",
+  "winter27_43_01",
+  "winter27_43_02",
+  "winter27_43_03",
+  "winter27_44_03",
+  "winter27_45_03"
+ ]
+}

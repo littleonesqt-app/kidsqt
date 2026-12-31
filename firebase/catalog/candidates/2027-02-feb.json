@@ -1,0 +1,289 @@
+{
+ "release": "2027-02-feb",
+ "candidate": true,
+ "description": "Release CANDIDATE: 12 February items from DesignPack05 (3 per Friday, proposed dates in LA time, not verified against the weekly packs). grant:\"unset\": nothing is given to anyone. Preview only.",
+ "items": [
+  {
+   "id": "feb27_01_01",
+   "ko": "하트 니트",
+   "en": "Heart knit",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-05",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "shirt_feb27_01_01.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_01_01.webp"
+   }
+  },
+  {
+   "id": "feb27_01_02",
+   "ko": "눈꽃풀 티셔츠",
+   "en": "Snowdrop tee",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-05",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "shirt_feb27_01_02.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_01_02.webp"
+   }
+  },
+  {
+   "id": "feb27_01_03",
+   "ko": "잼 토스트 후드티",
+   "en": "Jam toast hoodie",
+   "slots": [
+    "shirt"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-05",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shirt",
+      "file": "shirt_feb27_01_03.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_01_03.webp"
+   }
+  },
+  {
+   "id": "feb27_02_01",
+   "ko": "베리 주름치마",
+   "en": "Berry skirt",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-12",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "bottom_feb27_02_01.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_02_01.webp"
+   }
+  },
+  {
+   "id": "feb27_02_02",
+   "ko": "새싹 반바지",
+   "en": "Sprout shorts",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-12",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "bottom_feb27_02_02.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_02_02.webp"
+   }
+  },
+  {
+   "id": "feb27_02_03",
+   "ko": "구름 포켓 반바지",
+   "en": "Cloud pocket shorts",
+   "slots": [
+    "bottom"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-12",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bottom",
+      "file": "bottom_feb27_02_03.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_02_03.webp"
+   }
+  },
+  {
+   "id": "feb27_03_01",
+   "ko": "날개 하트 가방",
+   "en": "Winged heart bag",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-19",
+   "kind": "bag",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bag",
+      "file": "acc_feb27_03_01.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_03_01.webp"
+   }
+  },
+  {
+   "id": "feb27_03_02",
+   "ko": "눈꽃풀 가방",
+   "en": "Snowdrop bag",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-19",
+   "kind": "bag",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bag",
+      "file": "acc_feb27_03_02.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_03_02.webp"
+   }
+  },
+  {
+   "id": "feb27_03_03",
+   "ko": "어린양 가방",
+   "en": "Lamb bag",
+   "slots": [
+    "accessory"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-19",
+   "kind": "bag",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "bag",
+      "file": "acc_feb27_03_03.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_03_03.webp"
+   }
+  },
+  {
+   "id": "feb27_04_01",
+   "ko": "하트 구두",
+   "en": "Heart shoes",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-26",
+   "drawOver": "none",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "shoe_feb27_04_01.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_04_01.webp"
+   }
+  },
+  {
+   "id": "feb27_04_02",
+   "ko": "눈꽃풀 단화",
+   "en": "Snowdrop shoes",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-26",
+   "drawOver": "none",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "shoe_feb27_04_02.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_04_02.webp"
+   }
+  },
+  {
+   "id": "feb27_04_03",
+   "ko": "어린양 운동화",
+   "en": "Lamb sneakers",
+   "slots": [
+    "shoe"
+   ],
+   "grant": "unset",
+   "month": "2027-02",
+   "proposedFriday": "2027-02-26",
+   "drawOver": "none",
+   "wearable": {
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "shoe",
+      "file": "shoe_feb27_04_03.png"
+     }
+    ]
+   },
+   "thumbnail": {
+    "file": "t/feb27_04_03.webp"
+   }
+  }
+ ]
+}

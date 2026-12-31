@@ -44,8 +44,13 @@
     1024
    ],
    "wearable": {
-    "status": "preview-only",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "body",
+      "file": "body_base_skin_01.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "tones.png",
@@ -56,8 +61,7 @@
      1024
     ],
     "file": "t/base_skin_01.webp"
-   },
-   "previewBody": "body_peach.png"
+   }
   },
   {
    "id": "base_skin_02",
@@ -75,8 +79,13 @@
     1024
    ],
    "wearable": {
-    "status": "preview-only",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "body",
+      "file": "body_base_skin_02.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "tones.png",
@@ -87,8 +96,7 @@
      1024
     ],
     "file": "t/base_skin_02.webp"
-   },
-   "previewBody": null
+   }
   },
   {
    "id": "base_skin_03",
@@ -106,8 +114,13 @@
     1024
    ],
    "wearable": {
-    "status": "preview-only",
-    "layers": []
+    "status": "ready",
+    "layers": [
+     {
+      "layer": "body",
+      "file": "body_base_skin_03.png"
+     }
+    ]
    },
    "thumbnail": {
     "sheet": "tones.png",
@@ -118,8 +131,7 @@
      1024
     ],
     "file": "t/base_skin_03.webp"
-   },
-   "previewBody": null
+   }
   },
   {
    "id": "base_hair_01",
@@ -137,11 +149,19 @@
     512
    ],
    "wearable": {
-    "status": "composite",
+    "status": "ready",
     "layers": [
      {
-      "layer": "head",
-      "file": "head_pigtails.png"
+      "layer": "hairBack",
+      "file": "hair_back_base_hair_01.png"
+     },
+     {
+      "layer": "hairFront",
+      "file": "hair_front_base_hair_01.png"
+     },
+     {
+      "layer": "hairFrontUnderHat",
+      "file": "hair_underhat_base_hair_01.png"
      }
     ]
    },
@@ -172,11 +192,19 @@
     512
    ],
    "wearable": {
-    "status": "composite",
+    "status": "ready",
     "layers": [
      {
-      "layer": "head",
-      "file": "head_bob.png"
+      "layer": "hairBack",
+      "file": "hair_back_base_hair_02.png"
+     },
+     {
+      "layer": "hairFront",
+      "file": "hair_front_base_hair_02.png"
+     },
+     {
+      "layer": "hairFrontUnderHat",
+      "file": "hair_underhat_base_hair_02.png"
      }
     ]
    },
@@ -207,11 +235,19 @@
     512
    ],
    "wearable": {
-    "status": "composite",
+    "status": "ready",
     "layers": [
      {
-      "layer": "head",
-      "file": "head_buns.png"
+      "layer": "hairBack",
+      "file": "hair_back_base_hair_03.png"
+     },
+     {
+      "layer": "hairFront",
+      "file": "hair_front_base_hair_03.png"
+     },
+     {
+      "layer": "hairFrontUnderHat",
+      "file": "hair_underhat_base_hair_03.png"
      }
     ]
    },
@@ -242,11 +278,19 @@
     512
    ],
    "wearable": {
-    "status": "composite",
+    "status": "ready",
     "layers": [
      {
-      "layer": "head",
-      "file": "head_waves.png"
+      "layer": "hairBack",
+      "file": "hair_back_base_hair_04.png"
+     },
+     {
+      "layer": "hairFront",
+      "file": "hair_front_base_hair_04.png"
+     },
+     {
+      "layer": "hairFrontUnderHat",
+      "file": "hair_underhat_base_hair_04.png"
      }
     ]
    },
@@ -277,11 +321,19 @@
     512
    ],
    "wearable": {
-    "status": "composite",
+    "status": "ready",
     "layers": [
      {
-      "layer": "head",
-      "file": "head_curls.png"
+      "layer": "hairBack",
+      "file": "hair_back_base_hair_05.png"
+     },
+     {
+      "layer": "hairFront",
+      "file": "hair_front_base_hair_05.png"
+     },
+     {
+      "layer": "hairFrontUnderHat",
+      "file": "hair_underhat_base_hair_05.png"
      }
     ]
    },
@@ -312,11 +364,19 @@
     512
    ],
    "wearable": {
-    "status": "composite",
+    "status": "ready",
     "layers": [
      {
-      "layer": "head",
-      "file": "head_part.png"
+      "layer": "hairBack",
+      "file": "hair_back_base_hair_06.png"
+     },
+     {
+      "layer": "hairFront",
+      "file": "hair_front_base_hair_06.png"
+     },
+     {
+      "layer": "hairFrontUnderHat",
+      "file": "hair_underhat_base_hair_06.png"
      }
     ]
    },
@@ -339,7 +399,8 @@
     "hairColor"
    ],
    "grant": "starter",
-   "hex": "#27232a"
+   "hex": "#27232a",
+   "tintIndex": 0
   },
   {
    "id": "base_hairColor_02",
@@ -349,7 +410,8 @@
     "hairColor"
    ],
    "grant": "starter",
-   "hex": "#52342d"
+   "hex": "#52342d",
+   "tintIndex": 1
   },
   {
    "id": "base_hairColor_03",
@@ -359,7 +421,8 @@
     "hairColor"
    ],
    "grant": "starter",
-   "hex": "#98502d"
+   "hex": "#98502d",
+   "tintIndex": 2
   },
   {
    "id": "base_hairColor_04",
@@ -369,7 +432,8 @@
     "hairColor"
    ],
    "grant": "starter",
-   "hex": "#dba358"
+   "hex": "#dba358",
+   "tintIndex": 3
   },
   {
    "id": "base_shirt_01",

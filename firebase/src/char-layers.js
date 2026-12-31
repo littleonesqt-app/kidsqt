@@ -60,7 +60,7 @@ export function plan(outfit, catalog, opts) {
   const shoeId = o.shoe, shoe = get(shoeId);
 
   put('shadow', 'shadow.png');
-  /* body (only the peach body exists; the other skins are reported, never faked) */
+  /* body: face + body in one image (DesignPack05). Exactly one body is ever drawn. */
   const skin = get(o.skin);
   if (!skin) out.missing.push('skin');
   else if (skin.previewBody) put('body', skin.previewBody);
@@ -89,14 +89,16 @@ export function plan(outfit, catalog, opts) {
   const hair = get(o.hair), hat = get(o.hat);
   if (hair) {
     if (composite(hair)) {
-      if (opts.preview) { out.previewOnly = true; hair.wearable.layers.forEach(l => put('head', l.file)); /* never tinted: the face is part of the image */
+      /* a face-including head must never be stacked on the new body (it already has the face): only the legacy peach preview body allows it */
+      if (opts.preview && skin && skin.previewBody) { out.previewOnly = true; hair.wearable.layers.forEach(l => put('head', l.file)); /* never tinted: the face is part of the image */
         if (hat) out.warnings.push('composite-head-with-hat:' + o.hair); }
       else out.blocked.push('composite-head:' + o.hair);
     } else if (ready(hair)) {
-      layersOf(hair, 'hairBack').forEach(l => put('hairBack', l.file, { tint: o.hairColor || null }));
+      const hc = get(o.hairColor), tint = hc && typeof hc.tintIndex === 'number' ? { i: hc.tintIndex, s: +String(o.hair).slice(-2) || 1 } : null; /* tint.js: colour 0..3, style 1..6; hair images only, never body or face */
+      layersOf(hair, 'hairBack').forEach(l => put('hairBack', l.file, { tint }));
       const under = hat && layersOf(hair, 'hairFrontUnderHat').length ? 'hairFrontUnderHat' : 'hairFront';
       if (hat && under === 'hairFront') out.blocked.push('no-under-hat-hair:' + o.hair); /* a wrong combination is not drawn and not called ok */
-      else layersOf(hair, under).forEach(l => put('hairFront', l.file, { tint: o.hairColor || null }));
+      else layersOf(hair, under).forEach(l => put('hairFront', l.file, { tint }));
     } else out.thumbsOnly.push(o.hair);
   } else out.missing.push('hair');
 
