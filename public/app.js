@@ -2465,7 +2465,8 @@ function onSessionExpired(){ui.cel=null;ui.verse=null;showAuth('session_expired'
 function freshAuth(){return {mode:'login',u:'',show:false,err:'',errX:null,busy:false};}
 ui.auth=freshAuth();
 function showAuth(err){ui.auth.err=err||'';ui.auth.busy=false;view='auth';window.scrollTo(0,0);render();}
-function resetLocal(){S=defaults();S.lang=prefLang();ui.cel=null;ui.verse=null;ui.giftOpen=false;ui.giftPick=null;ui.gsel=null;ui.preview=null;ui.qDate=null;ui.logoutArm=false;ui.auth=freshAuth();ui.tr=S.lang==='en'?'en':'ko';}
+function resetLocal(){try{albRelease();cpShotDrop();}catch(e){}
+S=defaults();S.lang=prefLang();ui.cel=null;ui.verse=null;ui.giftOpen=false;ui.giftPick=null;ui.gsel=null;ui.preview=null;ui.qDate=null;ui.logoutArm=false;ui.auth=freshAuth();ui.tr=S.lang==='en'?'en':'ko';}
 
 function afterLogin(user,opts){
  opts=opts||{};
@@ -4492,8 +4493,8 @@ function fbRoute(){
  ui.fb.setDefault=false;fbShow('fbpick');
 }
 /* device copies of profiles that no longer exist (deleted on another device) are removed; only when the list really came from the server */
-function fbPurgeRec(uid,id){try{if(window.QTRec&&QTRec.supported())QTRec.purge(uid,id||null).catch(function(){});}catch(e){}}
-function fbPurge(){try{if(window.QTRec&&QTRec.supported())QTRec.purgeExcept(fbUser.uid,fbAcct.children.map(function(c){return c.id;})).catch(function(){});}catch(e){}try{var keep={};fbAcct.children.forEach(function(c){keep[c.id]=1;});var pre='iamkids.u.'+fbUser.uid+'.';Object.keys(localStorage).forEach(function(k){if(k.indexOf(pre)===0&&!keep[k.slice(pre.length)])localStorage.removeItem(k);});}catch(e){}}
+function fbPurgeRec(uid,id){try{if(window.QTRec&&QTRec.supported())QTRec.purge(uid,id||null).catch(function(){});}catch(e){}try{if(window.QTPhoto&&QTPhoto.supported())QTPhoto.purge(uid,id||null).catch(function(){});}catch(e){}albRelease();}
+function fbPurge(){try{if(window.QTRec&&QTRec.supported())QTRec.purgeExcept(fbUser.uid,fbAcct.children.map(function(c){return c.id;})).catch(function(){});}catch(e){}try{if(window.QTPhoto&&QTPhoto.supported())QTPhoto.purgeExcept(fbUser.uid,fbAcct.children.map(function(c){return c.id;})).catch(function(){});}catch(e){}try{var keep={};fbAcct.children.forEach(function(c){keep[c.id]=1;});var pre='iamkids.u.'+fbUser.uid+'.';Object.keys(localStorage).forEach(function(k){if(k.indexOf(pre)===0&&!keep[k.slice(pre.length)])localStorage.removeItem(k);});}catch(e){}}
 /* changes a device still holds for profiles that are not open (left while saving, signed out, offline) are sent in the background */
 function fbSweepAll(){if(!fbUser||!fbAcct||!window.QTSync)return;var uid=fbUser.uid,ids=fbAcct.children.map(function(c){return c.id;});ids.reduce(function(p,id){return p.then(function(){return Cloud.sweep(uid,id,window.QTSync);});},Promise.resolve());}
 window.addEventListener('online',function(){if(FB&&fbUser&&fbAcct)fbSweepAll();});
@@ -4677,17 +4678,40 @@ var CP_CHARS=[ /* the six official starters (QT-Six.jpg); clothes are NOT tied t
  {hair:'base_hair_04',g:'m',n:'웨이브',en:'Waves',o:{shirt:'top_sailor',bottom:'pants_cargo',shoe:'feet_cleats'},pet:'pet_turtle'},
  {hair:'base_hair_05',g:'m',n:'곱슬',en:'Curls',o:{shirt:'top_dino',bottom:'pants_denim',shoe:'feet_court'},pet:'pet_bunny'},
  {hair:'base_hair_06',g:'m',n:'가르마',en:'Side part',o:{set:'set_overalls',shoe:'feet_checks'},pet:''}];
-var CP_TABS=[['char','캐릭터','Character'],['shirt','상의','Tops'],['bottom','하의','Bottoms'],['shoe','신발','Shoes'],['hat','모자·귀마개','Hats'],['scarf','목도리·장갑','Scarf & gloves'],['bag','가방·시계','Bags & more'],['pet','반려동물','Pets'],['bg','배경','Background'],['done','완성','Result']];
+var CP_TABS=[['char','캐릭터','Character'],['shirt','상의','Tops'],['bottom','하의','Bottoms'],['shoe','신발','Shoes'],['hat','모자·귀마개','Hats'],['scarf','목도리·장갑','Scarf & gloves'],['bag','가방·시계','Bags & more'],['feb','2월 후보','February'],['pet','반려동물','Pets'],['bg','배경','Background'],['done','완성','Result']];
 var CP_BGS=['','bg_sunrise','bg_forest','bg_ocean','bg_stars'];
 function cpName(it){return isEn()?it.en:it.ko;}
 function cpWF(f){return 'character/w/'+f.replace(/\.png$/,'.webp');}
+function cpLoadImg(src){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i);};i.onerror=function(){no(new Error(src));};i.src=src;});}
+/* hair colour: tint.js of DesignPack05 verbatim. colour 0 black, 1 espresso, 2 chestnut, 3 honey; style 1..6. Hair images only; never the body or face. */
+function cpTintHair(ctx,color,style){
+var w=ctx.canvas.width,h=ctx.canvas.height,img=ctx.getImageData(0,0,w,h),a=img.data;
+var table=[[[25,21,31],[52,47,56],[143,134,140]],[[47,24,21],[90,55,43],[179,124,96]],[[77,33,24],[156,76,45],[247,174,118]],[[121,64,30],[221,152,65],[255,235,162]]][color];
+for(var k=0;k<a.length;k+=4){
+if(!a[k+3])continue;
+var x=(k/4%w)*256/w,y=Math.floor(k/4/w)*512/h;
+if(style==1&&y>173&&(x<86||x>166)&&y<212&&a[k+1]-a[k+2]>60||style==2&&Math.hypot(x-191,y-115)<18&&a[k]>197)continue;
+var v=Math.min(1.99,Math.max(0,((a[k]*.45+a[k+1]*.45+a[k+2]*.1)-45)/76)),i=Math.floor(v);
+for(var j=0;j<3;j++)a[k+j]=table[i][j]*(1-v+i)+table[i+1][j]*(v-i);}
+ctx.putImageData(img,0,0);}
+var CPT={},CP_BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+function cpTKey(l){return l.file+'|'+l.tint.i+'|'+l.tint.s;}
+function cpTintCanvas(l){return cpLoadImg(cpWF(l.file)).then(function(im){var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;var x=c.getContext('2d');x.drawImage(im,0,0);cpTintHair(x,l.tint.i,l.tint.s);return c;});}
+function cpTintFix(l){var k=cpTKey(l);if(CPT[k])return;
+ CPT[k]={};cpTintCanvas(l).then(function(c){return new Promise(function(ok,no){c.toBlob(function(b){b?ok(b):no(new Error('blob'));},'image/webp',.92);});}).then(function(b){CPT[k].url=URL.createObjectURL(b);
+  Array.prototype.forEach.call(document.querySelectorAll('img[data-tk="'+k+'"]'),function(i){i.src=CPT[k].url;i.classList.remove('cptw');});
+ }).catch(function(){delete CPT[k];Array.prototype.forEach.call(document.querySelectorAll('img[data-tk="'+k+'"]'),function(i){var f=i.closest('.cpfig');if(f)f.classList.add('cperr');});});}
 function cpLoad(){if(CP.cat||CP.loading)return;CP.loading=true;
  fetch('character/catalog.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var m=new Map();j.items.forEach(function(it){m.set(it.id,it);});CP.cat=m;CP.list=j.items;CP.loading=false;if(!CP.outfit)cpChar(0,true);if(view==='charpv')render();}).catch(function(){CP.loading=false;CP.err='load';if(view==='charpv')render();});}
 function cpChar(i,quiet){var c=CP_CHARS[i];CP.outfit=Object.assign({skin:'base_skin_01',hair:c.hair},c.o);CP.pet=c.pet;CP.ci=i;if(!quiet)cpPaint();}
 function cpPlan(){return window.QTChar.plan(CP.outfit,CP.cat,{preview:true});}
 function cpFig(o,w,cls){ /* a stack of same-size layers; the .cpold copy is the fallback if any layer fails to load */
- var p=window.QTChar.plan(o,CP.cat,{preview:true}),h='';
- p.layers.forEach(function(l){h+='<img class="cpl cpl-'+l.layer+'" src="'+cpWF(l.file)+'" alt="" draggable="false" decoding="async" width="640" height="1280" onerror="this.closest(\'.cpfig\').classList.add(\'cperr\')">';});
+ var p=window.QTChar.plan(o,CP.cat,{preview:true}),h='',q=[];
+ p.layers.forEach(function(l){
+  if(l.tint){var k=cpTKey(l),u=CPT[k]&&CPT[k].url;if(!u)q.push(l);
+   h+='<img class="cpl cpl-'+l.layer+(u?'':' cptw')+'" data-tk="'+k+'" src="'+(u||CP_BLANK)+'" alt="" draggable="false" width="640" height="1280">';return;}
+  h+='<img class="cpl cpl-'+l.layer+'" src="'+cpWF(l.file)+'" alt="" draggable="false" decoding="async" width="640" height="1280" onerror="this.closest(\'.cpfig\').classList.add(\'cperr\')">';});
+ if(q.length)setTimeout(function(){q.forEach(cpTintFix);},0);
  return '<span class="cpfig '+(cls||'')+'" style="width:'+w+'px;height:'+(w*2)+'px" role="img" aria-label="'+t('내 캐릭터')+'">'+h+'<span class="cpold">'+avatarBody(w,outfit())+'</span></span>';}
 function cpPetImg(id,w){return id?'<img class="cppet" src="character/pets/'+id+'.webp" alt="" draggable="false" width="'+w+'" height="'+w+'" style="width:'+w+'px;height:'+w+'px;left:'+Math.round(w*0+0)+'px">':'';}
 function cpStage(){
@@ -4698,8 +4722,7 @@ function cpStage(){
 function cpStatus(){
  if(CP.old)return '<div class="cpnote">'+t('지금 쓰는 기존 캐릭터예요. 정식 화면에서는 새 캐릭터가 준비될 때까지 이 모습이 그대로 나와요.')+'</div>';
  var p=cpPlan(),n='';
- if(p.previewOnly)n+='<div class="cpnote warn">'+t('미리보기 전용: 얼굴이 포함된 머리 그림을 쓰고 있어요. 앞머리·뒷머리 분리 그림이 오면 정식으로 적용해요.')+'</div>';
- p.warnings.forEach(function(w){if(w.indexOf('composite-head-with-hat')===0)n+='<div class="cpnote warn">'+t('모자를 쓰면 머리카락이 모자 밖으로 나올 수 있어요(곱슬·올림머리). 모자 전용 머리 그림이 필요해요.')+'</div>';});
+ p.blocked.forEach(function(b){n+='<div class="cpnote warn">'+t('이 조합은 아직 그릴 수 없어요')+': '+esc(b)+'</div>';});
  p.warnings.forEach(function(w){if(w.indexOf('cuff-peek')===0)n+='<div class="cpnote warn">'+t('긴 바지 밑단이 신발 옆으로 조금 보여요. 이 바지·신발 조합용 변형 그림이 필요해요.')+'</div>';});
  p.conflicts.forEach(function(c){n+='<div class="cpnote warn">'+t('같이 입을 수 없는 조합이에요')+': '+c+'</div>';});
  p.missing.forEach(function(m){n+='<div class="cpnote warn">'+t('그림이 아직 없어요')+': '+esc(m)+'</div>';});
@@ -4716,9 +4739,17 @@ function cpGrid(){
  if(tab==='char'){
   CP_CHARS.forEach(function(c,i){var oo=Object.assign({skin:'base_skin_01',hair:c.hair},c.o);
    h+='<button type="button" class="cpchar'+(CP.ci===i&&CP.outfit.hair===c.hair?' on':'')+'" data-a="cpChar" data-v="'+i+'" aria-label="'+(isEn()?c.en:c.n)+'">'+cpFig(oo,76)+'<span>'+(isEn()?c.en:c.n)+'</span><i>'+(c.g==='f'?t('여자아이'):t('남자아이'))+'</i></button>';});
-  return '<div class="cpchars">'+h+'</div><div class="cpnote">'+t('옷은 성별과 상관없이 모두 입을 수 있어요. 지금은 피부 1종(피치)만 있어요. 피부 3종·머리색 4종·앞머리/뒷머리 분리·모자용 머리는 추가 그림을 기다리는 중이에요.')+'</div>'+
-   '<div class="cpskin">'+['base_skin_01','base_skin_02','base_skin_03'].map(function(id,i){var it=CP.cat.get(id);return '<span class="'+(i?'off':'on')+'">'+esc(cpName(it))+(i?' · '+t('준비 중'):'')+'</span>';}).join('')+'</div>';}
+  var hr='',sr='',cr='',hc=CP.cat.get(o.hairColor);
+  ['base_skin_01','base_skin_02','base_skin_03'].forEach(function(id,i){var it=CP.cat.get(id);sr+='<button type="button" class="cpsw'+(o.skin===id?' on':'')+'" data-a="cpWear" data-v="'+id+'" aria-pressed="'+(o.skin===id)+'" aria-label="'+esc(cpName(it))+'"><i style="background:'+['#FCDAC1','#DD986C','#9B5A40'][i]+'"></i><span>'+esc(cpName(it))+'</span></button>';});
+  for(var n=1;n<=6;n++){var hid='base_hair_0'+n,hi=CP.cat.get(hid);hr+='<button type="button" class="cphair'+(o.hair===hid?' on':'')+'" data-a="cpWear" data-v="'+hid+'" aria-pressed="'+(o.hair===hid)+'" aria-label="'+esc(cpName(hi))+'"><img src="character/'+hi.thumbnail.file+'" alt="" loading="lazy" width="160" height="160"><span>'+esc(cpName(hi))+'</span></button>';}
+  cr='<button type="button" class="cpsw'+(o.hairColor?'':' on')+'" data-a="cpHairOrig" aria-pressed="'+(!o.hairColor)+'"><i style="background:linear-gradient(135deg,#9A4A2E 50%,#F2C27A 50%)"></i><span>'+t('원래 색')+'</span></button>';
+  [1,2,3,4].forEach(function(n){var id='base_hairColor_0'+n,it=CP.cat.get(id);cr+='<button type="button" class="cpsw'+(o.hairColor===id?' on':'')+'" data-a="cpWear" data-v="'+id+'" aria-pressed="'+(o.hairColor===id)+'" aria-label="'+esc(cpName(it))+'"><i style="background:'+it.hex+'"></i><span>'+esc(cpName(it))+'</span></button>';});
+  return '<div class="cpnote">'+t('여섯 가지 기본 모습 중에서 고르거나, 아래에서 피부·머리 모양·머리색을 따로 바꿔 보세요. 옷은 성별과 상관없이 모두 입을 수 있어요.')+'</div><div class="cpchars">'+h+'</div>'+
+   '<div class="cph">'+t('피부색')+'</div><div class="cprow">'+sr+'</div><div class="cph">'+t('머리 모양')+'</div><div class="cprow six">'+hr+'</div><div class="cph">'+t('머리색')+'</div><div class="cprow">'+cr+'</div>';}
  var sel=null;
+ if(tab==='feb'){var groups={};cpItems(function(it){return it.month==='2027-02';}).forEach(function(it){(groups[it.proposedFriday]=groups[it.proposedFriday]||[]).push(it);});
+  Object.keys(groups).sort().forEach(function(d){var p=d.split('-');h+='<div class="cph">'+(isEn()?['','Jan','Feb'][+p[1]]+' '+(+p[2])+' (Fri)':(+p[1])+'월 '+(+p[2])+'일 (금)')+' · '+t('제안')+'</div><div class="cpgrid">'+groups[d].map(function(it){return cpCell(it,worn(it));}).join('')+'</div>';});
+  return '<div class="cpnote">'+t('2월 후보 12개예요. 금요일 날짜는 로스앤젤레스 기준 제안이고, 주차 검증 전이라 아무에게도 지급하지 않아요. 가방은 이전 가방과 함께 들 수 없어요.')+'</div>'+h;}
  if(tab==='shirt')sel=function(it){return K(it)==='shirt'||K(it)==='set';};
  else if(tab==='bottom')sel=function(it){return K(it)==='bottom';};
  else if(tab==='shoe')sel=function(it){return K(it)==='shoe';};
@@ -4726,7 +4757,7 @@ function cpGrid(){
  else if(tab==='scarf')sel=function(it){return K(it)==='scarf'||K(it)==='glove';};
  else if(tab==='bag')sel=function(it){return K(it)==='bag'||K(it)==='watch';};
  if(sel){var note=tab==='hat'?t('모자와 귀마개는 하나만 고를 수 있어요.'):tab==='scarf'?t('목도리와 장갑은 함께 입을 수 있어요. 장갑과 손목시계는 하나만 고를 수 있어요.'):tab==='bag'?t('가방은 옷과 따로 입어요. 장갑과 손목시계는 하나만 고를 수 있어요.'):tab==='shirt'?t('원피스·멜빵바지 세트를 입으면 상의와 하의가 가려지고, 벗으면 이전 옷으로 돌아와요.'):'';
-  cpItems(function(it){return it.wearable&&sel(it);}).forEach(function(it){h+=cpCell(it,worn(it));});
+  cpItems(function(it){return it.wearable&&sel(it)&&it.month!=='2027-02';}).forEach(function(it){h+=cpCell(it,worn(it));});
   return (note?'<div class="cpnote">'+note+'</div>':'')+'<div class="cpgrid">'+h+'</div>';}
  if(tab==='pet'){h='<button type="button" class="cpcell'+(CP.pet?'':' on')+'" data-a="cpPet" data-v=""><span class="cpnone">∅</span><span>'+t('없음')+'</span></button>';
   cpItems(function(it){return it.slots[0]==='pet';}).forEach(function(it){h+='<button type="button" class="cpcell'+(CP.pet===it.id?' on':'')+'" data-a="cpPet" data-v="'+it.id+'" aria-pressed="'+(CP.pet===it.id)+'"><img src="character/pets/'+it.id+'.webp" alt="" loading="lazy" width="160" height="160"><span>'+esc(cpName(it))+'</span></button>';});
@@ -4741,13 +4772,14 @@ function cpPaint(){var s=document.getElementById('cpstage'),g=document.getElemen
  var ol=document.getElementById('cpoldbtn');if(ol){ol.textContent=CP.old?t('새 캐릭터로 보기'):t('기존 캐릭터와 비교');ol.setAttribute('aria-pressed',CP.old);}
  var bg=document.getElementById('cpbigbtn');if(bg){bg.setAttribute('aria-pressed',CP.big);}}
 V.charpv=function(){
- cpLoad();
+ cpLoad();setTimeout(albCountPaint,0);
  var head='<div class="row">'+backBtn('go','profile',t('프로필'),'')+'<h1 class="disp" style="font-size:24px">'+t('캐릭터 미리보기')+'</h1></div>'+
-  '<div class="cpnote warn" style="margin-top:4px">'+t('관리자 미리보기 · 테스트판에서만 보여요. 아무것도 저장하거나 지급하지 않아요. 새 캐릭터 후보 28종은 지급 방법이 아직 정해지지 않았어요.')+'</div>';
+  '<div class="cpnote warn" style="margin-top:4px">'+t('관리자 미리보기 · 테스트판에서만 보여요. 아무것도 저장하거나 지급하지 않아요. 새 캐릭터 후보 40종(1월 28 + 2월 12)은 지급 방법이 아직 정해지지 않았어요.')+'</div>';
  if(CP.err)return '<div class="stack">'+head+'<div class="cpnote warn">'+t('캐릭터 그림 목록을 불러오지 못했어요. 기존 캐릭터를 그대로 쓰고 있어요.')+'</div></div>';
  if(!CP.cat)return '<div class="stack">'+head+'<div class="cpnote">'+t('불러오는 중…')+'</div></div>';
  return '<div class="stack cppage">'+head+'<div id="cpstage">'+cpStage()+'</div>'+
   '<div class="cpbtns"><button type="button" class="ghost" id="cpbigbtn" data-a="cpBig" aria-pressed="'+CP.big+'">'+t('크게 보기')+'</button><button type="button" class="ghost" id="cpoldbtn" data-a="cpOld" aria-pressed="'+CP.old+'">'+(CP.old?t('새 캐릭터로 보기'):t('기존 캐릭터와 비교'))+'</button><button type="button" class="ghost" data-a="cpBare">'+t('옷 모두 벗기')+'</button><button type="button" class="ghost" data-a="cpReset">'+t('처음 모습으로')+'</button></div>'+
+  '<div class="cpbtns"><button type="button" class="ghost cpcam" id="cpcam" data-a="cpSnap"><img src="character/ui/camera.webp" alt="" width="24" height="24">'+t('사진 찍기')+'</button><button type="button" class="ghost cpcam" data-a="cpAlbum"><img src="character/ui/album.webp" alt="" width="24" height="24">'+t('나의 앨범')+'<span class="cpn"></span></button></div><div id="cpmodal">'+cpModal()+'</div>'+
   '<div id="cpstatus">'+cpStatus()+'</div><div id="cptabs">'+cpTabs()+'</div><div id="cpgrid" class="cpgridwrap">'+cpGrid()+'</div></div>';};
 Object.assign(A,{
  cpTab:function(v){CP.tab=v;cpPaint();},
@@ -4758,15 +4790,78 @@ Object.assign(A,{
  cpBig:function(){CP.big=!CP.big;cpPaint();},
  cpOld:function(){CP.old=!CP.old;cpPaint();},
  cpReset:function(){CP.old=false;cpChar(CP.ci||0);},
- cpBare:function(){CP.old=false;CP.outfit={skin:CP.outfit.skin,hair:CP.outfit.hair};cpPaint();}
+ cpHairOrig:function(){var o=Object.assign({},CP.outfit);delete o.hairColor;CP.outfit=o;CP.old=false;cpPaint();},
+ cpBare:function(){CP.old=false;CP.outfit={skin:CP.outfit.skin,hair:CP.outfit.hair,hairColor:CP.outfit.hairColor};if(!CP.outfit.hairColor)delete CP.outfit.hairColor;cpPaint();}
+});
+
+/* ===== Character photo album (alpha.7): photos stay on this device (IndexedDB, per parent account + child). No camera hardware, no network. ===== */
+var ALB={sig:'',list:null,urls:[],err:'',busy:false,open:null,ask:null,del:false};
+function albKey(){return fbUser&&fbCur&&window.QTPhoto&&QTPhoto.supported()?[fbUser.uid,fbCur.id]:null;}
+function albRelease(){ALB.urls.forEach(function(u){try{URL.revokeObjectURL(u);}catch(e){}});ALB.urls=[];ALB.list=null;ALB.open=null;ALB.ask=null;ALB.sig='';ALB.err='';ALB.busy=false;}
+function albLoad(){var k=albKey();if(!k){return;}var sig=k.join('|');if(ALB.sig&&ALB.sig!==sig)albRelease();ALB.sig=sig;if(ALB.list||ALB.busy)return;ALB.busy=true;
+ QTPhoto.list(k[0],k[1]).then(function(l){if(ALB.sig!==sig)return;ALB.list=l.map(function(p){var u=URL.createObjectURL(p.blob);ALB.urls.push(u);return {id:p.id,url:u,created:p.created};});ALB.busy=false;if(view==='charalbum')render();},function(){if(ALB.sig!==sig)return;ALB.busy=false;ALB.err='read';if(view==='charalbum')render();});}
+function albDate(ts){var d=new Date(ts);try{return d.toLocaleString(isEn()?'en-US':'ko-KR',{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch(e){return d.toISOString().slice(0,16).replace('T',' ');}}
+function albFile(ts){var d=new Date(ts),z=function(n){return (n<10?'0':'')+n;};return 'littleones-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.jpg';}
+function cpShotMake(){
+ var p=cpPlan(),S=680,cw=326,ch=652,x=CP.pet?107:177,y=10,c=document.createElement('canvas');c.width=c.height=S;var g=c.getContext('2d');
+ return cpLoadImg(CP.bg?'img/'+CP.bg+'.webp':'img/ui/K10_stage-default.webp').then(function(bi){
+  var r=Math.max(S/bi.naturalWidth,S/bi.naturalHeight),w=bi.naturalWidth*r,h=bi.naturalHeight*r;g.drawImage(bi,(S-w)/2,S-h,w,h);
+  return Promise.all(p.layers.map(function(l){return l.tint?cpTintCanvas(l):cpLoadImg(cpWF(l.file));}));
+ }).then(function(ims){ims.forEach(function(im){g.drawImage(im,x,y,cw,ch);});
+  if(!CP.pet)return;var ps=Math.round(cw*.5625);
+  return cpLoadImg('character/pets/'+CP.pet+'.webp').then(function(pi){g.drawImage(pi,Math.round(x+cw*.772),Math.round(y+ch*.63),ps,ps);});
+ }).then(function(){return new Promise(function(ok,no){c.toBlob(function(b){b?ok({blob:b,w:S,h:S}):no(new Error('blob'));},'image/jpeg',.92);});});}
+function cpModal(){var m=CP.shot;if(!m)return '';
+ return '<div class="cpmodal" role="dialog" aria-modal="true" aria-label="'+t('사진 찍기')+'"><div class="cpmbox"><img class="cpshotimg" src="'+m.url+'" alt="'+t('방금 찍은 사진')+'">'+
+  (m.msg?'<div class="cpnote '+(m.saved?'ok':'warn')+'" role="status">'+m.msg+'</div>':'<div class="cpnote">'+t('이 사진은 이 기기에만 보관돼요. 저장하면 나의 앨범에서 다시 볼 수 있어요.')+'</div>')+
+  '<div class="cpmbtn">'+(m.saved?'':'<button type="button" class="btn" id="cpsave" data-a="cpShotSave"'+(m.busy?' disabled':'')+'>'+(m.busy?t('저장하는 중…'):t('앨범에 저장'))+'</button>')+
+  '<a class="btn ghostbtn cpdl" download="'+albFile(m.at)+'" href="'+m.url+'">'+t('이미지로 받기')+'</a><button type="button" class="btn ghostbtn" data-a="cpShotClose">'+(m.saved?t('닫기'):t('저장 안 하고 닫기'))+'</button></div></div></div>';}
+function cpModalPaint(){var e=document.getElementById('cpmodal');if(e)e.innerHTML=cpModal();}
+function cpShotDrop(){if(CP.shot&&CP.shot.url){try{URL.revokeObjectURL(CP.shot.url);}catch(e){}}CP.shot=null;}
+function albCountPaint(){var k=albKey(),b=document.querySelector('[data-a=cpAlbum] .cpn');if(!k||!b)return;QTPhoto.count(k[0],k[1]).then(function(n){var e=document.querySelector('[data-a=cpAlbum] .cpn');if(e)e.textContent=n?' '+n:'';},function(){});}
+V.charalbum=function(){
+ var head='<div class="row">'+backBtn('go','charpv',t('캐릭터 미리보기'),'')+'<h1 class="disp" style="font-size:24px">'+t('나의 앨범')+'</h1></div>';
+ if(!albKey())return '<div class="stack">'+head+'<div class="cpnote warn">'+t('이 기기에서는 사진을 보관할 수 없어요. 사진 찍기 화면에서 이미지로 받을 수는 있어요.')+'</div></div>';
+ albLoad();
+ if(ALB.err)return '<div class="stack">'+head+'<div class="cpnote warn">'+t('사진을 불러오지 못했어요. 저장된 사진은 지워지지 않았어요.')+'</div></div>';
+ if(!ALB.list)return '<div class="stack">'+head+'<div class="cpnote">'+t('불러오는 중…')+'</div></div>';
+ var cur=ALB.open&&ALB.list.filter(function(p){return p.id===ALB.open;})[0];
+ var grid=ALB.list.length?'<div class="albgrid">'+ALB.list.map(function(p){return '<button type="button" class="albcell" data-a="albOpen" data-v="'+p.id+'" aria-label="'+esc(albDate(p.created))+'"><img src="'+p.url+'" alt="" loading="lazy" width="340" height="340"><span>'+esc(albDate(p.created))+'</span></button>';}).join('')+'</div>':
+  '<div class="cpnote">'+t('아직 사진이 없어요. 캐릭터 미리보기에서 사진 찍기를 눌러 보세요.')+'</div>';
+ var big='';
+ if(cur)big='<div class="cpmodal" role="dialog" aria-modal="true" aria-label="'+t('사진 보기')+'"><div class="cpmbox"><img class="cpshotimg" src="'+cur.url+'" alt="'+esc(albDate(cur.created))+'"><div class="cpnote">'+esc(albDate(cur.created))+'</div>'+
+  (ALB.ask===cur.id?'<div class="cpnote warn" role="alert">'+t('이 사진을 지울까요? 지우면 되돌릴 수 없어요.')+'</div><div class="cpmbtn"><button type="button" class="btn" data-a="albDelYes"'+(ALB.del?' disabled':'')+'>'+t('지우기')+'</button><button type="button" class="btn ghostbtn" data-a="albDelNo">'+t('취소')+'</button></div>':
+  '<div class="cpmbtn"><a class="btn ghostbtn cpdl" download="'+albFile(cur.created)+'" href="'+cur.url+'">'+t('이미지로 받기')+'</a><button type="button" class="btn ghostbtn" data-a="albDelAsk" data-v="'+cur.id+'">'+t('사진 지우기')+'</button><button type="button" class="btn ghostbtn" data-a="albClose">'+t('닫기')+'</button></div>')+'</div></div>';
+ return '<div class="stack">'+head+'<div class="cpnote">'+t('찍은 사진은 이 기기에만 보관돼요. 다른 기기나 서버로 보내지 않아요. 한 아이당 최대 {n}장까지 담을 수 있어요.').replace('{n}',QTPhoto.MAX)+'</div>'+grid+big+'</div>';};
+Object.assign(A,{
+ cpSnap:function(){if(!CP.cat)return;if(CP.old){toast(t('새 캐릭터를 보고 있을 때 사진을 찍을 수 있어요'));return;}
+  var btn=document.getElementById('cpcam');if(btn)btn.disabled=true;
+  cpShotMake().then(function(r){cpShotDrop();CP.shot={blob:r.blob,w:r.w,h:r.h,url:URL.createObjectURL(r.blob),at:Date.now(),busy:false,saved:false,msg:''};if(btn)btn.disabled=false;cpModalPaint();},
+   function(){var b=document.getElementById('cpcam');if(b)b.disabled=false;toast(t('사진을 만들지 못했어요. 다시 눌러 주세요'));});},
+ cpShotClose:function(){cpShotDrop();cpModalPaint();},
+ cpShotSave:function(){var m=CP.shot,k=albKey();if(!m||m.busy||m.saved)return;
+  if(!k){m.msg=t('이 기기에서는 사진을 보관할 수 없어요. 이미지로 받아 두세요.');cpModalPaint();return;}
+  m.busy=true;m.msg='';cpModalPaint();
+  QTPhoto.put(k[0],k[1],{blob:m.blob,w:m.w,h:m.h}).then(function(){if(CP.shot!==m)return;m.busy=false;m.saved=true;m.msg=t('앨범에 저장했어요!');if(ALB.sig===k.join('|'))ALB.list=null;cpModalPaint();albCountPaint();},
+   function(e){if(CP.shot!==m)return;m.busy=false;var nm=e&&e.name;
+    m.msg=nm==='AlbumFull'?t('앨범이 가득 찼어요. 앨범에서 사진을 지운 뒤 다시 저장해 주세요.'):nm==='QuotaExceededError'?t('기기 저장 공간이 부족해요. 공간을 만든 뒤 다시 저장해 주세요. 이 사진은 아직 저장되지 않았어요.'):t('사진을 저장하지 못했어요. 이 사진은 아직 저장되지 않았어요.');cpModalPaint();});},
+ cpAlbum:function(){cpShotDrop();go('charalbum');},
+ albOpen:function(v){ALB.open=v;ALB.ask=null;render();},
+ albClose:function(){ALB.open=null;ALB.ask=null;render();},
+ albDelAsk:function(v){ALB.ask=v;render();},
+ albDelNo:function(){ALB.ask=null;render();},
+ albDelYes:function(){var k=albKey(),id=ALB.ask;if(!k||!id||ALB.del)return;ALB.del=true;render();
+  QTPhoto.del(k[0],k[1],id).then(function(){ALB.del=false;if(ALB.list){var q=ALB.list.filter(function(p){return p.id===id;})[0];if(q){try{URL.revokeObjectURL(q.url);}catch(e){}}ALB.list=ALB.list.filter(function(p){return p.id!==id;});}ALB.open=null;ALB.ask=null;toast(t('사진을 지웠어요'));if(view==='charalbum')render();},
+   function(){ALB.del=false;ALB.ask=null;toast(t('사진을 지우지 못했어요'));if(view==='charalbum')render();});}
 });
 function cpLink(){return window.QT_CHARPREVIEW?'<div style="display:flex;justify-content:center"><button type="button" class="ghost" data-a="cpOpen">'+t('관리자용 · 새 캐릭터 미리보기')+'</button></div>':'';}
+var o_goAlb=null;
 A.cpOpen=function(){if(!window.QT_CHARPREVIEW||!window.QTChar)return;go('charpv');};
 if(window.QT_CHARPREVIEW){
  var o_prof=V.profile;V.profile=function(){return o_prof().replace(/<\/div>\s*$/,cpLink()+'</div>');};
  if(/#charpreview/.test(location.hash))setTimeout(function(){if(window.QTChar)go('charpv');},400);}
 Object.assign(FB_EN,{'캐릭터 미리보기':'Character preview','관리자용 · 새 캐릭터 미리보기':'Admin · new character preview','불러오는 중…':'Loading…','크게 보기':'Larger','기존 캐릭터와 비교':'Compare with current','새 캐릭터로 보기':'Show new character','처음 모습으로':'Reset look','옷 모두 벗기':'Take everything off','정상 조합이에요':'Looks fine','준비 중':'Coming soon','착용 중':'Wearing','후보':'Candidate','없음':'None','기본':'Default','해돋이':'Sunrise','숲':'Forest','바다':'Ocean','별밤':'Starry night','여자아이':'Girl','남자아이':'Boy','지금 입은 모습':'What is worn now',
- '관리자 미리보기 · 테스트판에서만 보여요. 아무것도 저장하거나 지급하지 않아요. 새 캐릭터 후보 28종은 지급 방법이 아직 정해지지 않았어요.':'Admin preview · shown in test builds only. Nothing is saved or given out. How the 28 new candidate items will be earned is not decided yet.',
+ '관리자 미리보기 · 테스트판에서만 보여요. 아무것도 저장하거나 지급하지 않아요. 새 캐릭터 후보 40종(1월 28 + 2월 12)은 지급 방법이 아직 정해지지 않았어요.':'Admin preview · shown in test builds only. Nothing is saved or given out. How the 40 candidate items (28 from January + 12 from February) will be earned is not decided yet.',
  '지금 쓰는 기존 캐릭터예요. 정식 화면에서는 새 캐릭터가 준비될 때까지 이 모습이 그대로 나와요.':'This is the current character. The real screens keep showing it until the new character is ready.',
  '미리보기 전용: 얼굴이 포함된 머리 그림을 쓰고 있어요. 앞머리·뒷머리 분리 그림이 오면 정식으로 적용해요.':'Preview only: this uses a head picture that includes the face. It becomes official once separate front/back hair art arrives.',
  '모자를 쓰면 머리카락이 모자 밖으로 나올 수 있어요(곱슬·올림머리). 모자 전용 머리 그림이 필요해요.':'With a hat, hair can stick out past the hat (curls, buns). Hat-specific hair art is needed.',
@@ -4774,6 +4869,7 @@ Object.assign(FB_EN,{'캐릭터 미리보기':'Character preview','관리자용 
  '옷은 성별과 상관없이 모두 입을 수 있어요. 지금은 피부 1종(피치)만 있어요. 피부 3종·머리색 4종·앞머리/뒷머리 분리·모자용 머리는 추가 그림을 기다리는 중이에요.':'Any clothes can be worn by anyone. Only one skin tone (peach) exists so far. Three skin tones, four hair colours, separate front/back hair and hat hair are waiting for more art.',
  '모자와 귀마개는 하나만 고를 수 있어요.':'Pick either a hat or earmuffs.','목도리와 장갑은 함께 입을 수 있어요. 장갑과 손목시계는 하나만 고를 수 있어요.':'A scarf and gloves can be worn together. Pick either gloves or a watch.','가방은 옷과 따로 입어요. 장갑과 손목시계는 하나만 고를 수 있어요.':'Bags are worn separately from clothes. Pick either gloves or a watch.','원피스·멜빵바지 세트를 입으면 상의와 하의가 가려지고, 벗으면 이전 옷으로 돌아와요.':'A dress or overalls set hides the top and bottom; taking it off brings the earlier clothes back.',
  '캐릭터 그림 목록을 불러오지 못했어요. 기존 캐릭터를 그대로 쓰고 있어요.':'Could not load the character list. The current character stays in use.','캐릭터':'Character'});
+Object.assign(FB_EN,{"이 조합은 아직 그릴 수 없어요": "This combination cannot be drawn yet", "원래 색": "Original", "피부색": "Skin tone", "머리 모양": "Hairstyle", "머리색": "Hair colour", "제안": "proposed", "여섯 가지 기본 모습 중에서 고르거나, 아래에서 피부·머리 모양·머리색을 따로 바꿔 보세요. 옷은 성별과 상관없이 모두 입을 수 있어요.": "Pick one of the six starter looks, or change skin tone, hairstyle and hair colour below. Any clothes can be worn by anyone.", "2월 후보": "February", "2월 후보 12개예요. 금요일 날짜는 로스앤젤레스 기준 제안이고, 주차 검증 전이라 아무에게도 지급하지 않아요. 가방은 이전 가방과 함께 들 수 없어요.": "12 February candidates. The Friday dates are proposals in Los Angeles time and are not verified against the weekly packs, so nothing is given to anyone. A bag replaces the previous bag.", "사진 찍기": "Take a photo", "나의 앨범": "My album", "방금 찍은 사진": "The photo you just took", "이 사진은 이 기기에만 보관돼요. 저장하면 나의 앨범에서 다시 볼 수 있어요.": "This photo stays on this device only. Save it to see it again in My album.", "저장하는 중…": "Saving…", "앨범에 저장": "Save to album", "이미지로 받기": "Download image", "저장 안 하고 닫기": "Close without saving", "닫기": "Close", "이 기기에서는 사진을 보관할 수 없어요. 사진 찍기 화면에서 이미지로 받을 수는 있어요.": "Photos cannot be kept on this device. You can still download them from the photo screen.", "사진을 불러오지 못했어요. 저장된 사진은 지워지지 않았어요.": "Could not load the photos. Your saved photos were not deleted.", "사진 보기": "View photo", "이 사진을 지울까요? 지우면 되돌릴 수 없어요.": "Delete this photo? This cannot be undone.", "지우기": "Delete", "취소": "Cancel", "사진 지우기": "Delete photo", "아직 사진이 없어요. 캐릭터 미리보기에서 사진 찍기를 눌러 보세요.": "No photos yet. Tap Take a photo in the character preview.", "찍은 사진은 이 기기에만 보관돼요. 다른 기기나 서버로 보내지 않아요. 한 아이당 최대 {n}장까지 담을 수 있어요.": "Photos stay on this device only. They are never sent to another device or a server. Up to {n} photos per child.", "새 캐릭터를 보고 있을 때 사진을 찍을 수 있어요": "You can take a photo while the new character is shown", "사진을 만들지 못했어요. 다시 눌러 주세요": "Could not make the photo. Please tap again", "이 기기에서는 사진을 보관할 수 없어요. 이미지로 받아 두세요.": "Photos cannot be kept on this device. Please download the image.", "앨범에 저장했어요!": "Saved to your album!", "앨범이 가득 찼어요. 앨범에서 사진을 지운 뒤 다시 저장해 주세요.": "Your album is full. Delete a photo from the album and try again.", "기기 저장 공간이 부족해요. 공간을 만든 뒤 다시 저장해 주세요. 이 사진은 아직 저장되지 않았어요.": "This device is out of storage. Free some space and save again. This photo has not been saved yet.", "사진을 저장하지 못했어요. 이 사진은 아직 저장되지 않았어요.": "Could not save the photo. It has not been saved yet.", "사진을 지웠어요": "Photo deleted", "사진을 지우지 못했어요": "Could not delete the photo"});
 (function(){Object.keys(FB_EN).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(EN,k))EN[k]=FB_EN[k];});})();
 /* ===== Official common design (Firebase build only: window.QT_DESIGN, set by firebase/scripts/build.mjs) =====
    Each function that draws a picture is replaced by a wrapper that shows the designer's image and keeps the original
