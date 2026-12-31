@@ -7,7 +7,7 @@
 - alpha.5가 계속 진행돼도 `git checkout alpha4-baseline`로 alpha.4를 따로 배포·검증할 수 있습니다. 이 브랜치는 더 이상 앞으로 움직이지 않습니다(관리자가 실수로 push하지 않도록 GitHub에서 보호 설정 권장).
 
 ## 2. alpha.5 최신 커밋
-- 브랜치 `production-v1.0.0`, 최신 **`__SHA__`**. 단계별 독립 커밋: Pretendard 폰트 `__SHA_FONT__` → alpha.5 기능 `__SHA_A5__` → 디자인 분석·카탈로그·문서 `__SHA__`.
+- 브랜치 `production-v1.0.0`, 최신은 채팅에 적은 SHA(이 보고서를 담은 커밋). 단계별 독립 커밋: Pretendard 폰트 `ed6e251` → alpha.5 기능 `919449f` → 테스트 보정 `273bea4` → 디자인 분석·카탈로그·문서 `78923b5`.
 - **Firestore Rules는 alpha.4와 동일**합니다(alpha.5에서 규칙 변경 없음). alpha.4를 아직 배포하지 않았다면 Rules → Hosting 순서(가이드 05), 이미 배포했다면 Hosting만 하면 됩니다.
 
 ## 3. 변경 파일 (주요)
@@ -31,7 +31,7 @@
 | 저장 실패 시 보존·재시도 | 쓰기를 막은 동안 상태 표시는 "저장 완료"가 아님, 앱을 다시 열어도 기록 유지, 복구 후 재시도로 업로드 |
 | 큰 손글씨/그림 | 약 467KB 그림이 문서 1개로 저장되고 다른 기기에서 점 단위로 복원 |
 | 2.5초 지연 중 종료·전환 | 위 첫 두 항목으로 확인 |
-- 전체 통합 실행(규칙 17개, 가족/계정 e2e, 동기화 e2e, 녹음 e2e, 유실 방지 e2e) 결과: __RESULT__
+- 전체 통합 실행(규칙 17개, 가족/계정 e2e, 동기화 e2e, 녹음 e2e, 유실 방지 e2e) 결과: Rules 17/17, 가족/계정 e2e, 동기화 e2e, 녹음 e2e, 유실 방지 e2e 모두 통과(실패 0). 서버판 회귀(`npm test` 12/12 + e2e 11종)도 통과.
 
 ## 6. Pretendard 적용
 - **자체 호스팅**: Pretendard Variable(동적 서브셋 woff2 92개, 약 3MB, 화면에 필요한 글자 묶음만 받음) + `LICENSE-OFL-1.1.txt`와 저작권 고지(`README.txt`). Hosting 빌드에서 Google Fonts 링크를 **제거**했고 빌드가 외부 폰트 참조가 남으면 실패합니다(검증 완료).
@@ -82,7 +82,7 @@
 git fetch origin
 git checkout production-v1.0.0
 git pull
-git log -1 --format=%h        # __SHA__ 이어야 합니다
+git log -1 --format=%h        # 채팅으로 알려 드린 SHA와 같아야 합니다
 cd firebase
 npm ci
 npm run build:staging
